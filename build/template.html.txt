@@ -763,6 +763,7 @@ body.seqmode .seq { padding-bottom: 84px; }
 <div class="sr" aria-live="polite" id="live"></div>
 
 <script>
+const MEDIA = (typeof window !== "undefined" && window.SW_MEDIA) || "media/"; // audio host: R2 when the site sets SW_MEDIA, else next to the page
 function SoundwellEngine() {
 'use strict';
 // Deterministic DSP toolkit used to generate the SoundWell library.
@@ -2469,7 +2470,7 @@ return { enumerate, renderEntry, peaks, SR };
     try {
       let file;
       if (s.g || s.custom || s.sp) { toast(`Preparing “${s.title}”…`); file = { name: `${fname(s)}.wav`, data: toWav(await getBuf(s)) }; }
-      else { const res = await fetch(`media/${s.slug}.mp3`); if (!res.ok) throw new Error('fetch'); file = { name: `${s.slug}.mp3`, data: new Uint8Array(await res.arrayBuffer()) }; }
+      else { const res = await fetch(`${MEDIA}${s.slug}.mp3`); if (!res.ok) throw new Error('fetch'); file = { name: `${s.slug}.mp3`, data: new Uint8Array(await res.arrayBuffer()) }; }
       const note = `${s.title}\n\n${s.desc}\n\nLicense: CC0 1.0 Universal (public domain dedication)\nhttps://creativecommons.org/publicdomain/zero/1.0/\n\nYou can use this sound for anything, including commercial work. No credit required.\nOptional credit: ${credit(s)}\n`;
       await dlCap.save({ filename: `${fname(s)}.zip`, data: zip([file, { name: 'LICENSE.txt', data: new TextEncoder().encode(note) }]) });
       toast(`Saved ${fname(s)}.zip`);
@@ -2524,7 +2525,7 @@ return { enumerate, renderEntry, peaks, SR };
   const spriteCache = new Map();
   function spriteFile(f) {
     if (spriteCache.has(f)) { const p = spriteCache.get(f); spriteCache.delete(f); spriteCache.set(f, p); return p; }
-    const p = fetch(`media/${f}.mp3`).then((r) => { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); }).then((ab) => new Promise((res, rej) => ac().decodeAudioData(ab, res, rej)));
+    const p = fetch(`${MEDIA}${f}.mp3`).then((r) => { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); }).then((ab) => new Promise((res, rej) => ac().decodeAudioData(ab, res, rej)));
     p.catch(() => spriteCache.delete(f)); spriteCache.set(f, p); while (spriteCache.size > 6) spriteCache.delete(spriteCache.keys().next().value); return p;
   }
   async function spriteSlice(s) {
@@ -2538,7 +2539,7 @@ return { enumerate, renderEntry, peaks, SR };
       : s.g
       ? renderProc(s).then((o) => { const b = ac().createBuffer(2, o.l.length, 44100); b.copyToChannel(o.l, 0); b.copyToChannel(o.r || o.l, 1); return b; })
       : s.sp ? spriteSlice(s)
-      : fetch(`media/${s.slug}.mp3`).then((r) => { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); }).then((ab) => new Promise((res, rej) => ac().decodeAudioData(ab, res, rej)));
+      : fetch(`${MEDIA}${s.slug}.mp3`).then((r) => { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); }).then((ab) => new Promise((res, rej) => ac().decodeAudioData(ab, res, rej)));
     p.catch(() => bufs.delete(s.slug)); bufs.set(s.slug, p);
     // keep memory bounded: drop the oldest buffers that aren't in the mix or playing
     if (bufs.size > 40) for (const k of bufs.keys()) { if (bufs.size <= 40) break; if (k !== cur?.slug && !mix.some((l) => l.slug === k)) bufs.delete(k); }

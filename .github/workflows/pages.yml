@@ -25,7 +25,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # With the R2 settings in place (repository variables R2_PUBLIC_URL and R2_BUCKET, secrets R2_ACCOUNT_ID,
+      # R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY), the audio is uploaded to Cloudflare R2 and Pages carries only the page.
+      # Without them, the audio ships with the page as before.
       - run: node --no-warnings build/make-site.mjs
+        env:
+          MEDIA_BASE: ${{ vars.R2_PUBLIC_URL }}
+      - name: Upload audio to Cloudflare R2
+        if: ${{ vars.R2_PUBLIC_URL != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+        run: |
+          # size-only: a fresh checkout makes every file look new by date; audio files change size when they change
+          aws s3 sync _media "s3://${{ vars.R2_BUCKET }}" --endpoint-url "$R2" --size-only --no-progress \
+            --content-type audio/mpeg --cache-control "public, max-age=86400"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

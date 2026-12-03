@@ -106,3 +106,14 @@ test/     api.test.js
 | `GET /api/sounds/:id/download` | Counts the download, then serves the file |
 | `POST /api/sounds/:id/play` | Play counter |
 | `GET /api/stats` | Library totals |
+
+## Audio hosting on Cloudflare R2
+
+The website's audio can be served from a Cloudflare R2 bucket instead of GitHub Pages, which lifts the 1 GB Pages limit.
+Set these on the GitHub repository (Settings → Secrets and variables → Actions):
+
+- Variables: `R2_BUCKET` (the bucket name) and `R2_PUBLIC_URL` (the bucket's public address, e.g. `https://pub-….r2.dev`)
+- Secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (an R2 API token with Object Read & Write on the bucket)
+
+The bucket needs a CORS rule that allows `GET` from the site's address. Once `R2_PUBLIC_URL` is set, the Publish website
+workflow uploads new and changed audio to the bucket and publishes only the page to Pages; without it, audio ships with the page.
