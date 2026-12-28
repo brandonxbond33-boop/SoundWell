@@ -114,6 +114,9 @@ tracks as clips on a bar grid: drag to move them (also between tracks), drag the
 loop, drag the left edge to trim the start. Loops are sped up or slowed down to the song tempo ("Fit to tempo", per clip).
 Split (S), duplicate (D), delete, undo and redo (Ctrl+Z, Ctrl+Shift+Z), a loop region (drag across the ruler, or L),
 a metronome, and snapping to 1/16, 1/8, beat or bar. The song is kept in the browser and can be saved as a project file.
+Two shared effects: a reverb (small room to cathedral, from a generated impulse) and a tempo-synced ping-pong delay
+with repeats and tone; each track has Rev and Dly sends. In the Sequencer, "Send beat to Studio" puts the current pattern
+or song on a Studio track as a seamless loop; the song keeps the pattern, not the audio, and renders it again when opened.
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2

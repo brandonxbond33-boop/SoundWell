@@ -457,7 +457,7 @@ body.seqmode .transport, body.vidmode .transport { display: none; }
 .dwbar input[type=range] { width: 90px; }
 .darr { display: grid; grid-template-columns: 216px minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .dheads { border-right: 1px solid var(--line); padding-top: 26px; background: var(--panel); position: relative; z-index: 2; }
-.dhead { height: 64px; box-sizing: border-box; border-bottom: 1px solid var(--line); padding: 6px 6px 4px 10px; display: grid; gap: 3px; align-content: center; position: relative; }
+.dhead { height: 84px; box-sizing: border-box; border-bottom: 1px solid var(--line); padding: 6px 6px 4px 10px; display: grid; gap: 3px; align-content: center; position: relative; }
 .dhead::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
 .dhrow { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .dhead input[type=text] { flex: 1; min-width: 0; border: 1px solid transparent; background: none; border-radius: 6px; padding: 3px 5px; font: 700 .82rem var(--f-display); color: var(--ink); }
@@ -469,16 +469,19 @@ body.seqmode .transport, body.vidmode .transport { display: none; }
 .dms[aria-pressed="true"] { background: #f0a020; border-color: #f0a020; color: #1a1200; } .dms.solo[aria-pressed="true"] { background: #1fa971; border-color: #1fa971; color: #fff; }
 .dsw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
 .dheads .dadd { margin: 8px 10px; }
+.dsends label { display: flex; align-items: center; gap: 3px; flex: 1; min-width: 0; font: 700 .62rem var(--f-mono); color: var(--muted); text-transform: uppercase; }
+.dsends input[type=range] { width: 100%; }
+.dwfx .lbl:not(:first-child) { margin-left: 6px; }
 .dscroll { overflow-x: auto; overflow-y: hidden; position: relative; }
 .dgrid { position: relative; min-width: 100%; background-image: linear-gradient(to right, color-mix(in srgb, var(--line) 95%, transparent) 1px, transparent 1px), linear-gradient(to right, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px); background-size: calc(var(--pxb) * 4) 100%, var(--pxb) 100%; padding-bottom: 50px; }
 .druler { height: 26px; border-bottom: 1px solid var(--line); position: relative; cursor: col-resize; background: color-mix(in srgb, var(--panel2) 70%, var(--panel)); touch-action: none; user-select: none; }
 .dtick { position: absolute; top: 4px; font: 600 .68rem var(--f-mono); color: var(--muted); padding-left: 4px; border-left: 1px solid var(--muted); height: 18px; }
 .dloop { position: absolute; top: 0; height: 100%; background: color-mix(in srgb, var(--muted) 18%, transparent); border-left: 2px solid var(--muted); border-right: 2px solid var(--muted); box-sizing: border-box; pointer-events: none; opacity: .5; }
 .dloop.on { background: color-mix(in srgb, #f0a020 30%, transparent); border-color: #f0a020; opacity: 1; }
-.dlane { height: 64px; box-sizing: border-box; border-bottom: 1px solid var(--line); position: relative; }
+.dlane { height: 84px; box-sizing: border-box; border-bottom: 1px solid var(--line); position: relative; }
 .dlane:nth-child(odd) { background: color-mix(in srgb, var(--panel2) 22%, transparent); }
-.dclip { position: absolute; top: 5px; height: 53px; box-sizing: border-box; border-radius: 7px; background: color-mix(in srgb, var(--c) 78%, #000); border: 1px solid color-mix(in srgb, var(--c) 60%, #fff); overflow: hidden; cursor: grab; touch-action: none; user-select: none; color: #fff; }
-.dclip canvas { position: absolute; left: 0; top: 13px; height: 40px; pointer-events: none; }
+.dclip { position: absolute; top: 5px; height: 73px; box-sizing: border-box; border-radius: 7px; background: color-mix(in srgb, var(--c) 78%, #000); border: 1px solid color-mix(in srgb, var(--c) 60%, #fff); overflow: hidden; cursor: grab; touch-action: none; user-select: none; color: #fff; }
+.dclip canvas { position: absolute; left: 0; top: 15px; height: 56px; pointer-events: none; }
 .dclip .dct { position: absolute; left: 6px; right: 8px; top: 1px; font: 700 .68rem/1.2 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
 .dclip .dct i { font: 600 .62rem var(--f-mono); font-style: normal; opacity: .8; }
 .dclip .dlz, .dclip .drz { position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize; z-index: 1; }
@@ -3245,6 +3248,7 @@ return { enumerate, renderEntry, peaks, SR };
       <div class="seqbar export dl"><span class="lbl">Export</span><select id="seq-exp" aria-label="Export format"><option value="mix">Mix (WAV)</option><option value="stems">Stems (a WAV per track + mix)</option><option value="midi">MIDI (for any DAW)</option></select>
         <select id="seq-reps" aria-label="Length">${pat.song ? '<option value="1">Song once</option><option value="2" selected>Song twice</option>' : '<option value="1">1 pass</option><option value="2" selected>2 passes</option><option value="4">4 passes</option><option value="8">8 passes</option>'}</select>
         <button class="btn primary" type="button" data-seq="export"><svg aria-hidden="true"><use href="#i-down"/></svg>Export</button></div>
+      <div class="seqbar"><span class="lbl">Studio</span><button class="btn" type="button" data-seq="studio"><svg aria-hidden="true"><use href="#i-daw"/></svg>Send beat to Studio</button><span class="hint">Puts this ${pat.song ? 'song' : 'pattern'} on a Studio track as a loop, to arrange with real recordings.</span></div>
       <div class="seqcols">
         <section class="plist" aria-label="Community patterns"><h3>Community patterns</h3><p class="note" id="comm-note">${dbCap ? 'Loading…' : 'Sharing beats with the community is coming soon. For now, save patterns in your browser or as a file.'}</p>
           ${dbCap ? `<div class="seqtools"><button class="btn primary" type="button" data-seq="share" id="seq-share">Share this pattern</button></div>` : ''}<ul id="comm-list"></ul></section>
@@ -3658,6 +3662,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (a === 'file') seqSaveFile();
     else if (a === 'open') $('#seq-file').click();
     else if (a === 'export') seqExport();
+    else if (a === 'studio') dwAddBeat();
     else if (a === 'share') shareCommunity();
     else if (a === 'loadmine') { const p2 = cleanPattern(store.get(SEQ_SAVED_KEY, [])[+b.dataset.i]); if (p2) seqLoadPattern(p2, `Loaded “${p2.title}”`); }
     else if (a === 'delmine') { const list = store.get(SEQ_SAVED_KEY, []); list.splice(+b.dataset.i, 1); store.set(SEQ_SAVED_KEY, list); renderSeq(); }
@@ -3930,16 +3935,47 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const DW_CHIPS = ['Drum Loops', 'Bass Loops', 'Keys Loops', 'Synth Loops', 'Guitar Loops', 'Vocals', 'Orchestral', 'World Music', 'Drum Hits', 'riser', 'impact', 'ambience'];
   const dwUid = () => Math.random().toString(36).slice(2, 9);
   const dwNum = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
-  const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
-  const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9 });
+  const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, rev: 0, dly: 0, mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
+  const dwFx = () => ({ rev: { size: 1.8, level: 0.8 }, dly: { div: 0.75, fb: 0.35, tone: 4500, level: 0.7 } });
+  const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {} });
+  /** A Sequencer pattern as a sound the Studio can place: a seamless loop of one pass (or one run of the song chain). */
+  function dwBeatSound(id, raw) {
+    id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'beat-' + id; if (!id) return null; if (bySlug[slug]) return slug;
+    const bp = cleanPattern(raw); if (!bp || !bp.tracks.length) return null; const saved = pat; let total = 0;
+    try { pat = bp; total = seqEvents(1).total; } finally { pat = saved; }
+    bySlug[slug] = { slug, title: `${bp.title || 'Beat'} (beat)`, desc: 'A beat from the Sequencer.', kind: 'music', cat: 'Beats', tags: ['beat'], bpm: bp.bpm, key: '', loop: true, dur: total, n: Math.round(total * 44100), beat: id, pat: bp };
+    return slug;
+  }
+  async function dwBeatBuf(s) {
+    const bp = s.pat; const bufsIn = await Promise.all(bp.tracks.map((t) => getBuf(bySlug[t.slug]))); bp.tracks.forEach((t, i) => seqBufs.set(t.slug, bufsIn[i]));
+    const saved = pat; let pr; try { pat = bp; pr = seqRender(seqEvents(1)); } finally { pat = saved; }
+    const raw = await pr; const n = s.n; const out = ac().createBuffer(2, n, raw.sampleRate);
+    for (let c = 0; c < 2; c++) { const src = raw.getChannelData(Math.min(c, raw.numberOfChannels - 1)); const d = new Float32Array(n); d.set(src.subarray(0, n)); for (let i = n; i < src.length; i++) d[i % n] += src[i]; out.copyToChannel(d, c); }
+    return out;
+  }
+  /** From the Sequencer: put the current beat on its own Studio track at the playhead. */
+  function dwAddBeat() {
+    if (!pat.tracks.length) { toast('Add a track to the beat first.'); return; }
+    const id = dwUid(); const slug = dwBeatSound(id, JSON.parse(JSON.stringify(pat))); if (!slug) { toast('Couldn’t send this beat.'); return; }
+    let t = DW.p.tracks.find((x) => !DW.p.clips.some((c) => c.tr === x.id));
+    if (!t) { if (DW.p.tracks.length >= DW_MAX_TRACKS) { toast('The Studio holds 16 tracks. Clear one first.'); return; } t = dwTrack(DW.p.tracks.length); DW.p.tracks.push(t); DW.g = null; }
+    if (/^Track \d+$/.test(t.name)) t.name = (pat.title || 'Beat').slice(0, 28);
+    DW.p.beats[id] = { pat: bySlug[slug].pat }; const c = dwAddClip(slug, t.id, dwSnapB(DW.pos, true), true); if (c && c.len < 16) c.len = Math.ceil(16 / c.len) * c.len; // at least four bars to start with
+    dwSave(); toast(`Sent “${pat.title || 'Beat'}” to the Studio, track ${DW.p.tracks.indexOf(t) + 1}. Drag its edge to make it longer.`);
+  }
   function dwClean(p) {
     const out = dwBlank(); if (!p || typeof p !== 'object') return out;
     out.name = String(p.name || out.name).slice(0, 80); out.bpm = dwNum(p.bpm, 40, 240, 100); out.master = dwNum(p.master, 0, 1.5, 0.9);
     const tr = Array.isArray(p.tracks) ? p.tracks.slice(0, DW_MAX_TRACKS).filter((t) => t && t.id) : [];
-    if (tr.length) out.tracks = tr.map((t, i) => ({ id: String(t.id), name: String(t.name || `Track ${i + 1}`).slice(0, 40), vol: dwNum(t.vol, 0, 1.5, 0.8), pan: dwNum(t.pan, -1, 1, 0), mute: !!t.mute, solo: !!t.solo, color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : DW_COLORS[i % DW_COLORS.length] }));
+    if (tr.length) out.tracks = tr.map((t, i) => ({ id: String(t.id), name: String(t.name || `Track ${i + 1}`).slice(0, 40), vol: dwNum(t.vol, 0, 1.5, 0.8), pan: dwNum(t.pan, -1, 1, 0), rev: dwNum(t.rev, 0, 1, 0), dly: dwNum(t.dly, 0, 1, 0), mute: !!t.mute, solo: !!t.solo, color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : DW_COLORS[i % DW_COLORS.length] }));
     const ids = new Set(out.tracks.map((t) => t.id));
+    const fx = p.fx || {}; const r = fx.rev || {}; const d = fx.dly || {};
+    out.fx = { rev: { size: dwNum(r.size, 0.3, 8, 1.8), level: dwNum(r.level, 0, 1.5, 0.8) }, dly: { div: dwNum(d.div, 0.125, 4, 0.75), fb: dwNum(d.fb, 0, 0.9, 0.35), tone: dwNum(d.tone, 500, 16000, 4500), level: dwNum(d.level, 0, 1.5, 0.7) } };
+    // beats sent from the Sequencer travel with the song as patterns and are rendered again when the song opens
+    if (p.beats && typeof p.beats === 'object') for (const [id, b] of Object.entries(p.beats).slice(0, 40)) { const sl = dwBeatSound(id, b && b.pat); if (sl) out.beats[id] = { pat: bySlug[sl].pat }; }
     out.clips = (Array.isArray(p.clips) ? p.clips : []).map((c) => (c && c.slug ? { ...c, slug: canon(c.slug) } : c)).filter((c) => c && bySlug[c.slug] && ids.has(c.tr)).slice(0, 600)
       .map((c) => ({ id: String(c.id || 'c' + dwUid()), slug: c.slug, tr: c.tr, at: dwNum(c.at, 0, 4096, 0), len: dwNum(c.len, 0.0625, 4096, 4), off: dwNum(c.off, 0, 3600, 0), gain: dwNum(c.gain, 0, 2, 1), fit: c.fit !== false }));
+    const used = new Set(out.clips.map((c) => c.slug)); for (const id of Object.keys(out.beats)) if (!used.has('beat-' + id)) delete out.beats[id];
     if (p.loop) out.loop = { on: !!p.loop.on, a: dwNum(p.loop.a, 0, 4096, 0), b: dwNum(p.loop.b, 0.25, 4096, 16) }; if (out.loop.b <= out.loop.a) out.loop.b = out.loop.a + 4;
     return out;
   }
@@ -3965,22 +4001,40 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwClip = (id) => DW.p.clips.find((c) => c.id === id);
   function dwLoad(slug) {
     const s = bySlug[slug]; if (!s || dwBufs.has(slug)) return Promise.resolve(dwBufs.get(slug)); dwBufs.set(slug, null); DW.loading++;
-    return getBuf(s).then((b) => { dwBufs.set(slug, b); DW.loading--; dwDrawWaves(slug); dwSyncLoading(); return b; })
+    return (s.beat ? dwBeatBuf(s) : getBuf(s)).then((b) => { dwBufs.set(slug, b); DW.loading--; dwDrawWaves(slug); dwSyncLoading(); return b; })
       .catch(() => { dwBufs.delete(slug); DW.loading--; dwSyncLoading(); toast(`Couldn't load “${s.title}”.`); return null; });
   }
   function dwSyncLoading() { for (const el of document.querySelectorAll('#dawview .dclip')) { const c = dwClip(el.dataset.clip); el.classList.toggle('loading', !!c && !dwBufs.get(c.slug)); } }
 
   // ---------- audio graph: track gain → pan → master → limiter (the same chain live and for export) ----------
+  const dwIRs = new Map();
+  /** A stereo room impulse: a short pre-delay, a few early reflections, then a decaying noise tail that gets darker as it fades. */
+  function dwImpulse(ctx, size) {
+    const sr = ctx.sampleRate; const key = sr + ':' + size; if (dwIRs.has(key)) return dwIRs.get(key);
+    const n = Math.ceil(sr * (size + 0.1)); const b = ctx.createBuffer(2, n, sr); const pre = Math.round(sr * Math.min(0.025, 0.006 + size * 0.006));
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let seed = 1234567 + c * 7654321; const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2147483648 - 1; }; let lp = 0;
+      for (let i = pre; i < n; i++) { const t = (i - pre) / sr; const env = Math.exp(-6.9 * t / size); const k = Math.min(0.92, 0.15 + t / size * 0.85); lp = lp * k + rnd() * (1 - k); d[i] = lp * env * (1 + k * 1.5); }
+      for (const [ms, g] of [[11, 0.5], [17, 0.35], [23, 0.3], [31, 0.22], [43, 0.16]]) { const i = pre + Math.round(sr * (ms + c * 3) / 1000); if (i < n) d[i] += g * (c ? -1 : 1); } }
+    let e = 0; for (let c = 0; c < 2; c++) for (const v of b.getChannelData(c)) e += v * v; const g = 1 / Math.sqrt(e / 2 || 1) * 0.5; for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] *= g; }
+    dwIRs.set(key, b); return b;
+  }
   function dwGraph(ctx) {
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
     const m = ctx.createGain(); m.connect(lim); lim.connect(ctx.destination); const tr = new Map();
-    for (const t of DW.p.tracks) { const g = ctx.createGain(); const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (pn) { g.connect(pn); pn.connect(m); } else g.connect(m); tr.set(t.id, { g, pn }); }
-    return { m, lim, tr };
+    // reverb bus: a generated room impulse; delay bus: tempo-synced ping-pong with a darkening feedback loop
+    const rvIn = ctx.createGain(); const conv = ctx.createConvolver(); conv.buffer = dwImpulse(ctx, DW.p.fx.rev.size); const rvOut = ctx.createGain(); rvIn.connect(conv); conv.connect(rvOut); rvOut.connect(m);
+    const dIn = ctx.createGain(); const dL = ctx.createDelay(4); const dR = ctx.createDelay(4); const fbL = ctx.createGain(); const fbR = ctx.createGain(); const lpL = ctx.createBiquadFilter(); const lpR = ctx.createBiquadFilter(); const mg = ctx.createChannelMerger(2); const dOut = ctx.createGain();
+    dIn.connect(dL); dL.connect(lpL); lpL.connect(fbL); fbL.connect(dR); dR.connect(lpR); lpR.connect(fbR); fbR.connect(dL); lpL.connect(mg, 0, 0); lpR.connect(mg, 0, 1); mg.connect(dOut); dOut.connect(m);
+    for (const t of DW.p.tracks) { const g = ctx.createGain(); const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null; const out = pn || g; if (pn) g.connect(pn); out.connect(m);
+      const sr = ctx.createGain(); const sd = ctx.createGain(); out.connect(sr); sr.connect(rvIn); out.connect(sd); sd.connect(dIn); tr.set(t.id, { g, pn, sr, sd }); }
+    return { m, lim, tr, conv, rvOut, rvSize: DW.p.fx.rev.size, dL, dR, fbL, fbR, lpL, lpR, dOut };
   }
   const dwAudible = (t, only) => { if (only) return t.id === only; const solo = DW.p.tracks.some((x) => x.solo); return solo ? t.solo && !t.mute : !t.mute; };
   function dwApplyMix(G = DW.g, only = null) {
-    if (!G) return; G.m.gain.value = DW.p.master;
-    for (const t of DW.p.tracks) { const n = G.tr.get(t.id); if (!n) continue; n.g.gain.value = dwAudible(t, only) ? t.vol : 0; if (n.pn) n.pn.pan.value = t.pan; }
+    if (!G) return; G.m.gain.value = DW.p.master; const fx = DW.p.fx;
+    for (const t of DW.p.tracks) { const n = G.tr.get(t.id); if (!n) continue; n.g.gain.value = dwAudible(t, only) ? t.vol : 0; if (n.pn) n.pn.pan.value = t.pan; n.sr.gain.value = t.rev; n.sd.gain.value = t.dly; }
+    if (G.rvSize !== fx.rev.size) { G.conv.buffer = dwImpulse(G.m.context, fx.rev.size); G.rvSize = fx.rev.size; } G.rvOut.gain.value = fx.rev.level;
+    const dt = Math.min(3.9, fx.dly.div * spb()); G.dL.delayTime.value = dt; G.dR.delayTime.value = dt; G.fbL.gain.value = G.fbR.gain.value = fx.dly.fb; G.lpL.frequency.value = G.lpR.frequency.value = fx.dly.tone; G.lpL.Q.value = G.lpR.Q.value = 0.5; G.dOut.gain.value = fx.dly.level;
   }
   /** Schedules the part of clip c that falls between beats f and to, with beat f sounding at context time t0. */
   function dwSched(ctx, dest, c, buf, t0, f, to) {
@@ -4067,7 +4121,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   }
   function dwDrawWave(el) {
     const c = dwClip(el.dataset.clip); const cv = el.querySelector('canvas'); if (!c || !cv) return; const data = dwPeakData(c.slug); if (!data) return;
-    const w = Math.min(4000, Math.max(1, Math.round(c.len * DW.zoom))); const h = 40; const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px';
+    const w = Math.min(4000, Math.max(1, Math.round(c.len * DW.zoom))); const h = 56; const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px';
     const g = cv.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = 'rgba(255,255,255,.78)'; const s = bySlug[c.slug]; const r = dwRate(c); const sp = spb(); const buf = dwBufs.get(c.slug);
     const [ls, le] = s.loop && buf ? loopPoints(s, buf) : [0, buf ? buf.duration : s.dur]; const L = le - ls; const nat = s.loop ? Infinity : dwNatural(c);
     for (let x = 0; x < w; x++) { const b = x / DW.zoom; if (b > nat) break; let t = c.off + b * sp * r; if (s.loop) t = ls + ((t % L) + L) % L; const i = Math.floor(t * data.res); const v = (data.pk[i] || 0) / data.top; const y = Math.max(0.5, v * (h / 2 - 2)); g.fillRect(x, h / 2 - y, 1, y * 2); }
@@ -4092,7 +4146,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     return DW.p.tracks.map((t, i) => `<div class="dhead" data-tr="${t.id}" style="--c:${t.color}"><div class="dhrow"><span class="dsw" aria-hidden="true"></span><input type="text" value="${esc(t.name)}" data-dw="tname" aria-label="Name of track ${i + 1}" spellcheck="false">
         <button type="button" class="dms" data-dw="mute" aria-pressed="${t.mute}" title="Mute">M</button><button type="button" class="dms solo" data-dw="solo" aria-pressed="${t.solo}" title="Solo">S</button></div>
       <div class="dhrow"><input type="range" min="0" max="150" value="${Math.round(t.vol * 100)}" data-dw="vol" aria-label="Volume of ${esc(t.name)}" title="Volume"><input type="range" class="pan" min="-100" max="100" value="${Math.round(t.pan * 100)}" data-dw="pan" aria-label="Pan of ${esc(t.name)}" title="Pan (double-click to center)">
-        <button type="button" class="ib" data-dw="addto" aria-label="Add a sound to ${esc(t.name)}" title="Add a sound"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="ib" data-dw="deltr" aria-label="Delete ${esc(t.name)}" title="Delete track"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div></div>`).join('')
+        <button type="button" class="ib" data-dw="addto" aria-label="Add a sound to ${esc(t.name)}" title="Add a sound"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="ib" data-dw="deltr" aria-label="Delete ${esc(t.name)}" title="Delete track"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="dhrow dsends"><label title="How much of this track goes to the reverb">Rev<input type="range" min="0" max="100" value="${Math.round(t.rev * 100)}" data-dw="rev" aria-label="Reverb send of ${esc(t.name)}"></label><label title="How much of this track goes to the delay">Dly<input type="range" min="0" max="100" value="${Math.round(t.dly * 100)}" data-dw="dly" aria-label="Delay send of ${esc(t.name)}"></label></div></div>`).join('')
       + `<button class="btn dadd" type="button" data-dw="addtr"${DW.p.tracks.length >= DW_MAX_TRACKS ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-plus"/></svg>Add track</button>`;
   }
   function dwInspHtml() {
@@ -4118,6 +4173,14 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     box.innerHTML = res.length ? res.map((s) => `<li><button class="pv" type="button" data-preview="${s.slug}" aria-label="Preview ${esc(s.title)}" aria-pressed="${PV.slug === s.slug}"><svg aria-hidden="true"><use href="#i-${PV.slug === s.slug ? 'stop' : 'play'}"/></svg></button><button class="pick" type="button" data-dwpick="${s.slug}" aria-label="Place ${esc(s.title)}"><span class="art" style="background-image:url(${soundArt(s)})"></span><span><span class="pt">${esc(s.title)}</span><span class="pm">${esc(s.cat)} · ${fmtDur(s.dur)}${s.loop ? ' · loop' : ''}${s.bpm ? ` · ${s.bpm} BPM` : ''}${s.key ? ` · ${esc(s.key)}` : ''}</span></span><span class="use">Place</span></button></li>`).join('')
       : '<li class="hint">No sounds match. Try another word.</li>';
   }
+  const DW_SIZES = [[0.6, 'Small room'], [1.2, 'Studio'], [1.8, 'Plate'], [3, 'Hall'], [5.5, 'Cathedral']];
+  const DW_DIVS = [[0.25, '1/16'], [0.5, '1/8'], [0.75, 'Dotted 1/8'], [1, '1/4'], [1.5, 'Dotted 1/4'], [2, '1/2']];
+  function dwFxHtml() {
+    const fx = DW.p.fx; const opt = (v, cur, l) => `<option value="${v}"${Math.abs(v - cur) < 1e-6 ? ' selected' : ''}>${l}</option>`;
+    return `<div class="seqbar dwfx"><span class="lbl">Reverb</span><label>Space <select id="dw-rsize">${DW_SIZES.map(([v, l]) => opt(v, fx.rev.size, l)).join('')}</select></label><label>Level <input type="range" id="dw-rlevel" min="0" max="150" value="${Math.round(fx.rev.level * 100)}"></label>
+      <span class="lbl">Delay</span><label>Time <select id="dw-ddiv">${DW_DIVS.map(([v, l]) => opt(v, fx.dly.div, l)).join('')}</select></label><label>Repeats <input type="range" id="dw-dfb" min="0" max="85" value="${Math.round(fx.dly.fb * 100)}"></label><label>Tone <input type="range" id="dw-dtone" min="800" max="12000" step="100" value="${fx.dly.tone}"></label><label>Level <input type="range" id="dw-dlevel" min="0" max="150" value="${Math.round(fx.dly.level * 100)}"></label>
+      <span class="hint">Turn up Rev or Dly on a track to send it here.</span></div>`;
+  }
   function dwPart(id, html) { const el = $('#' + id); if (el) el.innerHTML = html; }
   function dwRefreshLanes() {
     const sc = $('#dw-scroll'); if (!sc) return; const x = sc.scrollLeft; sc.innerHTML = dwLanesHtml(); sc.scrollLeft = x; dwDrawWaves(); dwPart('dw-insp', dwInspHtml());
@@ -4139,6 +4202,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
         <button class="btn tog" type="button" data-dw="click" aria-pressed="${DW.click}">Click</button>
         <label>Zoom <input type="range" id="dw-zoom" min="6" max="96" step="2" value="${DW.zoom}"></label>
         <label>Master <input type="range" id="dw-master" min="0" max="150" value="${Math.round(p.master * 100)}"></label><span class="hint" id="dw-len"></span></div>
+      ${dwFxHtml()}
       <div id="dw-pickwrap">${dwPickerHtml()}</div>
       <div class="darr"><div class="dheads" id="dw-heads">${dwHeadsHtml()}</div><div class="dscroll" id="dw-scroll"></div></div>
       <div id="dw-insp" class="seqbar vidinsp"></div>
@@ -4155,7 +4219,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
 
   // ---------- export ----------
   async function dwRender(a, b, only) {
-    const sr = 44100; const sp = spb(); const tail = 1.5; const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(((b - a) * sp + tail) * sr)), sr); const G = dwGraph(oc); dwApplyMix(G, only);
+    const sr = 44100; const sp = spb(); const fx = DW.p.fx; const tail = Math.min(10, 1 + Math.max(DW.p.tracks.some((t) => t.rev > 0) ? fx.rev.size : 0, DW.p.tracks.some((t) => t.dly > 0) ? fx.dly.div * sp * Math.log(0.001) / Math.log(Math.max(0.05, fx.dly.fb)) : 0)); const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(((b - a) * sp + tail) * sr)), sr); const G = dwGraph(oc); dwApplyMix(G, only);
     for (const c of DW.p.clips) { const buf = dwBufs.get(c.slug) || await dwLoad(c.slug); const tn = G.tr.get(c.tr); if (buf && tn) dwSched(oc, tn.g, c, buf, 0, a, b); }
     return oc.startRendering();
   }
@@ -4168,7 +4232,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       await Promise.all([...new Set(DW.p.clips.map((c) => c.slug))].map((sl) => dwBufs.get(sl) || dwLoad(sl)));
       const mixBuf = await dwRender(a, b); const pk = peakOf(mixBuf); if (pk > 0.98) scaleBuf(mixBuf, 0.98 / pk); const files = [{ name: `${base}.wav`, data: toWav(mixBuf) }];
       if (DW.stems) for (const [i, t] of DW.p.tracks.entries()) { if (!DW.p.clips.some((c) => c.tr === t.id) || !dwAudible(t)) continue; const st = await dwRender(a, b, t.id); files.push({ name: `stems/${String(i + 1).padStart(2, '0')}-${t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'track'}.wav`, data: toWav(st) }); }
-      const used = [...new Set(DW.p.clips.map((c) => c.slug))].map((sl) => bySlug[sl]);
+      const used = [...new Set(DW.p.clips.flatMap((c) => { const s = bySlug[c.slug]; return s.beat ? s.pat.tracks.map((t) => t.slug) : [c.slug]; }))].map((sl) => bySlug[sl]).filter(Boolean);
       const lic = `${DW.p.name}, made with SoundWell's Studio at ${DW.p.bpm} BPM${useLoop ? ` (bars ${fmtBar(a)} to ${fmtBar(b)})` : ''}.\n\nSounds used:\n${used.map((s) => `- ${s.title}${s.credit ? ` (recorded by ${s.credit.by}${s.credit.url ? `, ${s.credit.url}` : ''})` : ''}`).join('\n')}\n\nEvery SoundWell sound is CC0 1.0 (public domain): use this song for anything, commercial work included. No credit required.\nhttps://creativecommons.org/publicdomain/zero/1.0/\n`;
       files.push({ name: `${base}-studio.json`, data: enc(JSON.stringify({ format: 'soundwell-studio', ...DW.p }, null, 2)) }, { name: 'LICENSE.txt', data: enc(lic) });
       await saveZip(`${base}.zip`, files);
@@ -4210,7 +4274,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (t && a === 'addto') dwOpenPicker(t.id, DW.pos);
     else if (t && a === 'deltr') { const n = DW.p.clips.filter((x) => x.tr === t.id).length; if (n && !confirm(`Delete ${t.name} and its ${n} clip${n === 1 ? '' : 's'}? (You can undo.)`)) return; dwSnap(); DW.p.tracks = DW.p.tracks.filter((x) => x !== t); DW.p.clips = DW.p.clips.filter((x) => x.tr !== t.id); if (!DW.p.tracks.length) DW.p.tracks.push(dwTrack(0)); if (!dwClip(DW.sel)) DW.sel = null; dwSave(); dwRefreshHeads(); dwRefreshLanes(); if (DW.playing) dwResched(); }
     else if (c && a === 'fit') { dwSnap(); const before = c.len; c.fit = !c.fit; void before; dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); }
-    else if (c && a === 'hear') { const s = bySlug[c.slug]; seqPreview(s.slug); }
+    else if (c && a === 'hear') { const s = bySlug[c.slug]; if (!s.beat) { seqPreview(s.slug); return; } const buf = dwBufs.get(s.slug); if (buf) { pvStop(); const x = ac(); const src = x.createBufferSource(); src.buffer = buf; src.connect(x.destination); src.start(); } }
     else if (c && a === 'split') dwSplit(c, DW.playing ? dwPos() : DW.pos);
     else if (c && a === 'dup') dwDuplicate(c);
     else if (c && a === 'del') dwDelete(c);
@@ -4256,6 +4320,11 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     if (el.id === 'dw-name') { DW.p.name = el.value.slice(0, 80); dwSave(); return; }
     if (el.id === 'dw-zoom') { const sc = $('#dw-scroll'); const mid = sc ? (sc.scrollLeft + sc.clientWidth / 2) / DW.zoom : 0; DW.zoom = +el.value; dwRefreshLanes(); if (sc) sc.scrollLeft = Math.max(0, mid * DW.zoom - sc.clientWidth / 2); return; }
     if (el.id === 'dw-master') { DW.p.master = el.value / 100; dwApplyMix(); dwSave(); return; }
+    if (el.id === 'dw-rlevel') { DW.p.fx.rev.level = el.value / 100; dwApplyMix(); dwSave(); return; }
+    if (el.id === 'dw-dfb') { DW.p.fx.dly.fb = el.value / 100; dwApplyMix(); dwSave(); return; }
+    if (el.id === 'dw-dtone') { DW.p.fx.dly.tone = +el.value; dwApplyMix(); dwSave(); return; }
+    if (el.id === 'dw-dlevel') { DW.p.fx.dly.level = el.value / 100; dwApplyMix(); dwSave(); return; }
+    if (t && (a === 'rev' || a === 'dly')) { t[a] = el.value / 100; dwApplyMix(); dwSave(); return; }
     if (t && a === 'vol') { t.vol = el.value / 100; dwApplyMix(); dwSave(); }
     else if (t && a === 'pan') { t.pan = el.value / 100; dwApplyMix(); dwSave(); }
     else if (t && a === 'tname') { t.name = el.value.slice(0, 40) || t.name; dwSave(); }
@@ -4265,7 +4334,9 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const el = e.target;
     if (el.id === 'dw-bpm') { const v = Math.round(dwNum(el.value, 40, 240, DW.p.bpm)); el.value = v; if (v === DW.p.bpm) return; dwSnap(); const pos = DW.playing ? dwPos() : DW.pos;
       for (const c of DW.p.clips) { const s = bySlug[c.slug]; if (!(s.loop && c.fit && s.bpm)) { /* one-shots keep their real length: shrink or grow the clip in beats */ const nat = (dwBufs.get(c.slug)?.duration || s.dur); const was = c.len * 60 / DW.p.bpm; c.len = Math.max(0.0625, Math.min(nat, was) * v / 60); } }
-      DW.p.bpm = v; DW.pos = pos; dwSave(); dwPeaks.clear(); renderDaw(); if (DW.playing) dwResched(); }
+      DW.p.bpm = v; DW.pos = pos; dwSave(); dwPeaks.clear(); dwApplyMix(); renderDaw(); if (DW.playing) dwResched(); }
+    else if (el.id === 'dw-rsize') { dwSnap(); DW.p.fx.rev.size = +el.value; dwApplyMix(); dwSave(); }
+    else if (el.id === 'dw-ddiv') { dwSnap(); DW.p.fx.dly.div = +el.value; dwApplyMix(); dwSave(); }
     else if (el.id === 'dw-snap') DW.snap = +el.value;
     else if (el.id === 'dw-range') DW.range = el.value;
     else if (el.id === 'dw-stems') DW.stems = el.checked;
