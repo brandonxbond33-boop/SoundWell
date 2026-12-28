@@ -122,6 +122,9 @@ up with the music (the browser's input and output latency are taken off). Record
 travel inside saved project files. Each clip has fade-in and fade-out handles (top corners) and sliders. A beat sent from
 the Sequencer can be opened again with "Edit in Sequencer"; "Update the Studio beat" changes it everywhere it is used, and
 "Back to my pattern" returns the Sequencer to what you had.
+Count-in (on by default) plays one bar of clicks before recording. Recording with the loop on keeps every pass as a
+separate take on one clip; pick the take under the timeline. Each track has an EQ panel (low shelf, sweepable mid, high
+shelf, low cut, compressor) with presets: Vocal, Drums, Bass, Warm, Bright, Telephone.
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
