@@ -457,7 +457,7 @@ body.seqmode .transport, body.vidmode .transport { display: none; }
 .dwbar input[type=range] { width: 90px; }
 .darr { display: grid; grid-template-columns: 216px minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .dheads { border-right: 1px solid var(--line); padding-top: 26px; background: var(--panel); position: relative; z-index: 2; }
-.dhead { height: 84px; box-sizing: border-box; border-bottom: 1px solid var(--line); padding: 6px 6px 4px 10px; display: grid; gap: 3px; align-content: center; position: relative; }
+.dhead { height: 84px; box-sizing: border-box; border-bottom: 1px solid var(--line); padding: 6px 10px 4px 10px; display: grid; gap: 3px; align-content: center; position: relative; }
 .dhead::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
 .dhrow { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .dhead input[type=text] { flex: 1; min-width: 0; border: 1px solid transparent; background: none; border-radius: 6px; padding: 3px 5px; font: 700 .82rem var(--f-display); color: var(--ink); }
@@ -472,6 +472,16 @@ body.seqmode .transport, body.vidmode .transport { display: none; }
 .dms.deq { width: 30px; } .dms.deq[data-on] { color: var(--accent); border-color: var(--accent); } .dms.deq[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
 .dweq { border-left: 4px solid var(--c); } .dweq input[type=range] { width: 80px; } .dweq output { font: 500 .74rem var(--f-mono); min-width: 6ch; display: inline-block; }
 .dtakes { display: inline-flex; gap: 4px; align-items: center; } .dtakes .dms { width: 28px; height: 26px; } .dtakes .dms[aria-pressed="true"] { background: #e5384f; border-color: #e5384f; color: #fff; }
+.dms.aut[data-on] { color: #f0a020; border-color: #f0a020; } .dms.aut[aria-pressed="true"] { background: #f0a020; color: #1a1200; border-color: #f0a020; }
+.dhead .dmeter { position: absolute; right: 2px; top: 6px; bottom: 6px; width: 4px; }
+.dmeter { display: inline-block; border-radius: 2px; background: color-mix(in srgb, var(--line) 80%, transparent); overflow: hidden; position: relative; }
+.dmeter i { position: absolute; inset: 0; background: linear-gradient(to top, #1fa971 0 65%, #f0c020 65% 88%, #e5384f 88%); transform-origin: bottom; transform: scaleY(0); }
+.dmeter.h { width: 70px; height: 6px; } .dmeter.h i { background: linear-gradient(to right, #1fa971 0 65%, #f0c020 65% 88%, #e5384f 88%); transform-origin: left; transform: scaleX(0); }
+.dmeter.clip { box-shadow: 0 0 0 1px #e5384f; }
+.dlane.auto .dclip { opacity: .45; pointer-events: none; }
+svg.dauto { position: absolute; left: 0; top: 0; z-index: 3; cursor: crosshair; touch-action: none; overflow: visible; }
+svg.dauto polyline { fill: none; stroke: #f0a020; stroke-width: 2; } svg.dauto line.unity { stroke: #f0a020; stroke-opacity: .3; stroke-dasharray: 4 4; }
+svg.dauto circle { fill: #fff; stroke: #f0a020; stroke-width: 2; cursor: grab; }
 .dms.arm[aria-pressed="true"] { background: #e5384f; border-color: #e5384f; color: #fff; }
 .drec { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #e5384f; background: var(--panel); display: grid; place-items: center; padding: 0; flex: none; }
 .drec span { width: 14px; height: 14px; border-radius: 50%; background: #e5384f; }
@@ -3951,7 +3961,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwUid = () => Math.random().toString(36).slice(2, 9);
   const dwNum = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
   const dwEqFlat = () => ({ lo: 0, mid: 0, mf: 1000, hi: 0, cut: false, comp: 0 });
-  const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, rev: 0, dly: 0, eq: dwEqFlat(), mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
+  const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, rev: 0, dly: 0, eq: dwEqFlat(), auto: [], showAuto: false, mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
   const dwFx = () => ({ rev: { size: 1.8, level: 0.8 }, dly: { div: 0.75, fb: 0.35, tone: 4500, level: 0.7 } });
   const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {}, recs: {} });
   /** A Sequencer pattern as a sound the Studio can place: a seamless loop of one pass (or one run of the song chain). */
@@ -4020,7 +4030,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const out = dwBlank(); if (!p || typeof p !== 'object') return out;
     out.name = String(p.name || out.name).slice(0, 80); out.bpm = dwNum(p.bpm, 40, 240, 100); out.master = dwNum(p.master, 0, 1.5, 0.9);
     const tr = Array.isArray(p.tracks) ? p.tracks.slice(0, DW_MAX_TRACKS).filter((t) => t && t.id) : [];
-    if (tr.length) out.tracks = tr.map((t, i) => ({ id: String(t.id), name: String(t.name || `Track ${i + 1}`).slice(0, 40), vol: dwNum(t.vol, 0, 1.5, 0.8), pan: dwNum(t.pan, -1, 1, 0), rev: dwNum(t.rev, 0, 1, 0), dly: dwNum(t.dly, 0, 1, 0), eq: { lo: dwNum(t.eq?.lo, -15, 15, 0), mid: dwNum(t.eq?.mid, -15, 15, 0), mf: dwNum(t.eq?.mf, 200, 6000, 1000), hi: dwNum(t.eq?.hi, -15, 15, 0), cut: !!t.eq?.cut, comp: dwNum(t.eq?.comp, 0, 1, 0) }, mute: !!t.mute, solo: !!t.solo, arm: !!t.arm, color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : DW_COLORS[i % DW_COLORS.length] }));
+    if (tr.length) out.tracks = tr.map((t, i) => ({ id: String(t.id), name: String(t.name || `Track ${i + 1}`).slice(0, 40), vol: dwNum(t.vol, 0, 1.5, 0.8), pan: dwNum(t.pan, -1, 1, 0), rev: dwNum(t.rev, 0, 1, 0), dly: dwNum(t.dly, 0, 1, 0), eq: { lo: dwNum(t.eq?.lo, -15, 15, 0), mid: dwNum(t.eq?.mid, -15, 15, 0), mf: dwNum(t.eq?.mf, 200, 6000, 1000), hi: dwNum(t.eq?.hi, -15, 15, 0), cut: !!t.eq?.cut, comp: dwNum(t.eq?.comp, 0, 1, 0) }, auto: (Array.isArray(t.auto) ? t.auto : []).filter((q) => Array.isArray(q)).slice(0, 400).map(([b, v]) => [dwNum(b, 0, 4096, 0), dwNum(v, 0, 1.5, 1)]).sort((x, y) => x[0] - y[0]), showAuto: !!t.showAuto, mute: !!t.mute, solo: !!t.solo, arm: !!t.arm, color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : DW_COLORS[i % DW_COLORS.length] }));
     const ids = new Set(out.tracks.map((t) => t.id));
     const fx = p.fx || {}; const r = fx.rev || {}; const d = fx.dly || {};
     out.fx = { rev: { size: dwNum(r.size, 0.3, 8, 1.8), level: dwNum(r.level, 0, 1.5, 0.8) }, dly: { div: dwNum(d.div, 0.125, 4, 0.75), fb: dwNum(d.fb, 0, 0.9, 0.35), tone: dwNum(d.tone, 500, 16000, 4500), level: dwNum(d.level, 0, 1.5, 0.7) } };
@@ -4082,9 +4092,10 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     dIn.connect(dL); dL.connect(lpL); lpL.connect(fbL); fbL.connect(dR); dR.connect(lpR); lpR.connect(fbR); fbR.connect(dL); lpL.connect(mg, 0, 0); lpR.connect(mg, 0, 1); mg.connect(dOut); dOut.connect(m);
     for (const t of DW.p.tracks) { const g = ctx.createGain(); const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null; const out = pn || g; if (pn) g.connect(pn); out.connect(m);
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.Q.value = 0.7; const lo = ctx.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 120; const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.Q.value = 0.9; const hi = ctx.createBiquadFilter(); hi.type = 'highshelf'; hi.frequency.value = 8000;
-      const cmp = ctx.createDynamicsCompressor(); cmp.knee.value = 8; cmp.attack.value = 0.008; cmp.release.value = 0.16; const mk = ctx.createGain(); hp.connect(lo); lo.connect(mid); mid.connect(hi); hi.connect(cmp); cmp.connect(mk); mk.connect(g); const eqn = { inp: hp, hp, lo, mid, hi, cmp, mk };
+      const cmp = ctx.createDynamicsCompressor(); cmp.knee.value = 8; cmp.attack.value = 0.008; cmp.release.value = 0.16; const mk = ctx.createGain(); hp.connect(lo); lo.connect(mid); mid.connect(hi); hi.connect(cmp); const au = ctx.createGain(); cmp.connect(mk); mk.connect(au); au.connect(g); const an = ctx.createAnalyser(); an.fftSize = 512; out.connect(an); const eqn = { inp: hp, hp, lo, mid, hi, cmp, mk, au, an };
       const sr = ctx.createGain(); const sd = ctx.createGain(); out.connect(sr); sr.connect(rvIn); out.connect(sd); sd.connect(dIn); tr.set(t.id, { g, pn, sr, sd, in: hp, ...eqn }); }
-    return { m, lim, tr, conv, rvOut, rvSize: DW.p.fx.rev.size, dL, dR, fbL, fbR, lpL, lpR, dOut };
+    const man = ctx.createAnalyser(); man.fftSize = 512; lim.connect(man);
+    return { m, lim, man, tr, conv, rvOut, rvSize: DW.p.fx.rev.size, dL, dR, fbL, fbR, lpL, lpR, dOut };
   }
   const dwAudible = (t, only) => { if (only) return t.id === only; const solo = DW.p.tracks.some((x) => x.solo); return solo ? t.solo && !t.mute : !t.mute; };
   function dwApplyMix(G = DW.g, only = null) {
@@ -4094,6 +4105,16 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       n.cmp.threshold.value = q.comp ? -6 - q.comp * 30 : 0; n.cmp.ratio.value = q.comp ? 2 + q.comp * 6 : 1; n.mk.gain.value = q.comp ? 10 ** (q.comp * 12 / 20) : 1; }
     if (G.rvSize !== fx.rev.size) { G.conv.buffer = dwImpulse(G.m.context, fx.rev.size); G.rvSize = fx.rev.size; } G.rvOut.gain.value = fx.rev.level;
     const dt = Math.min(3.9, fx.dly.div * spb()); G.dL.delayTime.value = dt; G.dR.delayTime.value = dt; G.fbL.gain.value = G.fbR.gain.value = fx.dly.fb; G.lpL.frequency.value = G.lpR.frequency.value = fx.dly.tone; G.lpL.Q.value = G.lpR.Q.value = 0.5; G.dOut.gain.value = fx.dly.level;
+  }
+  /** A track's volume automation (1 = as the fader sets it) at beat b: straight lines between points, flat beyond them. */
+  function dwAutoAt(t, b) {
+    const a = t.auto; if (!a || !a.length) return 1; if (b <= a[0][0]) return a[0][1]; const z = a[a.length - 1]; if (b >= z[0]) return z[1];
+    for (let i = 1; i < a.length; i++) if (b <= a[i][0]) { const [x0, y0] = a[i - 1]; const [x1, y1] = a[i]; return x1 === x0 ? y1 : y0 + (y1 - y0) * (b - x0) / (x1 - x0); } return 1;
+  }
+  function dwSchedAuto(G, f, end, t0) {
+    const sp = spb();
+    for (const t of DW.p.tracks) { const n = G.tr.get(t.id); if (!n) continue; const p = n.au.gain; p.cancelScheduledValues(t0); p.setValueAtTime(dwAutoAt(t, f), t0);
+      for (const [b, v] of t.auto || []) if (b > f && b <= end) p.linearRampToValueAtTime(v, t0 + (b - f) * sp); }
   }
   /** The fade envelope (0–1) at x beats into a clip that sounds for e beats. */
   const dwEnv = (c, x, e) => Math.max(0, Math.min(1, c.fi > 0 ? x / c.fi : 1, c.fo > 0 ? (e - x) / c.fo : 1));
@@ -4123,7 +4144,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   }
   function dwCycle(f, t0) {
     const ctx = actx; const L = DW.p.loop; const end = L.on && f < L.b ? L.b : Math.max(dwEnd(), f + 0.001); const sp = spb();
-    DW.segs.push({ t: t0, beat: f }); if (DW.segs.length > 8) DW.segs.splice(0, DW.segs.length - 8);
+    DW.segs.push({ t: t0, beat: f }); if (DW.segs.length > 8) DW.segs.splice(0, DW.segs.length - 8); dwSchedAuto(DW.g, f, end, t0);
     for (const c of DW.p.clips) { const buf = dwBufs.get(c.slug); const tn = DW.g.tr.get(c.tr); if (!buf || !tn) continue; const n = dwSched(ctx, tn.in, c, buf, t0, f, end); if (n) { DW.nodes.push(n); n.onended = () => { const i = DW.nodes.indexOf(n); if (i >= 0) DW.nodes.splice(i, 1); }; } }
     if (DW.click) for (let b = Math.ceil(f - 1e-6); b < end - 1e-6; b++) dwClickAt(ctx, t0 + (b - f) * sp, b % 4 === 0);
     const tEnd = t0 + (end - f) * sp;
@@ -4141,15 +4162,25 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const t0 = ctx.currentTime + 0.05 + countIn * spb(); for (let k = 0; k < countIn; k++) dwClickAt(ctx, t0 - (countIn - k) * spb(), k === 0);
     DW.playing = true; DW.segs = []; dwCycle(f, t0); dwSyncPlay(); dwTick();
   }
-  function dwPause() { if (DW.rec && !DW.rec.stopping) { dwRecStop(); return; } if (!DW.playing) return; DW.pos = dwPos(); DW.playing = false; dwStopNodes(); cancelAnimationFrame(DW.raf); dwSyncPlay(); dwTick(); }
+  function dwPause() { if (DW.rec && !DW.rec.stopping) { dwRecStop(); return; } if (!DW.playing) return; setTimeout(() => { dwLv.clear(); dwMeters(); }, 30); DW.pos = dwPos(); DW.playing = false; dwStopNodes(); cancelAnimationFrame(DW.raf); dwSyncPlay(); dwTick(); }
   function dwToStart() { const was = DW.playing; if (was) dwPause(); DW.pos = 0; dwTick(); if (was) dwPlay(); }
   function dwSeek(b) { DW.pos = Math.max(0, b); if (DW.playing) dwResched(); else dwTick(); }
   function dwResched() { if (!DW.playing) return; const f = DW.playing ? dwPos() : DW.pos; dwStopNodes(); DW.segs = []; const L = DW.p.loop; DW.g && dwApplyMix(); dwCycle(L.on && f >= L.b ? L.a : f, actx.currentTime + 0.03); }
   function dwSyncPlay(loading) { const b = $('#dw-play'); if (!b) return; b.classList.toggle('loading', !!loading); b.setAttribute('aria-label', DW.playing ? 'Pause' : 'Play'); b.innerHTML = `<svg aria-hidden="true"><use href="#i-${DW.playing ? 'pause' : 'play'}"/></svg>`; }
+  const dwMeterBuf = new Float32Array(512); const dwLv = new Map();
+  function dwMeters() {
+    const G = DW.g; const els = [...document.querySelectorAll('#dawview [data-meter]')];
+    for (const el of els) { const id = el.dataset.meter; let pk = 0;
+      if (DW.playing && G) { const an = id === 'master' ? G.man : G.tr.get(id)?.an; if (an) { an.getFloatTimeDomainData(dwMeterBuf); for (const v of dwMeterBuf) { const x = Math.abs(v); if (x > pk) pk = x; } } }
+      const prev = dwLv.get(id) || { v: 0, clip: 0 }; const db = pk > 1e-5 ? 20 * Math.log10(pk) : -90; const lv = Math.max(0, Math.min(1, (db + 54) / 54)); const v = Math.max(lv, prev.v * 0.88);
+      const clip = pk >= 0.99 ? performance.now() + 1500 : prev.clip; dwLv.set(id, { v, clip }); const bar = el.firstElementChild;
+      if (bar) { bar.style.transform = `scale${el.classList.contains('h') ? 'X' : 'Y'}(${v.toFixed(3)})`; } el.classList.toggle('clip', clip > performance.now()); }
+  }
   function dwTick() {
     const b = dwPos(); const ph = $('#dw-ph'); if (ph) ph.style.transform = `translateX(${b * DW.zoom}px)`;
     if (DW.rec && DW.rec.f != null) { const box = $('#dw-recbox'); const now = actx.currentTime; if (box) { box.style.width = (now < DW.rec.t0 ? 0 : Math.max(0, b - DW.rec.f) * DW.zoom) + 'px'; const k = DW.rec.loop ? Math.floor((now - DW.rec.t0) / DW.rec.loop) + 1 : 0; const lb = box.firstChild; const txt = now < DW.rec.t0 ? 'Count-in…' : k ? `Take ${k}…` : 'Recording…'; if (lb && lb.textContent !== txt) lb.textContent = txt; } }
     const tt = $('#dw-time'); if (tt) tt.textContent = fmtBar(b); const ts = $('#dw-secs'); if (ts) ts.textContent = fmtT(b * spb());
+    dwMeters();
     if (DW.playing) { const sc = $('#dw-scroll'); if (sc && DW.follow !== false) { const x = b * DW.zoom; if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 40); } DW.raf = requestAnimationFrame(dwTick); }
   }
 
@@ -4173,7 +4204,14 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     if (!c || b <= c.at + 0.01 || b >= c.at + c.len - 0.01) { toast('Move the playhead inside the selected clip to split it.'); return; } dwSnap();
     const left = b - c.at; const r = { ...c, id: 'c' + dwUid(), at: b, len: c.len - left, off: c.off + left * spb() * dwRate(c), fi: 0, fo: Math.min(c.fo || 0, c.len - left) }; c.len = left; c.fo = 0; c.fi = Math.min(c.fi || 0, left);
     const s = bySlug[c.slug]; if (s.loop) { const buf = dwBufs.get(c.slug); const L = buf ? (() => { const [a, z] = loopPoints(s, buf); return z - a; })() : s.dur; r.off = ((r.off % L) + L) % L; }
-    DW.p.clips.push(r); DW.sel = r.id; dwSave(); dwRefreshLanes(); if (DW.playing) dwResched();
+    DW.p.clips.push(r); DW.sel = r.id; dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); return r;
+  }
+  /** Comping: from the playhead on, use take k (splitting the clip there when the playhead is inside it). */
+  function dwComp(c, k) {
+    const sl = c && c.takes && c.takes[k]; if (!sl) return; const b = DW.playing ? dwPos() : DW.pos; let part = c;
+    if (b > c.at + 0.05 && b < c.at + c.len - 0.05) { if (c.slug === sl) { toast(`Take ${k + 1} is already playing here.`); return; } part = dwSplit(c, dwSnapB(b, true) > c.at + 0.05 && dwSnapB(b, true) < c.at + c.len - 0.05 ? dwSnapB(b, true) : b); if (!part) return; }
+    else dwSnap();
+    part.slug = sl; dwLoad(sl); DW.sel = part.id; dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); toast(`Take ${k + 1} from ${fmtBar(part.at)}.`);
   }
   function dwDuplicate(c) { if (!c) return; dwSnap(); const d = { ...c, id: 'c' + dwUid(), at: c.at + c.len }; DW.p.clips.push(d); DW.sel = d.id; dwSave(); dwRefreshLanes(); dwScrollTo(d.at); if (DW.playing) dwResched(); }
   function dwDelete(c) { if (!c) return; dwSnap(); DW.p.clips = DW.p.clips.filter((x) => x !== c); DW.sel = null; dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); }
@@ -4197,21 +4235,28 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
 
   // ---------- view ----------
   function dwClipHtml(c) {
-    const s = bySlug[c.slug]; const t = dwTrackOf(c.tr); const ttl = esc(s.title);
+    const s = bySlug[c.slug]; const t = dwTrackOf(c.tr); const ttl = esc(c.takes ? `Take ${c.takes.indexOf(c.slug) + 1} · ${s.title.replace(/ · take \d+$/, '')}` : s.title);
     return `<div class="dclip${c.id === DW.sel ? ' sel' : ''}${dwBufs.get(c.slug) ? '' : ' loading'}" data-clip="${c.id}" tabindex="0" role="button" style="left:${c.at * DW.zoom}px;width:${Math.max(6, c.len * DW.zoom)}px;--c:${t ? t.color : '#1167f0'}"
       aria-label="${ttl}, bar ${fmtBar(c.at)}, ${+(c.len / 4).toFixed(2)} bars. Drag to move, drag the edges to trim."><span class="dlz" data-edge="l" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="dct">${ttl}${s.loop && c.fit && s.bpm && s.bpm !== DW.p.bpm ? ` <i>${s.bpm}→${DW.p.bpm}</i>` : ''}</span><span class="drz" data-edge="r" aria-hidden="true"></span><span class="dfh" data-edge="fi" style="left:${(c.fi || 0) * DW.zoom}px" title="Drag to fade in" aria-hidden="true"></span><span class="dfh" data-edge="fo" style="right:${(c.fo || 0) * DW.zoom}px" title="Drag to fade out" aria-hidden="true"></span></div>`;
   }
+  const dwAY = (v) => 6 + (1 - v / 1.5) * 72; const dwAV = (y) => Math.max(0, Math.min(1.5, (1 - (y - 6) / 72) * 1.5));
+  function dwAutoSvg(t, W) {
+    const pts = t.auto.length ? t.auto : []; const line = pts.length ? [[0, pts[0][1]], ...pts, [W / DW.zoom, pts[pts.length - 1][1]]] : [[0, 1], [W / DW.zoom, 1]];
+    return `<svg class="dauto" data-auto="${t.id}" width="${W}" height="84" aria-label="Volume automation for ${esc(t.name)}. Click to add a point, drag to move, double-click to remove."><line x1="0" x2="${W}" y1="${dwAY(1)}" y2="${dwAY(1)}" class="unity"/>
+      <polyline points="${line.map(([b, v]) => `${(b * DW.zoom).toFixed(1)},${dwAY(v).toFixed(1)}`).join(' ')}"/>${pts.map(([b, v], i) => `<circle cx="${b * DW.zoom}" cy="${dwAY(v)}" r="5" data-ap="${i}"><title>${fmtBar(b)} · ${v > 0 ? (20 * Math.log10(v)).toFixed(1) + ' dB' : 'silent'}</title></circle>`).join('')}</svg>`;
+  }
+  function dwAutoRedraw(t) { const old = document.querySelector(`#dw-grid svg.dauto[data-auto="${t.id}"]`); if (!old) return; const W = +old.getAttribute('width'); const tmp = document.createElement('div'); tmp.innerHTML = dwAutoSvg(t, W); const nu = tmp.firstElementChild; if (DW.drag && DW.drag.svg === old) { DW.drag.svg = nu; } old.replaceWith(nu); if (DW.drag && DW.drag.kind === 'auto' && DW.drag.svg === nu) { try { nu.setPointerCapture(DW.drag.id); } catch {} } }
   function dwBeats() { return Math.max(64, Math.ceil((dwEnd() + 16) / 4) * 4, Math.ceil(((($('#dw-scroll')?.clientWidth || 800) / DW.zoom) + 4) / 4) * 4); }
   function dwLanesHtml() {
     const beats = dwBeats(); const W = beats * DW.zoom; const barPx = DW.zoom * 4; const every = barPx >= 44 ? 1 : barPx >= 22 ? 2 : barPx >= 11 ? 4 : 8;
     let ruler = ''; for (let bar = 0; bar * 4 < beats; bar += every) ruler += `<span class="dtick" style="left:${bar * barPx}px">${bar + 1}</span>`;
     const L = DW.p.loop; const loopEl = `<div class="dloop${L.on ? ' on' : ''}" style="left:${L.a * DW.zoom}px;width:${(L.b - L.a) * DW.zoom}px" aria-hidden="true"></div>`;
-    const lanes = DW.p.tracks.map((t) => `<div class="dlane" data-lane="${t.id}" style="--c:${t.color}">${DW.p.clips.filter((c) => c.tr === t.id).map(dwClipHtml).join('')}${DW.rec && DW.rec.tr === t.id && DW.rec.f != null ? `<div class="drecbox" id="dw-recbox" style="left:${DW.rec.f * DW.zoom}px"><span>Recording…</span></div>` : ''}</div>`).join('');
+    const lanes = DW.p.tracks.map((t) => `<div class="dlane${t.showAuto ? ' auto' : ''}" data-lane="${t.id}" style="--c:${t.color}">${DW.p.clips.filter((c) => c.tr === t.id).map(dwClipHtml).join('')}${t.showAuto ? dwAutoSvg(t, W) : ''}${DW.rec && DW.rec.tr === t.id && DW.rec.f != null ? `<div class="drecbox" id="dw-recbox" style="left:${DW.rec.f * DW.zoom}px"><span>Recording…</span></div>` : ''}</div>`).join('');
     return `<div class="dgrid" id="dw-grid" style="width:${W}px;--pxb:${DW.zoom}px"><div class="druler" id="dw-ruler" title="Click to move the playhead. Drag to set the loop.">${ruler}${loopEl}</div>${lanes}<div class="dph" id="dw-ph" style="transform:translateX(${dwPos() * DW.zoom}px)"></div></div>`;
   }
   function dwHeadsHtml() {
     return DW.p.tracks.map((t, i) => `<div class="dhead" data-tr="${t.id}" style="--c:${t.color}"><div class="dhrow"><span class="dsw" aria-hidden="true"></span><input type="text" value="${esc(t.name)}" data-dw="tname" aria-label="Name of track ${i + 1}" spellcheck="false">
-        <button type="button" class="dms" data-dw="mute" aria-pressed="${t.mute}" title="Mute">M</button><button type="button" class="dms solo" data-dw="solo" aria-pressed="${t.solo}" title="Solo">S</button><button type="button" class="dms arm" data-dw="arm" aria-pressed="${!!t.arm}" title="Record on this track">R</button></div>
+        <button type="button" class="dms" data-dw="mute" aria-pressed="${t.mute}" title="Mute">M</button><button type="button" class="dms solo" data-dw="solo" aria-pressed="${t.solo}" title="Solo">S</button><button type="button" class="dms arm" data-dw="arm" aria-pressed="${!!t.arm}" title="Record on this track">R</button><button type="button" class="dms aut" data-dw="auto" aria-pressed="${!!t.showAuto}" title="Volume automation"${t.auto.length ? ' data-on="1"' : ''}>A</button></div><span class="dmeter" data-meter="${t.id}" aria-hidden="true"><i></i></span>
       <div class="dhrow"><input type="range" min="0" max="150" value="${Math.round(t.vol * 100)}" data-dw="vol" aria-label="Volume of ${esc(t.name)}" title="Volume"><input type="range" class="pan" min="-100" max="100" value="${Math.round(t.pan * 100)}" data-dw="pan" aria-label="Pan of ${esc(t.name)}" title="Pan (double-click to center)">
         <button type="button" class="ib" data-dw="addto" aria-label="Add a sound to ${esc(t.name)}" title="Add a sound"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="ib" data-dw="deltr" aria-label="Delete ${esc(t.name)}" title="Delete track"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <div class="dhrow dsends"><label title="How much of this track goes to the reverb">Rev<input type="range" min="0" max="100" value="${Math.round(t.rev * 100)}" data-dw="rev" aria-label="Reverb send of ${esc(t.name)}"></label><label title="How much of this track goes to the delay">Dly<input type="range" min="0" max="100" value="${Math.round(t.dly * 100)}" data-dw="dly" aria-label="Delay send of ${esc(t.name)}"></label><button type="button" class="dms deq" data-dw="eq" aria-pressed="${DW.eqTr === t.id}" title="EQ and compressor"${dwEqOn(t) ? ' data-on="1"' : ''}>EQ</button></div></div>`).join('')
@@ -4226,7 +4271,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       <label class="hint">Fade in <input type="range" min="0" max="${Math.min(c.len, 32)}" step="0.0625" value="${c.fi || 0}" data-dw="cfi"><output>${+(c.fi || 0).toFixed(2)} beats</output></label>
       <label class="hint">Fade out <input type="range" min="0" max="${Math.min(c.len, 32)}" step="0.0625" value="${c.fo || 0}" data-dw="cfo"><output>${+(c.fo || 0).toFixed(2)} beats</output></label>
       ${s.beat ? '<button class="btn" type="button" data-dw="editbeat">Edit in Sequencer</button>' : ''}
-      ${c.takes ? `<span class="dtakes" role="group" aria-label="Takes"><span class="hint">Take</span>${c.takes.map((sl, i) => `<button type="button" class="dms" data-dw="take" data-k="${i}" aria-pressed="${sl === c.slug}">${i + 1}</button>`).join('')}</span>` : ''}
+      ${c.takes ? `<span class="hint">Comp: play and press 1–${Math.min(9, c.takes.length)} to switch takes from the playhead.</span><span class="dtakes" role="group" aria-label="Takes"><span class="hint">Take</span>${c.takes.map((sl, i) => `<button type="button" class="dms" data-dw="take" data-k="${i}" aria-pressed="${sl === c.slug}">${i + 1}</button>`).join('')}</span>` : ''}
       <button class="btn" type="button" data-dw="hear">▶ Hear it</button><button class="btn" type="button" data-dw="split" title="S">Split at playhead</button><button class="btn" type="button" data-dw="dup" title="D">Duplicate</button><button class="btn" type="button" data-dw="del" title="Delete">Delete</button></div>`;
   }
   function dwPickerHtml() {
@@ -4281,7 +4326,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
         <button class="btn tog" type="button" data-dw="loop" aria-pressed="${L.on}" title="Drag across the ruler to choose the loop">Loop${L.on ? ' ' + dwLoopLabel(L) : ''}</button>
         <button class="btn tog" type="button" data-dw="click" aria-pressed="${DW.click}">Click</button><button class="btn tog" type="button" data-dw="countin" aria-pressed="${DW.countIn}" title="One bar of clicks before recording starts">Count-in</button>
         <label>Zoom <input type="range" id="dw-zoom" min="6" max="96" step="2" value="${DW.zoom}"></label>
-        <label>Master <input type="range" id="dw-master" min="0" max="150" value="${Math.round(p.master * 100)}"></label><span class="hint" id="dw-len"></span></div>
+        <label>Master <input type="range" id="dw-master" min="0" max="150" value="${Math.round(p.master * 100)}"><span class="dmeter h" data-meter="master" aria-hidden="true"><i></i></span></label><span class="hint" id="dw-len"></span></div>
       ${dwFxHtml()}
       <div id="dw-pickwrap">${dwPickerHtml()}</div>
       <div class="darr"><div class="dheads" id="dw-heads">${dwHeadsHtml()}</div><div class="dscroll" id="dw-scroll"></div></div>
@@ -4349,7 +4394,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   // ---------- export ----------
   async function dwRender(a, b, only) {
     const sr = 44100; const sp = spb(); const fx = DW.p.fx; const tail = Math.min(10, 1 + Math.max(DW.p.tracks.some((t) => t.rev > 0) ? fx.rev.size : 0, DW.p.tracks.some((t) => t.dly > 0) ? fx.dly.div * sp * Math.log(0.001) / Math.log(Math.max(0.05, fx.dly.fb)) : 0)); const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(((b - a) * sp + tail) * sr)), sr); const G = dwGraph(oc); dwApplyMix(G, only);
-    for (const c of DW.p.clips) { const buf = dwBufs.get(c.slug) || await dwLoad(c.slug); const tn = G.tr.get(c.tr); if (buf && tn) dwSched(oc, tn.in, c, buf, 0, a, b); }
+    dwSchedAuto(G, a, b, 0); for (const c of DW.p.clips) { const buf = dwBufs.get(c.slug) || await dwLoad(c.slug); const tn = G.tr.get(c.tr); if (buf && tn) dwSched(oc, tn.in, c, buf, 0, a, b); }
     return oc.startRendering();
   }
   async function dwExport() {
@@ -4402,6 +4447,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (t && a === 'mute') { t.mute = !t.mute; b.setAttribute('aria-pressed', String(t.mute)); dwApplyMix(); dwSave(); }
     else if (t && a === 'eq') { DW.eqTr = DW.eqTr === t.id ? null : t.id; dwRefreshHeads(); dwPart('dw-eq', dwEqHtml()); }
     else if (a === 'eqclose') { DW.eqTr = null; dwRefreshHeads(); dwPart('dw-eq', ''); }
+    else if (t && a === 'auto') { t.showAuto = !t.showAuto; dwSave(); dwRefreshHeads(); dwRefreshLanes(); if (t.showAuto) toast('Click the line to add points, drag them, double-click one to remove it.'); }
     else if (t && a === 'arm') { for (const x of DW.p.tracks) x.arm = x === t ? !t.arm : false; dwSave(); dwRefreshHeads(); }
     else if (a === 'rec') dwRecToggle();
     else if (t && a === 'solo') { t.solo = !t.solo; b.setAttribute('aria-pressed', String(t.solo)); dwApplyMix(); dwSave(); }
@@ -4416,11 +4462,17 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (c && a === 'del') dwDelete(c);
   });
   dawview.addEventListener('dblclick', (e) => {
+    const ap = e.target.closest('svg.dauto circle'); if (ap) { const t = dwTrackOf(ap.closest('svg').dataset.auto); if (t) { dwSnap(); t.auto.splice(+ap.dataset.ap, 1); dwSave(); dwAutoRedraw(t); dwRefreshHeads(); if (DW.playing) dwResched(); } return; }
+    if (e.target.closest('svg.dauto')) return;
     if (e.target.closest('[data-dw="pan"]')) { const h = e.target.closest('[data-tr]'); const t = h && dwTrackOf(h.dataset.tr); if (t) { t.pan = 0; e.target.value = 0; dwApplyMix(); dwSave(); } return; }
     const lane = e.target.closest('.dlane'); if (lane && !e.target.closest('.dclip')) dwOpenPicker(lane.dataset.lane, dwBeatAt(e.clientX));
   });
   dawview.addEventListener('pointerdown', (e) => {
-    if (e.button) return; const clipEl = e.target.closest('.dclip'); const ruler = e.target.closest('#dw-ruler');
+    if (e.button) return; const asvg = e.target.closest('svg.dauto');
+    if (asvg) { e.preventDefault(); const t = dwTrackOf(asvg.dataset.auto); if (!t) return; dwSnap(); const r = asvg.getBoundingClientRect(); let i = e.target.dataset.ap != null ? +e.target.dataset.ap : -1;
+      if (i < 0) { const b = dwSnapB((e.clientX - r.left) / DW.zoom); const v = dwAV(e.clientY - r.top); t.auto.push([b, Math.abs(v - 1) < 0.06 ? 1 : v]); t.auto.sort((x, y) => x[0] - y[0]); i = t.auto.findIndex((q) => q[0] === b); }
+      DW.drag = { kind: 'auto', id: e.pointerId, t, pt: t.auto[i], r, svg: asvg, moved: false }; asvg.setPointerCapture?.(e.pointerId); dwAutoRedraw(t); return; }
+    const clipEl = e.target.closest('.dclip'); const ruler = e.target.closest('#dw-ruler');
     if (ruler) { e.preventDefault(); DW.drag = { kind: 'ruler', id: e.pointerId, x0: e.clientX, b0: dwBeatAt(e.clientX), moved: false }; ruler.setPointerCapture?.(e.pointerId); return; }
     if (clipEl) {
       e.preventDefault(); const c = dwClip(clipEl.dataset.clip); if (!c) return; const edge = e.target.dataset.edge || '';
@@ -4430,7 +4482,9 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const lane = e.target.closest('.dlane'); if (lane) { if (DW.sel) { DW.sel = null; for (const x of document.querySelectorAll('#dawview .dclip.sel')) x.classList.remove('sel'); dwPart('dw-insp', dwInspHtml()); } dwSeek(dwBeatAt(e.clientX)); }
   });
   dawview.addEventListener('pointermove', (e) => {
-    const d = DW.drag; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x0; if (!d.moved && Math.abs(dx) < 4 && d.kind !== 'move') return;
+    const d = DW.drag; if (!d || e.pointerId !== d.id) return;
+    if (d.kind === 'auto') { d.moved = true; d.pt[0] = Math.max(0, dwSnapB((e.clientX - d.r.left) / DW.zoom)); const v = dwAV(e.clientY - d.r.top); d.pt[1] = Math.abs(v - 1) < 0.04 ? 1 : v; d.t.auto.sort((x, y) => x[0] - y[0]); dwAutoRedraw(d.t); return; }
+    const dx = e.clientX - d.x0; if (!d.moved && Math.abs(dx) < 4 && d.kind !== 'move') return;
     if (d.kind === 'ruler') { d.moved = true; const x = dwSnapB(dwBeatAt(e.clientX), true); const y = dwSnapB(d.b0, true); const L = DW.p.loop; L.a = Math.min(x, y); L.b = Math.max(x, y); if (L.b - L.a < 0.25) return; L.on = true; const el = $('#dw-grid .dloop'); if (el) { el.classList.add('on'); el.style.left = L.a * DW.zoom + 'px'; el.style.width = (L.b - L.a) * DW.zoom + 'px'; } return; }
     const c = d.c; const db = dx / DW.zoom;
     if (d.kind === 'move') {
@@ -4451,6 +4505,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   });
   const dwDragEnd = (e) => {
     const d = DW.drag; if (!d || e.pointerId !== d.id) return; DW.drag = null;
+    if (d.kind === 'auto') { dwSave(); dwRefreshHeads(); if (DW.playing) dwResched(); return; }
     if (d.kind === 'ruler') { if (d.moved && DW.p.loop.b - DW.p.loop.a >= 0.25) { dwSave(); renderDaw(); if (DW.playing) dwResched(); } else dwSeek(d.b0); return; }
     if (d.moved) { const s = bySlug[d.c.slug]; const cc = d.c; if ((cc.fi || 0) + (cc.fo || 0) > cc.len) { const k = cc.len / (cc.fi + cc.fo); cc.fi *= k; cc.fo *= k; } if (s.loop) { const buf = dwBufs.get(d.c.slug); if (buf) { const [ls, le] = loopPoints(s, buf); const L = le - ls; d.c.off = ((d.c.off % L) + L) % L; } } dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); }
   };
@@ -4492,6 +4547,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   document.addEventListener('keydown', (e) => {
     if (state.view !== 'daw' || e.altKey) return; const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range'; if (typing) return;
     const mod = e.ctrlKey || e.metaKey; const c = dwClip(DW.sel);
+    if (!mod && c && c.takes && /^[1-9]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); dwComp(c, +e.key - 1); return; }
     if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); dwUndo(e.shiftKey); return; } if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); dwUndo(true); return; } if (mod && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); dwDuplicate(c); return; } if (mod) return;
     if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) (DW.playing ? dwPause() : dwPlay()); }
     else if (e.key === 'Home' || e.key === 'Enter' && !c) { e.preventDefault(); dwToStart(); }

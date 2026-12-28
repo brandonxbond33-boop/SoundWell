@@ -125,6 +125,9 @@ the Sequencer can be opened again with "Edit in Sequencer"; "Update the Studio b
 Count-in (on by default) plays one bar of clicks before recording. Recording with the loop on keeps every pass as a
 separate take on one clip; pick the take under the timeline. Each track has an EQ panel (low shelf, sweepable mid, high
 shelf, low cut, compressor) with presets: Vocal, Drums, Bass, Warm, Bright, Telephone.
+Comping: select a take clip, play, and press 1–9 to switch to that take from the playhead on (the clip is split there).
+Volume automation: press A on a track, click the orange line to add points, drag them, double-click to remove; it plays
+live and in exports. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
