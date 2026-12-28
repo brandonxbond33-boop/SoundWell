@@ -129,7 +129,14 @@ Comping: select a take clip, play, and press 1–9 to switch to that take from t
 Automation: press A on a track and choose Volume, Pan, Reverb send or Delay send; click the orange line to add points,
 drag them, double-click to remove. Pan and sends follow their points instead of their knobs while they have any. Switching
 takes while comping leaves a 30 ms crossfade. Export as WAV or as 192 kbps MP3 (encoded in the browser with lamejs, LGPL,
-loaded from cdnjs only when an MP3 is exported). Every track has a level meter, and the master has one next to its slider (red when it clips).
+loaded from cdnjs only when an MP3 is exported).
+
+Tempo changes: put the playhead on a bar and press + Tempo change; the new tempo runs from that bar on. Fitted loops,
+the click, the delay and automation follow it, while recordings and one-shots keep their real length. Markers: + Marker
+names a section (Intro, Verse, Chorus…); click one to jump there, double-click to loop that section, and press [ or ] to
+jump between them. Exports include a markers CSV with each marker's time. Mastering (Gentle for streaming, Loud, Warm,
+Bright) adds tone shelves, a glue compressor and a limiter, and brings the exported mix to a target loudness (about −14,
+−9 or −12 LUFS, estimated in the browser) with peaks under −1 dB. Per-track files stay unmastered. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
