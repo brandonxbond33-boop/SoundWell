@@ -117,6 +117,11 @@ a metronome, and snapping to 1/16, 1/8, beat or bar. The song is kept in the bro
 Two shared effects: a reverb (small room to cathedral, from a generated impulse) and a tempo-synced ping-pong delay
 with repeats and tone; each track has Rev and Dly sends. In the Sequencer, "Send beat to Studio" puts the current pattern
 or song on a Studio track as a seamless loop; the song keeps the pattern, not the audio, and renders it again when opened.
+Recording: arm a track (R), press the record button (or R) and play along; the take lands on the armed track, lined
+up with the music (the browser's input and output latency are taken off). Recordings stay in the browser (IndexedDB) and
+travel inside saved project files. Each clip has fade-in and fade-out handles (top corners) and sliders. A beat sent from
+the Sequencer can be opened again with "Edit in Sequencer"; "Update the Studio beat" changes it everywhere it is used, and
+"Back to my pattern" returns the Sequencer to what you had.
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2

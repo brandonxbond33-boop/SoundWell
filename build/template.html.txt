@@ -469,6 +469,15 @@ body.seqmode .transport, body.vidmode .transport { display: none; }
 .dms[aria-pressed="true"] { background: #f0a020; border-color: #f0a020; color: #1a1200; } .dms.solo[aria-pressed="true"] { background: #1fa971; border-color: #1fa971; color: #fff; }
 .dsw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
 .dheads .dadd { margin: 8px 10px; }
+.dms.arm[aria-pressed="true"] { background: #e5384f; border-color: #e5384f; color: #fff; }
+.drec { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #e5384f; background: var(--panel); display: grid; place-items: center; padding: 0; flex: none; }
+.drec span { width: 14px; height: 14px; border-radius: 50%; background: #e5384f; }
+.drec[aria-pressed="true"] { background: #e5384f; animation: seqpulse .8s ease-in-out infinite alternate; } .drec[aria-pressed="true"] span { background: #fff; border-radius: 3px; }
+.drecbox { position: absolute; top: 5px; height: 73px; border-radius: 7px; background: color-mix(in srgb, #e5384f 35%, transparent); border: 1px solid #e5384f; overflow: hidden; pointer-events: none; }
+.drecbox span { font: 700 .68rem var(--f-display); color: #e5384f; padding: 2px 6px; display: block; white-space: nowrap; }
+.dclip .dfh { position: absolute; top: 1px; width: 10px; height: 10px; margin: 0 -5px; border-radius: 50%; background: #fff; border: 2px solid color-mix(in srgb, var(--c) 70%, #000); box-sizing: border-box; cursor: ew-resize; z-index: 2; opacity: 0; }
+.dclip:hover .dfh, .dclip.sel .dfh { opacity: 1; } .dclip [data-edge="fi"] { margin-left: 2px; } .dclip [data-edge="fo"] { margin-right: 2px; }
+.seqbar.dwedit { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
 .dsends label { display: flex; align-items: center; gap: 3px; flex: 1; min-width: 0; font: 700 .62rem var(--f-mono); color: var(--muted); text-transform: uppercase; }
 .dsends input[type=range] { width: 100%; }
 .dwfx .lbl:not(:first-child) { margin-left: 6px; }
@@ -3248,7 +3257,8 @@ return { enumerate, renderEntry, peaks, SR };
       <div class="seqbar export dl"><span class="lbl">Export</span><select id="seq-exp" aria-label="Export format"><option value="mix">Mix (WAV)</option><option value="stems">Stems (a WAV per track + mix)</option><option value="midi">MIDI (for any DAW)</option></select>
         <select id="seq-reps" aria-label="Length">${pat.song ? '<option value="1">Song once</option><option value="2" selected>Song twice</option>' : '<option value="1">1 pass</option><option value="2" selected>2 passes</option><option value="4">4 passes</option><option value="8">8 passes</option>'}</select>
         <button class="btn primary" type="button" data-seq="export"><svg aria-hidden="true"><use href="#i-down"/></svg>Export</button></div>
-      <div class="seqbar"><span class="lbl">Studio</span><button class="btn" type="button" data-seq="studio"><svg aria-hidden="true"><use href="#i-daw"/></svg>Send beat to Studio</button><span class="hint">Puts this ${pat.song ? 'song' : 'pattern'} on a Studio track as a loop, to arrange with real recordings.</span></div>
+      <div class="seqbar${dwEditing() ? ' dwedit' : ''}"><span class="lbl">Studio</span>${dwEditing() ? `<b>You’re editing a beat from the Studio.</b><button class="btn primary" type="button" data-seq="studioupd"><svg aria-hidden="true"><use href="#i-daw"/></svg>Update the Studio beat</button><button class="btn" type="button" data-seq="studioback">Back to my pattern</button>`
+        : `<button class="btn" type="button" data-seq="studio"><svg aria-hidden="true"><use href="#i-daw"/></svg>Send beat to Studio</button><span class="hint">Puts this ${pat.song ? 'song' : 'pattern'} on a Studio track as a loop, to arrange with real recordings.</span>`}</div>
       <div class="seqcols">
         <section class="plist" aria-label="Community patterns"><h3>Community patterns</h3><p class="note" id="comm-note">${dbCap ? 'Loading…' : 'Sharing beats with the community is coming soon. For now, save patterns in your browser or as a file.'}</p>
           ${dbCap ? `<div class="seqtools"><button class="btn primary" type="button" data-seq="share" id="seq-share">Share this pattern</button></div>` : ''}<ul id="comm-list"></ul></section>
@@ -3663,6 +3673,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (a === 'open') $('#seq-file').click();
     else if (a === 'export') seqExport();
     else if (a === 'studio') dwAddBeat();
+    else if (a === 'studioupd') dwUpdateBeat();
+    else if (a === 'studioback') dwBackToMine();
     else if (a === 'share') shareCommunity();
     else if (a === 'loadmine') { const p2 = cleanPattern(store.get(SEQ_SAVED_KEY, [])[+b.dataset.i]); if (p2) seqLoadPattern(p2, `Loaded “${p2.title}”`); }
     else if (a === 'delmine') { const list = store.get(SEQ_SAVED_KEY, []); list.splice(+b.dataset.i, 1); store.set(SEQ_SAVED_KEY, list); renderSeq(); }
@@ -3937,7 +3949,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwNum = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
   const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, rev: 0, dly: 0, mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
   const dwFx = () => ({ rev: { size: 1.8, level: 0.8 }, dly: { div: 0.75, fb: 0.35, tone: 4500, level: 0.7 } });
-  const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {} });
+  const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {}, recs: {} });
   /** A Sequencer pattern as a sound the Studio can place: a seamless loop of one pass (or one run of the song chain). */
   function dwBeatSound(id, raw) {
     id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'beat-' + id; if (!id) return null; if (bySlug[slug]) return slug;
@@ -3963,19 +3975,58 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     DW.p.beats[id] = { pat: bySlug[slug].pat }; const c = dwAddClip(slug, t.id, dwSnapB(DW.pos, true), true); if (c && c.len < 16) c.len = Math.ceil(16 / c.len) * c.len; // at least four bars to start with
     dwSave(); toast(`Sent “${pat.title || 'Beat'}” to the Studio, track ${DW.p.tracks.indexOf(t) + 1}. Drag its edge to make it longer.`);
   }
+  // ---------- recordings: kept in this browser (IndexedDB), and inside saved project files ----------
+  function dwRecSound(id, meta) {
+    id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'mic-' + id; if (!id) return null; if (bySlug[slug]) return slug;
+    bySlug[slug] = { slug, title: String((meta && meta.title) || 'Recording').slice(0, 60), desc: 'Recorded in the Studio.', kind: 'music', cat: 'Recordings', tags: [], bpm: 0, key: '', loop: false, dur: dwNum(meta && meta.dur, 0.01, 3600, 1), rec: id };
+    return slug;
+  }
+  let dwDBp = null;
+  const dwDB = () => dwDBp || (dwDBp = new Promise((res, rej) => { const r = indexedDB.open('soundwell-studio', 1); r.onupgradeneeded = () => r.result.createObjectStore('recs'); r.onsuccess = () => res(r.result); r.onerror = () => { dwDBp = null; rej(r.error); }; }));
+  async function dwRecPut(id, v) { const db = await dwDB(); return new Promise((res, rej) => { const tx = db.transaction('recs', 'readwrite'); tx.objectStore('recs').put(v, id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+  async function dwRecGet(id) { const db = await dwDB(); return new Promise((res, rej) => { const q = db.transaction('recs').objectStore('recs').get(id); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+  async function dwRecBuf(s) {
+    const v = await dwRecGet(s.rec); if (!v || !v.ch || !v.ch.length) throw new Error('missing');
+    const b = ac().createBuffer(v.ch.length, v.ch[0].length, v.sr); v.ch.forEach((d, i) => b.copyToChannel(d, i)); return b;
+  }
+  const dwB64 = (u8) => { let out = ''; for (let i = 0; i < u8.length; i += 0x8000) out += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(out); };
+  const dwUnB64 = (str) => { const bin = atob(str); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
+  /** Recordings as 16-bit PCM in base64, so a project file carries them to another browser. */
+  async function dwPackRecs() {
+    const out = {}; for (const id of Object.keys(DW.p.recs)) { try { const v = await dwRecGet(id); if (!v) continue; out[id] = { sr: v.sr, ch: v.ch.map((d) => { const i16 = new Int16Array(d.length); for (let i = 0; i < d.length; i++) i16[i] = Math.max(-32768, Math.min(32767, Math.round(d[i] * 32767))); return dwB64(new Uint8Array(i16.buffer)); }) }; } catch {} }
+    return out;
+  }
+  async function dwUnpackRecs(audio) {
+    for (const [id, v] of Object.entries(audio || {})) { try { const ch = v.ch.map((b) => { const u8 = dwUnB64(b); const i16 = new Int16Array(u8.buffer, 0, u8.length >> 1); const f = new Float32Array(i16.length); for (let i = 0; i < i16.length; i++) f[i] = i16[i] / 32768; return f; }); await dwRecPut(String(id).replace(/[^a-z0-9]/gi, ''), { sr: dwNum(v.sr, 8000, 192000, 48000), ch }); } catch {} }
+  }
+  function dwEditing() { try { return DW.editBeat || null; } catch { return null; } }
+  /** Opens a Studio beat in the Sequencer. Your own pattern is kept and comes back with “Back to my pattern”. */
+  function dwEditBeat(c) {
+    const s = bySlug[c.slug]; if (!s || !s.beat) return; if (DW.playing) dwPause(); if (!DW.editBeat) store.set('seq-before-studio', pat);
+    DW.editBeat = s.beat; nav('seq'); seqLoadPattern(cleanPattern(JSON.parse(JSON.stringify(s.pat))), `Editing “${s.pat.title || 'Beat'}” from the Studio. Press “Update the Studio beat” when you’re done.`);
+  }
+  function dwUpdateBeat() {
+    const id = DW.editBeat; if (!id) return; const slug = 'beat-' + id; const used = DW.p.clips.some((c) => c.slug === slug);
+    delete bySlug[slug]; dwBufs.delete(slug); dwPeaks.delete(slug); const sl = dwBeatSound(id, JSON.parse(JSON.stringify(pat)));
+    if (!sl) { toast('Add a track to the beat first.'); return; } DW.p.beats[id] = { pat: bySlug[sl].pat }; dwSave(); if (used) dwLoad(sl);
+    toast(used ? `Updated “${pat.title || 'Beat'}” everywhere it’s used in the Studio.` : 'That beat is no longer in the Studio song.');
+  }
+  function dwBackToMine() { const prev = cleanPattern(store.get('seq-before-studio', null)); DW.editBeat = null; if (prev && prev.tracks.length) seqLoadPattern(prev, 'Back to your own pattern.'); else renderSeq(); }
   function dwClean(p) {
     const out = dwBlank(); if (!p || typeof p !== 'object') return out;
     out.name = String(p.name || out.name).slice(0, 80); out.bpm = dwNum(p.bpm, 40, 240, 100); out.master = dwNum(p.master, 0, 1.5, 0.9);
     const tr = Array.isArray(p.tracks) ? p.tracks.slice(0, DW_MAX_TRACKS).filter((t) => t && t.id) : [];
-    if (tr.length) out.tracks = tr.map((t, i) => ({ id: String(t.id), name: String(t.name || `Track ${i + 1}`).slice(0, 40), vol: dwNum(t.vol, 0, 1.5, 0.8), pan: dwNum(t.pan, -1, 1, 0), rev: dwNum(t.rev, 0, 1, 0), dly: dwNum(t.dly, 0, 1, 0), mute: !!t.mute, solo: !!t.solo, color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : DW_COLORS[i % DW_COLORS.length] }));
+    if (tr.length) out.tracks = tr.map((t, i) => ({ id: String(t.id), name: String(t.name || `Track ${i + 1}`).slice(0, 40), vol: dwNum(t.vol, 0, 1.5, 0.8), pan: dwNum(t.pan, -1, 1, 0), rev: dwNum(t.rev, 0, 1, 0), dly: dwNum(t.dly, 0, 1, 0), mute: !!t.mute, solo: !!t.solo, arm: !!t.arm, color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : DW_COLORS[i % DW_COLORS.length] }));
     const ids = new Set(out.tracks.map((t) => t.id));
     const fx = p.fx || {}; const r = fx.rev || {}; const d = fx.dly || {};
     out.fx = { rev: { size: dwNum(r.size, 0.3, 8, 1.8), level: dwNum(r.level, 0, 1.5, 0.8) }, dly: { div: dwNum(d.div, 0.125, 4, 0.75), fb: dwNum(d.fb, 0, 0.9, 0.35), tone: dwNum(d.tone, 500, 16000, 4500), level: dwNum(d.level, 0, 1.5, 0.7) } };
     // beats sent from the Sequencer travel with the song as patterns and are rendered again when the song opens
     if (p.beats && typeof p.beats === 'object') for (const [id, b] of Object.entries(p.beats).slice(0, 40)) { const sl = dwBeatSound(id, b && b.pat); if (sl) out.beats[id] = { pat: bySlug[sl].pat }; }
+    if (p.recs && typeof p.recs === 'object') for (const [id, r] of Object.entries(p.recs).slice(0, 200)) { const sl = dwRecSound(id, r); if (sl) out.recs[id] = { title: bySlug[sl].title, dur: bySlug[sl].dur }; }
     out.clips = (Array.isArray(p.clips) ? p.clips : []).map((c) => (c && c.slug ? { ...c, slug: canon(c.slug) } : c)).filter((c) => c && bySlug[c.slug] && ids.has(c.tr)).slice(0, 600)
-      .map((c) => ({ id: String(c.id || 'c' + dwUid()), slug: c.slug, tr: c.tr, at: dwNum(c.at, 0, 4096, 0), len: dwNum(c.len, 0.0625, 4096, 4), off: dwNum(c.off, 0, 3600, 0), gain: dwNum(c.gain, 0, 2, 1), fit: c.fit !== false }));
-    const used = new Set(out.clips.map((c) => c.slug)); for (const id of Object.keys(out.beats)) if (!used.has('beat-' + id)) delete out.beats[id];
+      .map((c) => ({ id: String(c.id || 'c' + dwUid()), slug: c.slug, tr: c.tr, at: dwNum(c.at, 0, 4096, 0), len: dwNum(c.len, 0.0625, 4096, 4), off: dwNum(c.off, 0, 3600, 0), gain: dwNum(c.gain, 0, 2, 1), fit: c.fit !== false, fi: dwNum(c.fi, 0, 4096, 0), fo: dwNum(c.fo, 0, 4096, 0) }));
+    for (const c of out.clips) { if (c.fi + c.fo > c.len) { const k = c.len / (c.fi + c.fo); c.fi *= k; c.fo *= k; } }
+    const used = new Set(out.clips.map((c) => c.slug)); for (const id of Object.keys(out.beats)) if (!used.has('beat-' + id)) delete out.beats[id]; for (const id of Object.keys(out.recs)) if (!used.has('mic-' + id)) delete out.recs[id];
     if (p.loop) out.loop = { on: !!p.loop.on, a: dwNum(p.loop.a, 0, 4096, 0), b: dwNum(p.loop.b, 0.25, 4096, 16) }; if (out.loop.b <= out.loop.a) out.loop.b = out.loop.a + 4;
     return out;
   }
@@ -4001,8 +4052,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwClip = (id) => DW.p.clips.find((c) => c.id === id);
   function dwLoad(slug) {
     const s = bySlug[slug]; if (!s || dwBufs.has(slug)) return Promise.resolve(dwBufs.get(slug)); dwBufs.set(slug, null); DW.loading++;
-    return (s.beat ? dwBeatBuf(s) : getBuf(s)).then((b) => { dwBufs.set(slug, b); DW.loading--; dwDrawWaves(slug); dwSyncLoading(); return b; })
-      .catch(() => { dwBufs.delete(slug); DW.loading--; dwSyncLoading(); toast(`Couldn't load “${s.title}”.`); return null; });
+    return (s.beat ? dwBeatBuf(s) : s.rec ? dwRecBuf(s) : getBuf(s)).then((b) => { dwBufs.set(slug, b); DW.loading--; dwDrawWaves(slug); dwSyncLoading(); return b; })
+      .catch(() => { dwBufs.delete(slug); DW.loading--; dwSyncLoading(); toast(s.rec ? `“${s.title}” isn’t in this browser any more. Open the project file it was saved in.` : `Couldn't load “${s.title}”.`); return null; });
   }
   function dwSyncLoading() { for (const el of document.querySelectorAll('#dawview .dclip')) { const c = dwClip(el.dataset.clip); el.classList.toggle('loading', !!c && !dwBufs.get(c.slug)); } }
 
@@ -4036,6 +4087,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     if (G.rvSize !== fx.rev.size) { G.conv.buffer = dwImpulse(G.m.context, fx.rev.size); G.rvSize = fx.rev.size; } G.rvOut.gain.value = fx.rev.level;
     const dt = Math.min(3.9, fx.dly.div * spb()); G.dL.delayTime.value = dt; G.dR.delayTime.value = dt; G.fbL.gain.value = G.fbR.gain.value = fx.dly.fb; G.lpL.frequency.value = G.lpR.frequency.value = fx.dly.tone; G.lpL.Q.value = G.lpR.Q.value = 0.5; G.dOut.gain.value = fx.dly.level;
   }
+  /** The fade envelope (0–1) at x beats into a clip that sounds for e beats. */
+  const dwEnv = (c, x, e) => Math.max(0, Math.min(1, c.fi > 0 ? x / c.fi : 1, c.fo > 0 ? (e - x) / c.fo : 1));
   /** Schedules the part of clip c that falls between beats f and to, with beat f sounding at context time t0. */
   function dwSched(ctx, dest, c, buf, t0, f, to) {
     const s = bySlug[c.slug]; const r = dwRate(c); const sp = spb();
@@ -4044,9 +4097,12 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = r;
     if (s.loop) { const [ls, le] = loopPoints(s, buf); const L = le - ls; src.loop = true; src.loopStart = ls; src.loopEnd = le; off = ls + ((off % L) + L) % L; }
     else if (off >= buf.duration) return null;
-    const g = ctx.createGain(); src.connect(g); g.connect(dest); const fd = Math.min(0.005, dur / 4);
-    const cutIn = a > c.at + 1e-4 || c.off > 0; g.gain.setValueAtTime(cutIn ? 0 : c.gain, when); if (cutIn) g.gain.linearRampToValueAtTime(c.gain, when + fd);
-    g.gain.setValueAtTime(c.gain, Math.max(when + fd, when + dur - fd)); g.gain.linearRampToValueAtTime(0, when + dur);
+    const g = ctx.createGain(); src.connect(g); g.connect(dest); const fd = Math.min(0.005, dur / 4); const fdb = fd / sp;
+    // the clip's volume envelope: fade in from its start, fade out into its end, and a 5 ms ramp wherever it is cut
+    const E = c.at + (s.loop ? c.len : Math.min(c.len, dwNatural(c))); const env = (x) => dwEnv(c, x - c.at, E - c.at) * c.gain; const T = (x) => when + (x - a) * sp;
+    const cutIn = a > c.at + 1e-4 || c.off > 0; g.gain.setValueAtTime(cutIn ? 0 : env(a), when);
+    const pts = [a + (cutIn ? fdb : 0), c.at + (c.fi || 0), E - (c.fo || 0), b - fdb].filter((x, i) => i === 0 || i === 3 || (x > a + fdb && x < b - fdb)).sort((x, y) => x - y);
+    let last = when; for (const x of pts) { const tt = Math.max(last, T(x)); g.gain.linearRampToValueAtTime(env(x), tt); last = tt; } g.gain.linearRampToValueAtTime(0, Math.max(last, when + dur));
     src.start(Math.max(when, ctx.currentTime || 0), off); src.stop(when + dur + 0.01); return src;
   }
 
@@ -4058,30 +4114,31 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     o.connect(g); g.connect(ctx.destination); o.start(when); o.stop(when + 0.06); DW.nodes.push(o);
   }
   function dwCycle(f, t0) {
-    const ctx = actx; const L = DW.p.loop; const end = L.on && f < L.b ? L.b : Math.max(dwEnd(), f + 0.001); const sp = spb();
+    const ctx = actx; const L = DW.rec ? { on: false } : DW.p.loop; const end = L.on && f < L.b ? L.b : Math.max(dwEnd(), f + 0.001); const sp = spb();
     DW.segs.push({ t: t0, beat: f }); if (DW.segs.length > 8) DW.segs.splice(0, DW.segs.length - 8);
     for (const c of DW.p.clips) { const buf = dwBufs.get(c.slug); const tn = DW.g.tr.get(c.tr); if (!buf || !tn) continue; const n = dwSched(ctx, tn.g, c, buf, t0, f, end); if (n) { DW.nodes.push(n); n.onended = () => { const i = DW.nodes.indexOf(n); if (i >= 0) DW.nodes.splice(i, 1); }; } }
     if (DW.click) for (let b = Math.ceil(f - 1e-6); b < end - 1e-6; b++) dwClickAt(ctx, t0 + (b - f) * sp, b % 4 === 0);
     const tEnd = t0 + (end - f) * sp;
     if (L.on) DW.timer = setTimeout(() => { if (DW.playing) dwCycle(L.a, tEnd); }, Math.max(0, (tEnd - ctx.currentTime - 0.3) * 1000));
-    else DW.timer = setTimeout(() => { if (DW.playing) { dwPause(); DW.pos = DW.from; dwTick(); } }, Math.max(0, (tEnd - ctx.currentTime) * 1000 + 60));
+    else if (!DW.rec) DW.timer = setTimeout(() => { if (DW.playing) { dwPause(); DW.pos = DW.from; dwTick(); } }, Math.max(0, (tEnd - ctx.currentTime) * 1000 + 60));
   }
   async function dwPlay() {
-    if (!DW.p.clips.length) { toast('Add a sound to a track first.'); return; }
+    if (!DW.p.clips.length && !DW.rec) { toast('Add a sound to a track first.'); return; }
     const ctx = ac(); if (P.playing) pPause(); if (SEQ.playing) seqStop(); pvStop(); if (VID.playing) vidPause();
     const need = [...new Set(DW.p.clips.map((c) => c.slug))].filter((sl) => !dwBufs.get(sl));
     if (need.length) { dwSyncPlay(true); await Promise.all(need.map((sl) => (dwBufs.has(sl) && dwBufs.get(sl) === null ? new Promise((res) => { const iv = setInterval(() => { if (dwBufs.get(sl) || !dwBufs.has(sl)) { clearInterval(iv); res(); } }, 60); }) : dwLoad(sl)))); }
     if (DW.playing) return; DW.g = DW.g && DW.g.ctx === ctx ? DW.g : Object.assign(dwGraph(ctx), { ctx }); dwApplyMix();
-    const L = DW.p.loop; let f = DW.pos; if (L.on && f >= L.b) f = L.a; if (!L.on && f >= dwEnd()) f = 0; DW.from = f;
+    const L = DW.rec ? { on: false } : DW.p.loop; let f = DW.pos; if (L.on && f >= L.b) f = L.a; if (!L.on && f >= dwEnd()) f = 0; DW.from = f;
     DW.playing = true; DW.segs = []; dwCycle(f, ctx.currentTime + 0.05); dwSyncPlay(); dwTick();
   }
-  function dwPause() { if (!DW.playing) return; DW.pos = dwPos(); DW.playing = false; dwStopNodes(); cancelAnimationFrame(DW.raf); dwSyncPlay(); dwTick(); }
+  function dwPause() { if (DW.rec && !DW.rec.stopping) { dwRecStop(); return; } if (!DW.playing) return; DW.pos = dwPos(); DW.playing = false; dwStopNodes(); cancelAnimationFrame(DW.raf); dwSyncPlay(); dwTick(); }
   function dwToStart() { const was = DW.playing; if (was) dwPause(); DW.pos = 0; dwTick(); if (was) dwPlay(); }
   function dwSeek(b) { DW.pos = Math.max(0, b); if (DW.playing) dwResched(); else dwTick(); }
   function dwResched() { if (!DW.playing) return; const f = DW.playing ? dwPos() : DW.pos; dwStopNodes(); DW.segs = []; const L = DW.p.loop; DW.g && dwApplyMix(); dwCycle(L.on && f >= L.b ? L.a : f, actx.currentTime + 0.03); }
   function dwSyncPlay(loading) { const b = $('#dw-play'); if (!b) return; b.classList.toggle('loading', !!loading); b.setAttribute('aria-label', DW.playing ? 'Pause' : 'Play'); b.innerHTML = `<svg aria-hidden="true"><use href="#i-${DW.playing ? 'pause' : 'play'}"/></svg>`; }
   function dwTick() {
     const b = dwPos(); const ph = $('#dw-ph'); if (ph) ph.style.transform = `translateX(${b * DW.zoom}px)`;
+    if (DW.rec && DW.rec.f != null) { const box = $('#dw-recbox'); if (box) box.style.width = Math.max(0, b - DW.rec.f) * DW.zoom + 'px'; }
     const tt = $('#dw-time'); if (tt) tt.textContent = fmtBar(b); const ts = $('#dw-secs'); if (ts) ts.textContent = fmtT(b * spb());
     if (DW.playing) { const sc = $('#dw-scroll'); if (sc && DW.follow !== false) { const x = b * DW.zoom; if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 40); } DW.raf = requestAnimationFrame(dwTick); }
   }
@@ -4090,7 +4147,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function dwAddClip(slug, trId, at, quiet) {
     const s = bySlug[slug]; if (!s) return null; dwSnap();
     if (!DW.p.clips.length && s.loop && s.bpm && s.bpm !== DW.p.bpm) { DW.p.bpm = s.bpm; if (!quiet) toast(`Set the song tempo to ${s.bpm} BPM to match “${s.title}”.`); }
-    const c = { id: 'c' + dwUid(), slug, tr: trId, at: Math.max(0, at), len: 4, off: 0, gain: 1, fit: true };
+    const c = { id: 'c' + dwUid(), slug, tr: trId, at: Math.max(0, at), len: 4, off: 0, gain: 1, fit: true, fi: 0, fo: 0 };
     const nat = dwNatural(c); c.len = s.loop ? Math.max(1, Math.round(nat * 4) / 4) : nat; if (s.loop && Math.abs(c.len / 4 - Math.round(c.len / 4)) < 0.07) c.len = Math.max(4, Math.round(c.len / 4) * 4);
     DW.p.clips.push(c); DW.sel = c.id; dwLoad(slug).then(() => { if (!s.loop) { const n = dwNatural(c); if (Math.abs(n - c.len) > 0.01 && c.len >= n - 0.5) { c.len = n; dwSave(); dwRefreshLanes(); } } if (DW.playing) dwResched(); });
     dwSave(); return c;
@@ -4104,7 +4161,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   }
   function dwSplit(c, b) {
     if (!c || b <= c.at + 0.01 || b >= c.at + c.len - 0.01) { toast('Move the playhead inside the selected clip to split it.'); return; } dwSnap();
-    const left = b - c.at; const r = { ...c, id: 'c' + dwUid(), at: b, len: c.len - left, off: c.off + left * spb() * dwRate(c) }; c.len = left;
+    const left = b - c.at; const r = { ...c, id: 'c' + dwUid(), at: b, len: c.len - left, off: c.off + left * spb() * dwRate(c), fi: 0, fo: Math.min(c.fo || 0, c.len - left) }; c.len = left; c.fo = 0; c.fi = Math.min(c.fi || 0, left);
     const s = bySlug[c.slug]; if (s.loop) { const buf = dwBufs.get(c.slug); const L = buf ? (() => { const [a, z] = loopPoints(s, buf); return z - a; })() : s.dur; r.off = ((r.off % L) + L) % L; }
     DW.p.clips.push(r); DW.sel = r.id; dwSave(); dwRefreshLanes(); if (DW.playing) dwResched();
   }
@@ -4123,8 +4180,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const c = dwClip(el.dataset.clip); const cv = el.querySelector('canvas'); if (!c || !cv) return; const data = dwPeakData(c.slug); if (!data) return;
     const w = Math.min(4000, Math.max(1, Math.round(c.len * DW.zoom))); const h = 56; const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px';
     const g = cv.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = 'rgba(255,255,255,.78)'; const s = bySlug[c.slug]; const r = dwRate(c); const sp = spb(); const buf = dwBufs.get(c.slug);
-    const [ls, le] = s.loop && buf ? loopPoints(s, buf) : [0, buf ? buf.duration : s.dur]; const L = le - ls; const nat = s.loop ? Infinity : dwNatural(c);
-    for (let x = 0; x < w; x++) { const b = x / DW.zoom; if (b > nat) break; let t = c.off + b * sp * r; if (s.loop) t = ls + ((t % L) + L) % L; const i = Math.floor(t * data.res); const v = (data.pk[i] || 0) / data.top; const y = Math.max(0.5, v * (h / 2 - 2)); g.fillRect(x, h / 2 - y, 1, y * 2); }
+    const [ls, le] = s.loop && buf ? loopPoints(s, buf) : [0, buf ? buf.duration : s.dur]; const L = le - ls; const nat = s.loop ? Infinity : dwNatural(c); const e = Math.min(c.len, nat);
+    for (let x = 0; x < w; x++) { const b = x / DW.zoom; if (b > nat) break; let t = c.off + b * sp * r; if (s.loop) t = ls + ((t % L) + L) % L; const i = Math.floor(t * data.res); const v = (data.pk[i] || 0) / data.top * dwEnv(c, b, e); const y = Math.max(0.5, v * (h / 2 - 2)); g.fillRect(x, h / 2 - y, 1, y * 2); }
   }
   function dwDrawWaves(slug) { for (const el of document.querySelectorAll('#dawview .dclip')) { const c = dwClip(el.dataset.clip); if (c && (!slug || c.slug === slug)) dwDrawWave(el); } }
 
@@ -4132,19 +4189,19 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function dwClipHtml(c) {
     const s = bySlug[c.slug]; const t = dwTrackOf(c.tr); const ttl = esc(s.title);
     return `<div class="dclip${c.id === DW.sel ? ' sel' : ''}${dwBufs.get(c.slug) ? '' : ' loading'}" data-clip="${c.id}" tabindex="0" role="button" style="left:${c.at * DW.zoom}px;width:${Math.max(6, c.len * DW.zoom)}px;--c:${t ? t.color : '#1167f0'}"
-      aria-label="${ttl}, bar ${fmtBar(c.at)}, ${+(c.len / 4).toFixed(2)} bars. Drag to move, drag the edges to trim."><span class="dlz" data-edge="l" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="dct">${ttl}${s.loop && c.fit && s.bpm && s.bpm !== DW.p.bpm ? ` <i>${s.bpm}→${DW.p.bpm}</i>` : ''}</span><span class="drz" data-edge="r" aria-hidden="true"></span></div>`;
+      aria-label="${ttl}, bar ${fmtBar(c.at)}, ${+(c.len / 4).toFixed(2)} bars. Drag to move, drag the edges to trim."><span class="dlz" data-edge="l" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="dct">${ttl}${s.loop && c.fit && s.bpm && s.bpm !== DW.p.bpm ? ` <i>${s.bpm}→${DW.p.bpm}</i>` : ''}</span><span class="drz" data-edge="r" aria-hidden="true"></span><span class="dfh" data-edge="fi" style="left:${(c.fi || 0) * DW.zoom}px" title="Drag to fade in" aria-hidden="true"></span><span class="dfh" data-edge="fo" style="right:${(c.fo || 0) * DW.zoom}px" title="Drag to fade out" aria-hidden="true"></span></div>`;
   }
   function dwBeats() { return Math.max(64, Math.ceil((dwEnd() + 16) / 4) * 4, Math.ceil(((($('#dw-scroll')?.clientWidth || 800) / DW.zoom) + 4) / 4) * 4); }
   function dwLanesHtml() {
     const beats = dwBeats(); const W = beats * DW.zoom; const barPx = DW.zoom * 4; const every = barPx >= 44 ? 1 : barPx >= 22 ? 2 : barPx >= 11 ? 4 : 8;
     let ruler = ''; for (let bar = 0; bar * 4 < beats; bar += every) ruler += `<span class="dtick" style="left:${bar * barPx}px">${bar + 1}</span>`;
     const L = DW.p.loop; const loopEl = `<div class="dloop${L.on ? ' on' : ''}" style="left:${L.a * DW.zoom}px;width:${(L.b - L.a) * DW.zoom}px" aria-hidden="true"></div>`;
-    const lanes = DW.p.tracks.map((t) => `<div class="dlane" data-lane="${t.id}" style="--c:${t.color}">${DW.p.clips.filter((c) => c.tr === t.id).map(dwClipHtml).join('')}</div>`).join('');
+    const lanes = DW.p.tracks.map((t) => `<div class="dlane" data-lane="${t.id}" style="--c:${t.color}">${DW.p.clips.filter((c) => c.tr === t.id).map(dwClipHtml).join('')}${DW.rec && DW.rec.tr === t.id && DW.rec.f != null ? `<div class="drecbox" id="dw-recbox" style="left:${DW.rec.f * DW.zoom}px"><span>Recording…</span></div>` : ''}</div>`).join('');
     return `<div class="dgrid" id="dw-grid" style="width:${W}px;--pxb:${DW.zoom}px"><div class="druler" id="dw-ruler" title="Click to move the playhead. Drag to set the loop.">${ruler}${loopEl}</div>${lanes}<div class="dph" id="dw-ph" style="transform:translateX(${dwPos() * DW.zoom}px)"></div></div>`;
   }
   function dwHeadsHtml() {
     return DW.p.tracks.map((t, i) => `<div class="dhead" data-tr="${t.id}" style="--c:${t.color}"><div class="dhrow"><span class="dsw" aria-hidden="true"></span><input type="text" value="${esc(t.name)}" data-dw="tname" aria-label="Name of track ${i + 1}" spellcheck="false">
-        <button type="button" class="dms" data-dw="mute" aria-pressed="${t.mute}" title="Mute">M</button><button type="button" class="dms solo" data-dw="solo" aria-pressed="${t.solo}" title="Solo">S</button></div>
+        <button type="button" class="dms" data-dw="mute" aria-pressed="${t.mute}" title="Mute">M</button><button type="button" class="dms solo" data-dw="solo" aria-pressed="${t.solo}" title="Solo">S</button><button type="button" class="dms arm" data-dw="arm" aria-pressed="${!!t.arm}" title="Record on this track">R</button></div>
       <div class="dhrow"><input type="range" min="0" max="150" value="${Math.round(t.vol * 100)}" data-dw="vol" aria-label="Volume of ${esc(t.name)}" title="Volume"><input type="range" class="pan" min="-100" max="100" value="${Math.round(t.pan * 100)}" data-dw="pan" aria-label="Pan of ${esc(t.name)}" title="Pan (double-click to center)">
         <button type="button" class="ib" data-dw="addto" aria-label="Add a sound to ${esc(t.name)}" title="Add a sound"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="ib" data-dw="deltr" aria-label="Delete ${esc(t.name)}" title="Delete track"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <div class="dhrow dsends"><label title="How much of this track goes to the reverb">Rev<input type="range" min="0" max="100" value="${Math.round(t.rev * 100)}" data-dw="rev" aria-label="Reverb send of ${esc(t.name)}"></label><label title="How much of this track goes to the delay">Dly<input type="range" min="0" max="100" value="${Math.round(t.dly * 100)}" data-dw="dly" aria-label="Delay send of ${esc(t.name)}"></label></div></div>`).join('')
@@ -4156,6 +4213,9 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     return `<div class="insp"><b>${esc(s.title)}</b><span class="hint">${fmtBar(c.at)} · ${+(c.len / 4).toFixed(2)} bars${s.bpm ? ` · ${s.bpm} BPM` : ''}${s.key ? ` · ${esc(s.key)}` : ''}${s.credit ? ` · by ${esc(s.credit.by)}` : ''}</span>
       <label class="hint">Clip volume <input type="range" min="0" max="200" value="${Math.round(c.gain * 100)}" data-dw="cgain"><output>${Math.round(c.gain * 100)}%</output></label>
       ${canFit ? `<button class="btn tog" type="button" data-dw="fit" aria-pressed="${c.fit}" title="Speeds the loop up or down to the song tempo">Fit to ${DW.p.bpm} BPM</button>` : ''}
+      <label class="hint">Fade in <input type="range" min="0" max="${Math.min(c.len, 32)}" step="0.0625" value="${c.fi || 0}" data-dw="cfi"><output>${+(c.fi || 0).toFixed(2)} beats</output></label>
+      <label class="hint">Fade out <input type="range" min="0" max="${Math.min(c.len, 32)}" step="0.0625" value="${c.fo || 0}" data-dw="cfo"><output>${+(c.fo || 0).toFixed(2)} beats</output></label>
+      ${s.beat ? '<button class="btn" type="button" data-dw="editbeat">Edit in Sequencer</button>' : ''}
       <button class="btn" type="button" data-dw="hear">▶ Hear it</button><button class="btn" type="button" data-dw="split" title="S">Split at playhead</button><button class="btn" type="button" data-dw="dup" title="D">Duplicate</button><button class="btn" type="button" data-dw="del" title="Delete">Delete</button></div>`;
   }
   function dwPickerHtml() {
@@ -4194,7 +4254,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
         <button class="ib" type="button" data-dw="undo" aria-label="Undo" title="Undo (Ctrl+Z)"${DW.undo.length ? '' : ' disabled'}>↶</button><button class="ib" type="button" data-dw="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"${DW.redo.length ? '' : ' disabled'}>↷</button>
         <button class="btn" type="button" data-dw="new">New song</button><button class="btn dl" type="button" data-dw="saveproj">Save project</button><button class="btn" type="button" data-dw="openproj">Open project</button></div></div>
       <input type="file" id="dw-projfile" accept=".json,application/json" hidden>
-      <div class="seqbar dwbar"><button class="seqplay" id="dw-play" type="button" data-dw="play" aria-label="Play"></button><button class="ib" type="button" data-dw="start" aria-label="Back to the start" title="Back to the start (Home)"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <div class="seqbar dwbar"><button class="seqplay" id="dw-play" type="button" data-dw="play" aria-label="Play"></button><button class="ib" type="button" data-dw="start" aria-label="Back to the start" title="Back to the start (Home)"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><button class="drec" id="dw-rec" type="button" data-dw="rec" aria-pressed="${!!DW.rec}" aria-label="Record" title="Record from your microphone (R)"><span aria-hidden="true"></span></button>
         <span class="dtime"><b id="dw-time">1.1.1</b><small id="dw-secs">0:00.00</small></span>
         <label>Tempo <input type="number" id="dw-bpm" min="40" max="240" value="${p.bpm}"> BPM</label>
         <label>Snap <select id="dw-snap">${[[0, 'Off'], [0.25, '1/16'], [0.5, '1/8'], [1, 'Beat'], [4, 'Bar']].map(([a, b]) => `<option value="${a}"${DW.snap === a ? ' selected' : ''}>${b}</option>`).join('')}</select></label>
@@ -4217,6 +4277,47 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function dwPick(slug) { const pk = DW.picker; if (!pk) return; pvStop(); const c = dwAddClip(slug, pk.tr, pk.at); const t = dwTrackOf(pk.tr); if (t && /^Track \d+$/.test(t.name)) { t.name = bySlug[slug].title.split(/[·,(]/)[0].trim().slice(0, 28); dwRefreshHeads(); }
     dwClosePicker(); dwRefreshLanes(); $('#dw-bpm').value = DW.p.bpm; if (c) dwScrollTo(c.at); toast(`Placed “${bySlug[slug].title}” at bar ${fmtBar(pk.at)}`); }
 
+  // ---------- recording from the microphone ----------
+  let dwRecReady = false;
+  async function dwRecToggle() { if (DW.rec) { if (!DW.rec.stopping) dwRecStop(); return; } dwRecStart(); }
+  async function dwRecStart() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.AudioWorkletNode) { toast('Recording isn’t available in this browser.'); return; }
+    let t = DW.p.tracks.find((x) => x.arm);
+    if (!t) { const sel = dwClip(DW.sel); t = (sel && dwTrackOf(sel.tr)) || DW.p.tracks.find((x) => !DW.p.clips.some((c) => c.tr === x.id));
+      if (!t) { if (DW.p.tracks.length >= DW_MAX_TRACKS) { toast('Arm a track with its R button first.'); return; } t = dwTrack(DW.p.tracks.length); DW.p.tracks.push(t); DW.g = null; }
+      for (const x of DW.p.tracks) x.arm = x === t; dwRefreshHeads(); }
+    const ctx = ac(); if (DW.playing) dwPause();
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+    catch (e) { toast(e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in your browser to record.' : 'No microphone was found.'); return; }
+    try { if (!dwRecReady) { const code = "class SWRec extends AudioWorkletProcessor { process(i) { const c = i[0]; if (c && c.length) this.port.postMessage({ t: currentTime, d: c.map((x) => x.slice(0)) }); return true; } } registerProcessor('sw-rec', SWRec);";
+      const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url); dwRecReady = true; } }
+    catch { stream.getTracks().forEach((x) => x.stop()); toast('Recording needs a newer browser.'); return; }
+    const src = ctx.createMediaStreamSource(stream); const node = new AudioWorkletNode(ctx, 'sw-rec'); const z = ctx.createGain(); z.gain.value = 0; src.connect(node); node.connect(z); z.connect(ctx.destination);
+    const chunks = []; node.port.onmessage = (e) => { chunks.push(e.data); };
+    const inLat = (stream.getAudioTracks()[0]?.getSettings?.().latency) || 0.01;
+    DW.rec = { stream, src, node, z, chunks, tr: t.id, f: null, t0: 0, lat: (ctx.outputLatency || ctx.baseLatency || 0) + inLat, stopping: false };
+    DW.recT = setTimeout(() => { if (DW.rec) { dwRecStop(); toast('Recordings stop at 10 minutes.'); } }, 600000);
+    await dwPlay(); if (!DW.rec) return; const sg = DW.segs[0]; DW.rec.f = sg ? sg.beat : DW.pos; DW.rec.t0 = sg ? sg.t : ctx.currentTime;
+    const b = $('#dw-rec'); if (b) b.setAttribute('aria-pressed', 'true'); dwRefreshLanes(); toast(`Recording on ${t.name}. Press Space or ● to stop.`);
+  }
+  async function dwRecStop() {
+    const R = DW.rec; if (!R || R.stopping) return; R.stopping = true; clearTimeout(DW.recT);
+    R.node.port.onmessage = null; try { R.src.disconnect(); R.node.disconnect(); R.z.disconnect(); } catch {} R.stream.getTracks().forEach((x) => x.stop());
+    dwPause(); DW.rec = null; const b = $('#dw-rec'); if (b) b.setAttribute('aria-pressed', 'false');
+    const ctx = actx; const sr = ctx.sampleRate; const ch = R.chunks; if (!ch.length || R.f == null) { dwRefreshLanes(); toast('Nothing was recorded.'); return; }
+    const nCh = Math.min(2, Math.max(...ch.map((x) => x.d.length))); const tFirst = ch[0].t; const total = ch.reduce((n, x) => n + x.d[0].length, 0);
+    const off = R.t0 + R.lat - tFirst; const skip = Math.max(0, Math.round(off * sr)); const n = total - skip; if (n < sr * 0.2) { dwRefreshLanes(); toast('That take was too short.'); return; }
+    const data = [...Array(nCh)].map(() => new Float32Array(n)); let pos = -skip;
+    for (const x of ch) { const len = x.d[0].length; for (let c = 0; c < nCh; c++) { const src = x.d[Math.min(c, x.d.length - 1)]; const a = Math.max(0, -pos); if (a < len) data[c].set(src.subarray(a, Math.min(len, a + n - Math.max(0, pos))), Math.max(0, pos)); } pos += len; }
+    let pk = 0; for (const d of data) for (let i = 0; i < n; i += 4) pk = Math.max(pk, Math.abs(d[i]));
+    const id = dwUid(); const k = Object.keys(DW.p.recs).length + 1; const meta = { title: `Recording ${k}`, dur: n / sr };
+    try { await dwRecPut(id, { sr, ch: data }); } catch { toast('Couldn’t keep the recording in this browser. Export it now so you don’t lose it.'); }
+    const slug = dwRecSound(id, meta); const buf = ctx.createBuffer(nCh, n, sr); data.forEach((d, i) => buf.copyToChannel(d, i)); dwBufs.set(slug, buf);
+    DW.p.recs[id] = meta; const at = R.f + Math.max(0, -off) / spb(); const c = dwAddClip(slug, R.tr, at, true); if (c) c.fit = false;
+    dwSave(); DW.pos = R.f; dwRefreshLanes(); dwTick();
+    toast(pk > 0.98 ? 'Recorded. It clipped in places: move back from the mic or turn your input down.' : pk < 0.02 ? 'Recorded, but it’s very quiet. Check your microphone input.' : `Recorded ${fmtT(n / sr)} on ${dwTrackOf(R.tr)?.name || 'the track'}.`);
+  }
+
   // ---------- export ----------
   async function dwRender(a, b, only) {
     const sr = 44100; const sp = spb(); const fx = DW.p.fx; const tail = Math.min(10, 1 + Math.max(DW.p.tracks.some((t) => t.rev > 0) ? fx.rev.size : 0, DW.p.tracks.some((t) => t.dly > 0) ? fx.dly.div * sp * Math.log(0.001) / Math.log(Math.max(0.05, fx.dly.fb)) : 0)); const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(((b - a) * sp + tail) * sr)), sr); const G = dwGraph(oc); dwApplyMix(G, only);
@@ -4232,8 +4333,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       await Promise.all([...new Set(DW.p.clips.map((c) => c.slug))].map((sl) => dwBufs.get(sl) || dwLoad(sl)));
       const mixBuf = await dwRender(a, b); const pk = peakOf(mixBuf); if (pk > 0.98) scaleBuf(mixBuf, 0.98 / pk); const files = [{ name: `${base}.wav`, data: toWav(mixBuf) }];
       if (DW.stems) for (const [i, t] of DW.p.tracks.entries()) { if (!DW.p.clips.some((c) => c.tr === t.id) || !dwAudible(t)) continue; const st = await dwRender(a, b, t.id); files.push({ name: `stems/${String(i + 1).padStart(2, '0')}-${t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'track'}.wav`, data: toWav(st) }); }
-      const used = [...new Set(DW.p.clips.flatMap((c) => { const s = bySlug[c.slug]; return s.beat ? s.pat.tracks.map((t) => t.slug) : [c.slug]; }))].map((sl) => bySlug[sl]).filter(Boolean);
-      const lic = `${DW.p.name}, made with SoundWell's Studio at ${DW.p.bpm} BPM${useLoop ? ` (bars ${fmtBar(a)} to ${fmtBar(b)})` : ''}.\n\nSounds used:\n${used.map((s) => `- ${s.title}${s.credit ? ` (recorded by ${s.credit.by}${s.credit.url ? `, ${s.credit.url}` : ''})` : ''}`).join('\n')}\n\nEvery SoundWell sound is CC0 1.0 (public domain): use this song for anything, commercial work included. No credit required.\nhttps://creativecommons.org/publicdomain/zero/1.0/\n`;
+      const used = [...new Set(DW.p.clips.flatMap((c) => { const s = bySlug[c.slug]; return s.beat ? s.pat.tracks.map((t) => t.slug) : s.rec ? [] : [c.slug]; }))].map((sl) => bySlug[sl]).filter(Boolean); const mine = Object.values(DW.p.recs).map((r) => r.title);
+      const lic = `${DW.p.name}, made with SoundWell's Studio at ${DW.p.bpm} BPM${useLoop ? ` (bars ${fmtBar(a)} to ${fmtBar(b)})` : ''}.\n\n${mine.length ? `Your recordings (${mine.join(', ')}) are your own work.\n\n` : ''}Sounds used:\n${used.map((s) => `- ${s.title}${s.credit ? ` (recorded by ${s.credit.by}${s.credit.url ? `, ${s.credit.url}` : ''})` : ''}`).join('\n')}\n\nEvery SoundWell sound is CC0 1.0 (public domain): use this song for anything, commercial work included. No credit required.\nhttps://creativecommons.org/publicdomain/zero/1.0/\n`;
       files.push({ name: `${base}-studio.json`, data: enc(JSON.stringify({ format: 'soundwell-studio', ...DW.p }, null, 2)) }, { name: 'LICENSE.txt', data: enc(lic) });
       await saveZip(`${base}.zip`, files);
     } catch { toast('Couldn’t render the song. Try a shorter range.'); }
@@ -4241,11 +4342,11 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   }
   async function dwSaveProject() {
     if (!dlCap) { toast('Saving files isn’t available in this view.'); return; } const base = (DW.p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'song');
-    try { await dlCap.save({ filename: `${base}-studio.json`, data: JSON.stringify({ format: 'soundwell-studio', ...DW.p }, null, 2) }); } catch (e) { if (e && e.code !== 'declined') toast('Couldn’t save the file in this view.'); }
+    try { const recAudio = Object.keys(DW.p.recs).length ? await dwPackRecs() : undefined; await dlCap.save({ filename: `${base}-studio.json`, data: JSON.stringify({ format: 'soundwell-studio', ...DW.p, recAudio }) }); } catch (e) { if (e && e.code !== 'declined') toast('Couldn’t save the file in this view.'); }
   }
   function dwOpenProject(file) {
-    const rd = new FileReader(); rd.onload = () => { let j = null; try { j = JSON.parse(String(rd.result)); } catch {}
-      if (!j || j.format !== 'soundwell-studio') { toast('That file isn’t a SoundWell Studio project.'); return; } if (DW.playing) dwPause(); dwSnap(); DW.p = dwClean(j); DW.sel = null; DW.pos = 0; DW.g = null; dwSave(); renderDaw(); toast(`Opened “${DW.p.name}”.`); };
+    const rd = new FileReader(); rd.onload = async () => { let j = null; try { j = JSON.parse(String(rd.result)); } catch {}
+      if (!j || j.format !== 'soundwell-studio') { toast('That file isn’t a SoundWell Studio project.'); return; } if (DW.playing) dwPause(); if (j.recAudio) { await dwUnpackRecs(j.recAudio); for (const id of Object.keys(j.recAudio)) { dwBufs.delete('mic-' + id); dwPeaks.delete('mic-' + id); } } dwSnap(); DW.p = dwClean(j); DW.sel = null; DW.pos = 0; DW.g = null; dwSave(); renderDaw(); toast(`Opened “${DW.p.name}”.`); };
     rd.readAsText(file);
   }
 
@@ -4270,11 +4371,14 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (a === 'pickclose') dwClosePicker();
     else if (a === 'addtr') { if (DW.p.tracks.length >= DW_MAX_TRACKS) return; dwSnap(); DW.p.tracks.push(dwTrack(DW.p.tracks.length)); DW.g = null; dwSave(); dwRefreshHeads(); dwRefreshLanes(); if (DW.playing) { dwPause(); dwPlay(); } }
     else if (t && a === 'mute') { t.mute = !t.mute; b.setAttribute('aria-pressed', String(t.mute)); dwApplyMix(); dwSave(); }
+    else if (t && a === 'arm') { for (const x of DW.p.tracks) x.arm = x === t ? !t.arm : false; dwSave(); dwRefreshHeads(); }
+    else if (a === 'rec') dwRecToggle();
     else if (t && a === 'solo') { t.solo = !t.solo; b.setAttribute('aria-pressed', String(t.solo)); dwApplyMix(); dwSave(); }
     else if (t && a === 'addto') dwOpenPicker(t.id, DW.pos);
     else if (t && a === 'deltr') { const n = DW.p.clips.filter((x) => x.tr === t.id).length; if (n && !confirm(`Delete ${t.name} and its ${n} clip${n === 1 ? '' : 's'}? (You can undo.)`)) return; dwSnap(); DW.p.tracks = DW.p.tracks.filter((x) => x !== t); DW.p.clips = DW.p.clips.filter((x) => x.tr !== t.id); if (!DW.p.tracks.length) DW.p.tracks.push(dwTrack(0)); if (!dwClip(DW.sel)) DW.sel = null; dwSave(); dwRefreshHeads(); dwRefreshLanes(); if (DW.playing) dwResched(); }
     else if (c && a === 'fit') { dwSnap(); const before = c.len; c.fit = !c.fit; void before; dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); }
-    else if (c && a === 'hear') { const s = bySlug[c.slug]; if (!s.beat) { seqPreview(s.slug); return; } const buf = dwBufs.get(s.slug); if (buf) { pvStop(); const x = ac(); const src = x.createBufferSource(); src.buffer = buf; src.connect(x.destination); src.start(); } }
+    else if (c && a === 'hear') { const s = bySlug[c.slug]; if (!s.beat && !s.rec) { seqPreview(s.slug); return; } const buf = dwBufs.get(s.slug); if (buf) { pvStop(); const x = ac(); const src = x.createBufferSource(); src.buffer = buf; src.connect(x.destination); src.start(); } }
+    else if (c && a === 'editbeat') dwEditBeat(c);
     else if (c && a === 'split') dwSplit(c, DW.playing ? dwPos() : DW.pos);
     else if (c && a === 'dup') dwDuplicate(c);
     else if (c && a === 'del') dwDelete(c);
@@ -4289,7 +4393,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     if (clipEl) {
       e.preventDefault(); const c = dwClip(clipEl.dataset.clip); if (!c) return; const edge = e.target.dataset.edge || '';
       if (DW.sel !== c.id) { DW.sel = c.id; for (const x of document.querySelectorAll('#dawview .dclip')) x.classList.toggle('sel', x === clipEl); dwPart('dw-insp', dwInspHtml()); }
-      DW.drag = { kind: edge ? 'edge-' + edge : 'move', id: e.pointerId, x0: e.clientX, c, at0: c.at, len0: c.len, off0: c.off, tr0: c.tr, el: clipEl, moved: false, snapped: false }; clipEl.setPointerCapture?.(e.pointerId); clipEl.focus({ preventScroll: true }); return;
+      DW.drag = { kind: edge ? 'edge-' + edge : 'move', id: e.pointerId, x0: e.clientX, c, at0: c.at, len0: c.len, off0: c.off, fi0: c.fi || 0, fo0: c.fo || 0, tr0: c.tr, el: clipEl, moved: false, snapped: false }; clipEl.setPointerCapture?.(e.pointerId); clipEl.focus({ preventScroll: true }); return;
     }
     const lane = e.target.closest('.dlane'); if (lane) { if (DW.sel) { DW.sel = null; for (const x of document.querySelectorAll('#dawview .dclip.sel')) x.classList.remove('sel'); dwPart('dw-insp', dwInspHtml()); } dwSeek(dwBeatAt(e.clientX)); }
   });
@@ -4304,6 +4408,11 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       d.el.style.left = c.at * DW.zoom + 'px'; return;
     }
     if (!d.moved) dwSnap(); d.moved = true; const s = bySlug[c.slug];
+    if (d.kind === 'edge-fi' || d.kind === 'edge-fo') {
+      if (d.kind === 'edge-fi') c.fi = Math.max(0, Math.min(c.len - (c.fo || 0), d.fi0 + db)); else c.fo = Math.max(0, Math.min(c.len - (c.fi || 0), d.fo0 - db));
+      const h = d.el.querySelector(`[data-edge="${d.kind.slice(5)}"]`); if (h) h.style[d.kind === 'edge-fi' ? 'left' : 'right'] = (d.kind === 'edge-fi' ? c.fi : c.fo) * DW.zoom + 'px';
+      if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; dwDrawWave(d.el); }); return;
+    }
     if (d.kind === 'edge-r') { const max = s.loop ? 4096 : dwNatural({ ...c, len: 0 }); c.len = Math.max(0.0625, Math.min(max, DW.snap ? dwSnapB(d.at0 + d.len0 + db) - c.at : d.len0 + db)); }
     else { const end = d.at0 + d.len0; let at = DW.snap ? dwSnapB(d.at0 + db) : d.at0 + db; at = Math.max(s.loop ? 0 : d.at0 - d.off0 / dwRate(c) / spb(), Math.min(end - 0.0625, Math.max(0, at))); c.off = Math.max(0, d.off0 + (at - d.at0) * spb() * dwRate(c)); if (s.loop) c.off = d.off0 + (at - d.at0) * spb() * dwRate(c); c.at = at; c.len = end - at; d.el.style.left = c.at * DW.zoom + 'px'; }
     d.el.style.width = Math.max(6, c.len * DW.zoom) + 'px'; if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; dwDrawWave(d.el); });
@@ -4311,7 +4420,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwDragEnd = (e) => {
     const d = DW.drag; if (!d || e.pointerId !== d.id) return; DW.drag = null;
     if (d.kind === 'ruler') { if (d.moved && DW.p.loop.b - DW.p.loop.a >= 0.25) { dwSave(); renderDaw(); if (DW.playing) dwResched(); } else dwSeek(d.b0); return; }
-    if (d.moved) { const s = bySlug[d.c.slug]; if (s.loop) { const buf = dwBufs.get(d.c.slug); if (buf) { const [ls, le] = loopPoints(s, buf); const L = le - ls; d.c.off = ((d.c.off % L) + L) % L; } } dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); }
+    if (d.moved) { const s = bySlug[d.c.slug]; const cc = d.c; if ((cc.fi || 0) + (cc.fo || 0) > cc.len) { const k = cc.len / (cc.fi + cc.fo); cc.fi *= k; cc.fo *= k; } if (s.loop) { const buf = dwBufs.get(d.c.slug); if (buf) { const [ls, le] = loopPoints(s, buf); const L = le - ls; d.c.off = ((d.c.off % L) + L) % L; } } dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); }
   };
   dawview.addEventListener('pointerup', dwDragEnd); dawview.addEventListener('pointercancel', dwDragEnd);
   dawview.addEventListener('input', (e) => {
@@ -4328,6 +4437,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     if (t && a === 'vol') { t.vol = el.value / 100; dwApplyMix(); dwSave(); }
     else if (t && a === 'pan') { t.pan = el.value / 100; dwApplyMix(); dwSave(); }
     else if (t && a === 'tname') { t.name = el.value.slice(0, 40) || t.name; dwSave(); }
+    else if (a === 'cfi' || a === 'cfo') { const c = dwClip(DW.sel); if (c) { const k = a === 'cfi' ? 'fi' : 'fo'; c[k] = Math.min(+el.value, c.len - (c[k === 'fi' ? 'fo' : 'fi'] || 0)); el.value = c[k]; el.nextElementSibling.textContent = `${+c[k].toFixed(2)} beats`; dwSave(); const ce = document.querySelector(`#dawview [data-clip="${c.id}"]`); if (ce) { const h = ce.querySelector(`[data-edge="${k}"]`); if (h) h.style[k === 'fi' ? 'left' : 'right'] = c[k] * DW.zoom + 'px'; dwDrawWave(ce); } if (DW.playing) dwResched(); } }
     else if (a === 'cgain') { const c = dwClip(DW.sel); if (c) { c.gain = el.value / 100; el.nextElementSibling.textContent = el.value + '%'; dwSave(); if (DW.playing) dwResched(); } }
   });
   dawview.addEventListener('change', (e) => {
@@ -4355,6 +4465,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if ((e.key === 'd' || e.key === 'D') && c) { e.preventDefault(); dwDuplicate(c); }
     else if ((e.key === 's' || e.key === 'S') && c) { e.preventDefault(); dwSplit(c, DW.playing ? dwPos() : DW.pos); }
     else if ((e.key === 'l' || e.key === 'L')) { e.preventDefault(); document.querySelector('[data-dw="loop"]')?.click(); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); dwRecToggle(); }
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && c) { e.preventDefault(); e.stopImmediatePropagation(); dwSnap(); const q = e.shiftKey ? 4 : DW.snap || 0.25; c.at = Math.max(0, c.at + (e.key === 'ArrowRight' ? q : -q)); dwSave(); dwRefreshLanes(); document.querySelector(`#dawview [data-clip="${c.id}"]`)?.focus(); if (DW.playing) dwResched(); }
     else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && c) { const i = DW.p.tracks.findIndex((t) => t.id === c.tr) + (e.key === 'ArrowDown' ? 1 : -1); if (i < 0 || i >= DW.p.tracks.length) return; e.preventDefault(); dwSnap(); c.tr = DW.p.tracks[i].id; dwSave(); dwRefreshLanes(); document.querySelector(`#dawview [data-clip="${c.id}"]`)?.focus(); if (DW.playing) dwResched(); }
   }, true);
