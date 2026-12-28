@@ -497,13 +497,20 @@ svg.dauto circle { fill: #fff; stroke: #f0a020; stroke-width: 2; cursor: grab; }
 .dsends input[type=range] { width: 100%; }
 .dwfx .lbl:not(:first-child) { margin-left: 6px; }
 .dscroll { overflow-x: auto; overflow-y: hidden; position: relative; }
-.dgrid { position: relative; min-width: 100%; background-image: linear-gradient(to right, color-mix(in srgb, var(--line) 95%, transparent) 1px, transparent 1px), linear-gradient(to right, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px); background-size: calc(var(--pxb) * 4) 100%, var(--pxb) 100%; padding-bottom: 50px; }
+.dgrid { position: relative; min-width: 100%; background-image: linear-gradient(to right, color-mix(in srgb, var(--line) 95%, transparent) 1px, transparent 1px), linear-gradient(to right, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px); background-size: var(--bar, calc(var(--pxb) * 4)) 100%, var(--pul, var(--pxb)) 100%; padding-bottom: 50px; }
 .dmarks { height: 40px; position: relative; border-bottom: 1px solid var(--line); background: var(--panel); }
 .dmark, .dtempo { position: absolute; top: 2px; height: 18px; padding: 0 6px 0 5px; border: 0; border-left: 2px solid #7a4cf0; border-radius: 0 6px 6px 0; background: color-mix(in srgb, #7a4cf0 18%, var(--panel)); font: 700 .66rem var(--f-display); color: var(--ink); white-space: nowrap; cursor: pointer; z-index: 1; }
 .dtempo { border-left-color: #0592c9; background: color-mix(in srgb, #0592c9 16%, var(--panel)); font-family: var(--f-mono); top: 21px; height: 17px; }
 .dmark { z-index: 2; } .dtempo:not(.base) { margin-top: 0; } .dtempo.base { left: 2px; cursor: default; opacity: .75; }
+.dglide { position: absolute; top: 28px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #0592c9, color-mix(in srgb, #0592c9 25%, transparent)); }
 .dmark.sel, .dtempo.sel { box-shadow: 0 0 0 2px var(--focus); }
-.dmkp { border-left: 4px solid #7a4cf0; } .dmkp input[type=text] { width: 160px; }
+.dmkp { border-left: 4px solid #7a4cf0; }
+.dlufs { display: inline-flex; align-items: center; gap: 10px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font: 600 .72rem var(--f-display); color: var(--ink-2, var(--ink)); cursor: pointer; }
+.dlufs b { font: 700 .82rem var(--f-mono); color: var(--ink); min-width: 3.2em; display: inline-block; text-align: right; }
+.dlufs .dlubar { position: relative; width: 90px; height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+.dlufs .dlubar i { position: absolute; inset: 0; background: linear-gradient(90deg, #1fa463, #f0c020 75%, #e5484d); transform-origin: left; transform: scaleX(0); }
+.dlufs .dlubar b { position: absolute; top: 0; bottom: 0; width: 2px; min-width: 0; background: var(--ink); }
+.dlufs.hot { border-color: #e5484d; } .dmkp input[type=text] { width: 160px; }
 .druler { height: 26px; border-bottom: 1px solid var(--line); position: relative; cursor: col-resize; background: color-mix(in srgb, var(--panel2) 70%, var(--panel)); touch-action: none; user-select: none; }
 .dtick { position: absolute; top: 4px; font: 600 .68rem var(--f-mono); color: var(--muted); padding-left: 4px; border-left: 1px solid var(--muted); height: 18px; }
 .dloop { position: absolute; top: 0; height: 100%; background: color-mix(in srgb, var(--muted) 18%, transparent); border-left: 2px solid var(--muted); border-right: 2px solid var(--muted); box-sizing: border-box; pointer-events: none; opacity: .5; }
@@ -3975,7 +3982,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwEqFlat = () => ({ lo: 0, mid: 0, mf: 1000, hi: 0, cut: false, comp: 0 });
   const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, rev: 0, dly: 0, eq: dwEqFlat(), auto: [], ap: { pan: [], rev: [], dly: [] }, autoP: 'vol', showAuto: false, mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
   const dwFx = () => ({ rev: { size: 1.8, level: 0.8 }, dly: { div: 0.75, fb: 0.35, tone: 4500, level: 0.7 } });
-  const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {}, recs: {}, tempo: [], marks: [], mst: 'off' });
+  const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {}, recs: {}, tempo: [], marks: [], mst: 'off', sig: [4, 4] });
   /** A Sequencer pattern as a sound the Studio can place: a seamless loop of one pass (or one run of the song chain). */
   function dwBeatSound(id, raw) {
     id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'beat-' + id; if (!id) return null; if (bySlug[slug]) return slug;
@@ -4053,8 +4060,9 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       .map((c) => ({ id: String(c.id || 'c' + dwUid()), slug: c.slug, tr: c.tr, at: dwNum(c.at, 0, 4096, 0), len: dwNum(c.len, 0.0625, 4096, 4), off: dwNum(c.off, 0, 3600, 0), gain: dwNum(c.gain, 0, 2, 1), fit: c.fit !== false, fi: dwNum(c.fi, 0, 4096, 0), fo: dwNum(c.fo, 0, 4096, 0), ...(Array.isArray(c.takes) && c.takes.length > 1 ? { takes: c.takes.map(String).filter((x) => bySlug[x]).slice(0, 32) } : {}) }));
     for (const c of out.clips) { if (c.fi + c.fo > c.len) { const k = c.len / (c.fi + c.fo); c.fi *= k; c.fo *= k; } }
     const used = new Set(out.clips.flatMap((c) => [c.slug, ...(c.takes || [])])); for (const id of Object.keys(out.beats)) if (!used.has('beat-' + id)) delete out.beats[id]; for (const id of Object.keys(out.recs)) if (!used.has('mic-' + id)) delete out.recs[id];
-    out.tempo = (Array.isArray(p.tempo) ? p.tempo : []).filter((q) => Array.isArray(q)).map(([b, v]) => [dwNum(b, 0.25, 4096, 4), Math.round(dwNum(v, 40, 240, 100))]).sort((x, y) => x[0] - y[0]).filter((q, i, a) => !i || q[0] !== a[i - 1][0]).slice(0, 64);
+    out.tempo = (Array.isArray(p.tempo) ? p.tempo : []).filter((q) => Array.isArray(q)).map(([b, v, r]) => [dwNum(b, 0.25, 4096, 4), Math.round(dwNum(v, 40, 240, 100)), Math.round(dwNum(r, 0, 64, 0) * 4) / 4]).sort((x, y) => x[0] - y[0]).filter((q, i, a) => !i || q[0] !== a[i - 1][0]).slice(0, 64);
     out.marks = (Array.isArray(p.marks) ? p.marks : []).filter((q) => Array.isArray(q)).map(([b, n]) => [dwNum(b, 0, 4096, 0), String(n || 'Marker').slice(0, 24)]).sort((x, y) => x[0] - y[0]).slice(0, 64);
+    out.sig = Array.isArray(p.sig) && ['4/4', '3/4', '2/4', '5/4', '6/8', '7/8', '12/8'].includes(p.sig.join('/')) ? p.sig.map(Number) : [4, 4];
     out.mst = ['off', 'gentle', 'loud', 'warm', 'bright'].includes(p.mst) ? p.mst : 'off';
     if (p.loop) out.loop = { on: !!p.loop.on, a: dwNum(p.loop.a, 0, 4096, 0), b: dwNum(p.loop.b, 0.25, 4096, 16) }; if (out.loop.b <= out.loop.a) out.loop.b = out.loop.a + 4;
     return out;
@@ -4062,7 +4070,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const DW = { p: dwClean(store.get(DW_KEY, null)), sel: null, zoom: 24, snap: 1, click: false, playing: false, segs: [], nodes: [], timer: 0, raf: 0, g: null, pos: 0, from: 0,
     picker: null, drag: null, undo: [], redo: [], countIn: store.get('studio-countin', true), eqTr: null, fmt: store.get('studio-fmt', 'wav'), loading: 0, range: 'song', stems: false, busy: false };
   const dwBufs = new Map(); const dwPeaks = new Map();
-  let dwSaveT = 0; const dwSave = () => { clearTimeout(dwSaveT); dwSaveT = setTimeout(() => store.set(DW_KEY, DW.p), 250); };
+  let dwSaveT = 0; const dwSave = () => { DW.ver = (DW.ver || 0) + 1; clearTimeout(dwSaveT); dwSaveT = setTimeout(() => store.set(DW_KEY, DW.p), 250); };
   const dwSnap = () => { DW.undo.push(JSON.stringify(DW.p)); if (DW.undo.length > 80) DW.undo.shift(); DW.redo = []; };
   function dwUndo(redo) {
     const from = redo ? DW.redo : DW.undo; const to = redo ? DW.undo : DW.redo; if (!from.length) { toast(redo ? 'Nothing to redo.' : 'Nothing to undo.'); return; }
@@ -4072,12 +4080,30 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const spb = () => 60 / DW.p.bpm;
   const dwRate = (c) => { const s = bySlug[c.slug]; return c.fit && s.loop && s.bpm ? DW.p.bpm / s.bpm : 1; };
   // ---------- tempo map: the song tempo from beat 0, then step changes at chosen beats ----------
-  const dwSegsT = () => [[0, DW.p.bpm], ...DW.p.tempo.filter(([b]) => b > 0)];
-  const dwBpmAt = (b) => { let v = DW.p.bpm; for (const [x, bpm] of DW.p.tempo) { if (x <= b + 1e-9) v = bpm; else break; } return v; };
+  // Each change is [beat, bpm, glide]: with a glide (in beats) the tempo moves smoothly, linearly in beats, from the old tempo to the new one.
+  // The map is a list of pieces, each steady or gliding; time through a glide is the integral of 60/bpm, which has a closed form.
+  const dwPdur = (q, u) => { if (q.v0 === q.v1) return u * 60 / q.v0; const k = (q.v1 - q.v0) / (q.b1 - q.b0); return 60 / k * Math.log((q.v0 + k * u) / q.v0); };
+  const dwPbeat = (q, dt) => { if (q.v0 === q.v1) return dt * q.v0 / 60; const k = (q.v1 - q.v0) / (q.b1 - q.b0); return q.v0 * (Math.exp(dt * k / 60) - 1) / k; };
+  function dwPieces() {
+    const T = DW.p.tempo; const c = dwPieces.c; if (c && c.arr === T && c.bpm === DW.p.bpm && c.tv === DW.tv) return c.P;
+    const P = []; let pos = 0; let cur = DW.p.bpm;
+    T.forEach(([b, v, r = 0], i) => { const s0 = Math.max(b, pos); if (s0 > pos) P.push({ b0: pos, b1: s0, v0: cur, v1: cur }); const nx = i + 1 < T.length ? T[i + 1][0] : Infinity;
+      if (r > 0 && v !== cur) { const e = Math.min(s0 + r, nx); P.push({ b0: s0, b1: e, v0: cur, v1: v }); pos = e; } else pos = s0; cur = v; });
+    P.push({ b0: pos, b1: Infinity, v0: cur, v1: cur }); let t = 0; for (const q of P) { q.t0 = t; t += q.b1 === Infinity ? Infinity : dwPdur(q, q.b1 - q.b0); }
+    dwPieces.c = { arr: T, bpm: DW.p.bpm, tv: DW.tv, P }; return P;
+  }
+  const dwPieceAt = (b) => { const P = dwPieces(); let q = P[0]; for (const x of P) { if (x.b0 <= b) q = x; else break; } return q; };
+  const dwBpmAt = (b) => { const q = dwPieceAt(Math.max(0, b)); return q.v0 === q.v1 ? q.v0 : q.v0 + (q.v1 - q.v0) * (Math.max(0, b) - q.b0) / (q.b1 - q.b0); };
   /** Seconds from the start of the song to beat b. */
-  function dwT(b) { if (b <= 0) return b * 60 / DW.p.bpm; const sg = dwSegsT(); let t = 0; for (let i = 0; i < sg.length; i++) { const s0 = sg[i][0]; const s1 = i + 1 < sg.length ? sg[i + 1][0] : Infinity; if (b <= s0) break; t += (Math.min(b, s1) - s0) * 60 / sg[i][1]; } return t; }
+  function dwT(b) { if (b <= 0) return b * 60 / DW.p.bpm; const q = dwPieceAt(b); return q.t0 + dwPdur(q, b - q.b0); }
   /** The beat at t seconds from the start of the song. */
-  function dwB(t) { if (t <= 0) return t * DW.p.bpm / 60; const sg = dwSegsT(); let acc = 0; for (let i = 0; i < sg.length; i++) { const s0 = sg[i][0]; const s1 = i + 1 < sg.length ? sg[i + 1][0] : Infinity; const d = (s1 - s0) * 60 / sg[i][1]; if (t <= acc + d) return s0 + (t - acc) * sg[i][1] / 60; acc += d; } return 0; }
+  function dwB(t) { if (t <= 0) return t * DW.p.bpm / 60; const P = dwPieces(); let q = P[0]; for (const x of P) { if (x.t0 <= t) q = x; else break; } return q.b0 + dwPbeat(q, t - q.t0); }
+  /** Tempo events between beats a and b, for audio params that follow the tempo: steps are 'set', glides are short 'ramp' steps every 1/4 beat. */
+  function dwTempoEv(a, b) {
+    const ev = []; for (const q of dwPieces()) { if (q.b0 >= b) break; if (q.b0 > a) ev.push([q.b0, q.v0, 'set']);
+      if (q.v0 !== q.v1 && q.b1 > a) { const e = Math.min(q.b1, b); for (let x = Math.floor(Math.max(a, q.b0) * 4 + 1) / 4; x < e - 1e-6; x += 0.25) ev.push([x, dwBpmAt(x), 'ramp']); if (e > a) ev.push([e, dwBpmAt(e - 1e-9), 'ramp']); } }
+    return ev.sort((x, y) => x[0] - y[0]);
+  }
   const dwDT = (a, b) => dwT(b) - dwT(a);
   const dwFitted = (c) => { const s = bySlug[c.slug]; return !!(c.fit && s.loop && s.bpm); };
   /** Seconds of the clip's own audio that pass between beats a and b: fitted loops follow the tempo, everything else plays in real time. */
@@ -4087,12 +4113,17 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   /** Changes the tempo map while recordings and one-shots keep their real length. */
   function dwRetempo(fn) {
     const keep = DW.p.clips.filter((c) => !dwFitted(c)).map((c) => [c, Math.min(dwDT(c.at, c.at + c.len), (dwBufs.get(c.slug)?.duration || bySlug[c.slug].dur) - c.off)]);
-    fn(); for (const [c, sec] of keep) c.len = Math.max(0.0625, dwB(dwT(c.at) + sec) - c.at); dwPeaks.clear();
+    fn(); DW.tv = (DW.tv || 0) + 1; for (const [c, sec] of keep) c.len = Math.max(0.0625, dwB(dwT(c.at) + sec) - c.at); dwPeaks.clear();
   }
   const dwEnd = () => DW.p.clips.reduce((m, c) => Math.max(m, c.at + c.len), 0);
-  const dwSnapB = (b, force) => { const q = DW.snap || (force ? 0.25 : 0); return q ? Math.round(b / q) * q : Math.round(b * 64) / 64; };
-  const fmtBar = (b) => { b = Math.max(0, b); const bar = Math.floor(b / 4); const beat = Math.floor(b - bar * 4); const six = Math.floor((b - Math.floor(b)) * 4); return `${bar + 1}.${beat + 1}.${six + 1}`; };
-  const dwLoopLabel = (L) => (L.a % 4 === 0 && L.b % 4 === 0 ? (L.b - L.a === 4 ? `bar ${L.a / 4 + 1}` : `bars ${L.a / 4 + 1}–${L.b / 4}`) : `${fmtBar(L.a)}–${fmtBar(L.b)}`);
+  /** Song time signature [beats, note]: the beat unit is always a quarter note, so a bar is n·4/d of them; 6/8 and 12/8 count in dotted quarters. */
+  const DW_SIGS = ['4/4', '3/4', '2/4', '5/4', '6/8', '7/8', '12/8'];
+  const dwSig = () => (DW.p && DW.p.sig) || [4, 4];
+  const dwBarLen = () => { const [n, d] = dwSig(); return n * 4 / d; };
+  const dwPulse = () => { const [n, d] = dwSig(); return d === 8 ? (n % 3 === 0 && n > 3 ? 1.5 : 0.5) : 4 / d; };
+  const dwSnapB = (b, force) => { const q = (DW.snap === -1 ? dwBarLen() : DW.snap) || (force ? 0.25 : 0); return q ? Math.round(b / q) * q : Math.round(b * 64) / 64; };
+  const fmtBar = (b) => { b = Math.max(0, b) + 1e-9; const BL = dwBarLen(); const u = 4 / dwSig()[1]; const bar = Math.floor(b / BL); const r = b - bar * BL; const beat = Math.floor(r / u); const six = Math.floor((r - beat * u) * 4); return `${bar + 1}.${beat + 1}.${six + 1}`; };
+  const dwLoopLabel = (L) => { const BL = dwBarLen(); const isb = (x) => Math.abs(x / BL - Math.round(x / BL)) < 1e-6; return isb(L.a) && isb(L.b) ? (Math.round((L.b - L.a) / BL) === 1 ? `bar ${Math.round(L.a / BL) + 1}` : `bars ${Math.round(L.a / BL) + 1}–${Math.round(L.b / BL)}`) : `${fmtBar(L.a)}–${fmtBar(L.b)}`; };
   const dwTrackOf = (id) => DW.p.tracks.find((t) => t.id === id);
   const dwClip = (id) => DW.p.clips.find((c) => c.id === id);
   function dwLoad(slug) {
@@ -4106,12 +4137,12 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   /** Mastering presets: shelves (dB), glue compressor, makeup (dB) and the loudness an export is brought to (about, in LUFS). */
   const DW_MST = { off: { name: 'Off', lo: 0, hi: 0, th: 0, ratio: 1, mk: 0, target: null }, gentle: { name: 'Gentle (streaming)', lo: 1, hi: 1, th: -18, ratio: 2, mk: 3, target: -14 },
     loud: { name: 'Loud', lo: 1.5, hi: 2, th: -24, ratio: 3, mk: 7, target: -9 }, warm: { name: 'Warm', lo: 3, hi: -2, th: -20, ratio: 2.5, mk: 4, target: -12 }, bright: { name: 'Bright', lo: 0, hi: 3.5, th: -20, ratio: 2.5, mk: 4, target: -12 } };
-  /** Integrated loudness, gated like LUFS (400 ms blocks, −70 absolute and −10 relative gates) but without K-weighting: a close estimate. */
-  function dwLoud(buf) {
+  /** Integrated loudness like LUFS: K-weighted, 400 ms blocks, −70 absolute and −10 relative gates. A close estimate, not a certified meter. */
+  async function dwLoud(src) {
+    const oc = new OfflineAudioContext(2, src.length, src.sampleRate); const s = oc.createBufferSource(); s.buffer = src; const [hs, hp] = dwKFilters(oc); s.connect(hs); hs.connect(hp); hp.connect(oc.destination); s.start(); const buf = await oc.startRendering();
     const n = Math.floor(buf.sampleRate * 0.4); const ch = [...Array(Math.min(2, buf.numberOfChannels))].map((_, i) => buf.getChannelData(i)); const bl = [];
     for (let s0 = 0; s0 + n <= buf.length; s0 += n >> 1) { let e = 0; for (const d of ch) { let q = 0; for (let i = s0; i < s0 + n; i += 2) q += d[i] * d[i]; e += q / (n / 2); } bl.push(e); }
-    const lk = (e) => -0.691 + 10 * Math.log10(e || 1e-12); let g = bl.filter((e) => lk(e) > -70); if (!g.length) return -70; const rel = lk(g.reduce((a, x) => a + x, 0) / g.length) - 10; g = g.filter((e) => lk(e) > rel);
-    return lk(g.reduce((a, x) => a + x, 0) / g.length);
+    const v = dwGated(bl); return v == null ? -70 : v;
   }
   const dwIRs = new Map();
   /** A stereo room impulse: a short pre-delay, a few early reflections, then a decaying noise tail that gets darker as it fades. */
@@ -4144,7 +4175,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwAudible = (t, only) => { if (only) return t.id === only; const solo = DW.p.tracks.some((x) => x.solo); return solo ? t.solo && !t.mute : !t.mute; };
   function dwApplyMix(G = DW.g, only = null) {
     if (!G) return; G.m.gain.value = DW.p.master; const fx = DW.p.fx;
-    const M = DW_MST[G.flat ? 'off' : DW.p.mst] || DW_MST.off; G.mlo.gain.value = M.lo; G.mhi.gain.value = M.hi; G.glue.threshold.value = M.th; G.glue.ratio.value = M.ratio; G.mmk.gain.value = 10 ** ((M.mk + (G.adj || 0)) / 20);
+    const M = DW_MST[G.flat ? 'off' : DW.p.mst] || DW_MST.off; G.mlo.gain.value = M.lo; G.mhi.gain.value = M.hi; G.glue.threshold.value = M.th; G.glue.ratio.value = M.ratio; G.mmk.gain.value = 10 ** ((M.mk + (G === DW.g ? (DW.mAdj && DW.mAdj.mst === DW.p.mst ? DW.mAdj.v : 0) : G.adj || 0)) / 20);
     G.lim.threshold.value = M.target ? -1.5 : -2; G.lim.release.value = M.target ? 0.08 : 0.12;
     for (const t of DW.p.tracks) { const n = G.tr.get(t.id); if (!n) continue; n.g.gain.value = dwAudible(t, only) ? t.vol : 0; const now = G.m.context.currentTime; const setp = (prm, k) => { if (!prm || dwPts(t, k).length) return; prm.cancelScheduledValues(now); prm.setValueAtTime(t[k], now); }; setp(n.pn && n.pn.pan, 'pan'); setp(n.sr.gain, 'rev'); setp(n.sd.gain, 'dly');
       const q = t.eq; n.hp.frequency.value = q.cut ? 90 : 10; n.lo.gain.value = q.lo; n.mid.gain.value = q.mid; n.mid.frequency.value = q.mf; n.hi.gain.value = q.hi;
@@ -4162,7 +4193,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       for (const [k, prm] of [['vol', n.au.gain], ['pan', n.pn && n.pn.pan], ['rev', n.sr.gain], ['dly', n.sd.gain]]) {
         if (!prm || (k !== 'vol' && !dwPts(t, k).length)) continue; prm.cancelScheduledValues(t0); prm.setValueAtTime(dwAutoAt(t, f, k), t0);
         for (const [b, v] of dwPts(t, k)) if (b > f && b <= end) prm.linearRampToValueAtTime(v, t0 + dwDT(f, b)); } }
-    const div = DW.p.fx.dly.div; for (const dl of [G.dL, G.dR]) { dl.delayTime.cancelScheduledValues(t0); dl.delayTime.setValueAtTime(Math.min(3.9, div * 60 / dwBpmAt(f)), t0); for (const [x, bpm] of DW.p.tempo) if (x > f && x < end) dl.delayTime.setValueAtTime(Math.min(3.9, div * 60 / bpm), t0 + dwDT(f, x)); }
+    const div = DW.p.fx.dly.div; for (const dl of [G.dL, G.dR]) { dl.delayTime.cancelScheduledValues(t0); dl.delayTime.setValueAtTime(Math.min(3.9, div * 60 / dwBpmAt(f)), t0); for (const [x, v, k] of dwTempoEv(f, end)) dl.delayTime[k === 'ramp' ? 'linearRampToValueAtTime' : 'setValueAtTime'](Math.min(3.9, div * 60 / v), t0 + dwDT(f, x)); }
   }
   /** The fade envelope (0–1) at x beats into a clip that sounds for e beats. */
   const dwEnv = (c, x, e) => Math.max(0, Math.min(1, c.fi > 0 ? x / c.fi : 1, c.fo > 0 ? (e - x) / c.fo : 1));
@@ -4172,7 +4203,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const a = Math.max(c.at, f); const b = Math.min(c.at + (s.loop ? c.len : Math.min(c.len, dwNatural(c))), to); if (b - a < 1e-4) return null;
     const T = (x) => t0 + dwDT(f, x); const when = T(a); const dur = T(b) - when; let off = c.off + dwAdv(c, c.at, a);
     const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = fitted ? dwBpmAt(a) / s.bpm : 1;
-    if (fitted) for (const [x, bpm] of DW.p.tempo) if (x > a && x < b) src.playbackRate.setValueAtTime(bpm / s.bpm, T(x)); // loops follow tempo changes
+    if (fitted) { src.playbackRate.setValueAtTime(dwBpmAt(a) / s.bpm, when); for (const [x, v, k] of dwTempoEv(a, b)) src.playbackRate[k === 'ramp' ? 'linearRampToValueAtTime' : 'setValueAtTime'](v / s.bpm, T(x)); } // loops follow tempo changes and glides
     if (s.loop) { const [ls, le] = loopPoints(s, buf); const L = le - ls; src.loop = true; src.loopStart = ls; src.loopEnd = le; off = ls + ((off % L) + L) % L; }
     else if (off >= buf.duration) return null;
     const g = ctx.createGain(); src.connect(g); g.connect(dest); const fd = Math.min(0.005, dur / 4); const fdb = fd * dwBpmAt(a) / 60;
@@ -4195,7 +4226,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const ctx = actx; const L = DW.p.loop; const end = L.on && f < L.b ? L.b : Math.max(dwEnd(), f + 0.001);
     DW.segs.push({ t: t0, beat: f }); if (DW.segs.length > 8) DW.segs.splice(0, DW.segs.length - 8); dwSchedAuto(DW.g, f, end, t0);
     for (const c of DW.p.clips) { const buf = dwBufs.get(c.slug); const tn = DW.g.tr.get(c.tr); if (!buf || !tn) continue; const n = dwSched(ctx, tn.in, c, buf, t0, f, end); if (n) { DW.nodes.push(n); n.onended = () => { const i = DW.nodes.indexOf(n); if (i >= 0) DW.nodes.splice(i, 1); }; } }
-    if (DW.click) for (let b = Math.ceil(f - 1e-6); b < end - 1e-6; b++) dwClickAt(ctx, t0 + dwDT(f, b), b % 4 === 0);
+    if (DW.click) { const pu = dwPulse(); const BL = dwBarLen(); for (let k = Math.ceil(f / pu - 1e-6); k * pu < end - 1e-6; k++) { const b = k * pu; const r = b / BL; dwClickAt(ctx, t0 + dwDT(f, b), Math.abs(r - Math.round(r)) < 1e-6); } }
     const tEnd = t0 + dwDT(f, end);
     if (L.on) DW.timer = setTimeout(() => { if (DW.playing) dwCycle(L.a, tEnd); }, Math.max(0, (tEnd - ctx.currentTime - 0.3) * 1000));
     else if (!DW.rec) DW.timer = setTimeout(() => { if (DW.playing) { dwPause(); DW.pos = DW.from; dwTick(); } }, Math.max(0, (tEnd - ctx.currentTime) * 1000 + 60));
@@ -4208,8 +4239,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     if (DW.playing) return; DW.g = DW.g && DW.g.ctx === ctx ? DW.g : Object.assign(dwGraph(ctx), { ctx }); dwApplyMix();
     const L = DW.p.loop; let f = DW.pos; if (L.on && (f >= L.b || DW.rec)) f = L.a; if (!L.on && !DW.rec && f >= dwEnd()) f = 0; DW.from = f;
     // count-in: one bar of clicks, then the song starts where the playhead is
-    const cb = 60 / dwBpmAt(f); const t0 = ctx.currentTime + 0.05 + countIn * cb; for (let k = 0; k < countIn; k++) dwClickAt(ctx, t0 - (countIn - k) * cb, k === 0);
-    DW.playing = true; DW.segs = []; dwCycle(f, t0); dwSyncPlay(); dwTick();
+    const cb = 60 * dwPulse() / dwBpmAt(f); countIn = countIn ? Math.round(dwBarLen() / dwPulse()) : 0; const t0 = ctx.currentTime + 0.05 + countIn * cb; for (let k = 0; k < countIn; k++) dwClickAt(ctx, t0 - (countIn - k) * cb, k === 0);
+    dwLoudReset(); dwLoudAttach(DW.g); dwMatchLive(); DW.playing = true; DW.segs = []; dwCycle(f, t0); dwSyncPlay(); dwTick();
   }
   function dwPause() { if (DW.rec && !DW.rec.stopping) { dwRecStop(); return; } if (!DW.playing) return; setTimeout(() => { dwLv.clear(); dwMeters(); }, 30); DW.pos = dwPos(); DW.playing = false; dwStopNodes(); cancelAnimationFrame(DW.raf); dwSyncPlay(); dwTick(); }
   function dwToStart() { const was = DW.playing; if (was) dwPause(); DW.pos = 0; dwTick(); if (was) dwPlay(); }
@@ -4228,8 +4259,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function dwTick() {
     const b = dwPos(); const ph = $('#dw-ph'); if (ph) ph.style.transform = `translateX(${b * DW.zoom}px)`;
     if (DW.rec && DW.rec.f != null) { const box = $('#dw-recbox'); const now = actx.currentTime; if (box) { box.style.width = (now < DW.rec.t0 ? 0 : Math.max(0, b - DW.rec.f) * DW.zoom) + 'px'; const k = DW.rec.loop ? Math.floor((now - DW.rec.t0) / DW.rec.loop) + 1 : 0; const lb = box.firstChild; const txt = now < DW.rec.t0 ? 'Count-in…' : k ? `Take ${k}…` : 'Recording…'; if (lb && lb.textContent !== txt) lb.textContent = txt; } }
-    const tt = $('#dw-time'); if (tt) tt.textContent = fmtBar(b); const ts = $('#dw-secs'); if (ts) ts.textContent = fmtT(dwT(b)); const tb = $('#dw-bpmnow'); if (tb) { const v = dwBpmAt(b); tb.textContent = DW.p.tempo.length ? `now ${v}` : ''; }
-    dwMeters();
+    const tt = $('#dw-time'); if (tt) tt.textContent = fmtBar(b); const ts = $('#dw-secs'); if (ts) ts.textContent = fmtT(dwT(b)); const tb = $('#dw-bpmnow'); if (tb) { const v = dwBpmAt(b); tb.textContent = DW.p.tempo.length ? `now ${Math.round(v)}` : ''; }
+    dwMeters(); dwLoudShow();
     if (DW.playing) { const sc = $('#dw-scroll'); if (sc && DW.follow !== false) { const x = b * DW.zoom; if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 40); } DW.raf = requestAnimationFrame(dwTick); }
   }
 
@@ -4288,7 +4319,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function dwClipHtml(c) {
     const s = bySlug[c.slug]; const t = dwTrackOf(c.tr); const ttl = esc(c.takes ? `Take ${c.takes.indexOf(c.slug) + 1} · ${s.title.replace(/ · take \d+$/, '')}` : s.title);
     return `<div class="dclip${c.id === DW.sel ? ' sel' : ''}${dwBufs.get(c.slug) ? '' : ' loading'}" data-clip="${c.id}" tabindex="0" role="button" style="left:${c.at * DW.zoom}px;width:${Math.max(6, c.len * DW.zoom)}px;--c:${t ? t.color : '#1167f0'}"
-      aria-label="${ttl}, bar ${fmtBar(c.at)}, ${+(c.len / 4).toFixed(2)} bars. Drag to move, drag the edges to trim."><span class="dlz" data-edge="l" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="dct">${ttl}${s.loop && c.fit && s.bpm && s.bpm !== DW.p.bpm ? ` <i>${s.bpm}→${DW.p.bpm}</i>` : ''}</span><span class="drz" data-edge="r" aria-hidden="true"></span><span class="dfh" data-edge="fi" style="left:${(c.fi || 0) * DW.zoom}px" title="Drag to fade in" aria-hidden="true"></span><span class="dfh" data-edge="fo" style="right:${(c.fo || 0) * DW.zoom}px" title="Drag to fade out" aria-hidden="true"></span></div>`;
+      aria-label="${ttl}, bar ${fmtBar(c.at)}, ${+(c.len / dwBarLen()).toFixed(2)} bars. Drag to move, drag the edges to trim."><span class="dlz" data-edge="l" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="dct">${ttl}${s.loop && c.fit && s.bpm && s.bpm !== DW.p.bpm ? ` <i>${s.bpm}→${DW.p.bpm}</i>` : ''}</span><span class="drz" data-edge="r" aria-hidden="true"></span><span class="dfh" data-edge="fi" style="left:${(c.fi || 0) * DW.zoom}px" title="Drag to fade in" aria-hidden="true"></span><span class="dfh" data-edge="fo" style="right:${(c.fo || 0) * DW.zoom}px" title="Drag to fade out" aria-hidden="true"></span></div>`;
   }
   const dwAY = (v, k = 'vol') => { const R = DW_AP[k]; return 6 + (1 - (v - R.lo) / (R.hi - R.lo)) * 72; };
   const dwAV = (y, k = 'vol') => { const R = DW_AP[k]; let v = R.lo + (1 - (y - 6) / 72) * (R.hi - R.lo); v = Math.max(R.lo, Math.min(R.hi, v)); return R.unity != null && Math.abs(v - R.unity) < (R.hi - R.lo) * 0.03 ? R.unity : v; };
@@ -4301,15 +4332,15 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       <select class="dapsel" data-dwap="${t.id}" aria-label="Which setting to automate on ${esc(t.name)}">${Object.entries(DW_AP).map(([kk, r]) => `<option value="${kk}"${kk === k ? ' selected' : ''}>${r.name}${dwPts(t, kk).length ? ' •' : ''}</option>`).join('')}</select>`;
   }
   function dwAutoRedraw(t) { const old = document.querySelector(`#dw-grid svg.dauto[data-auto="${t.id}"]`); if (!old) return; const W = +old.getAttribute('width'); const tmp = document.createElement('div'); tmp.innerHTML = dwAutoSvg(t, W); const nu = tmp.firstElementChild; old.nextElementSibling?.matches?.('select.dapsel') && old.nextElementSibling.replaceWith(tmp.lastElementChild); if (DW.drag && DW.drag.svg === old) { DW.drag.svg = nu; } old.replaceWith(nu); if (DW.drag && DW.drag.kind === 'auto' && DW.drag.svg === nu) { try { nu.setPointerCapture(DW.drag.id); } catch {} } }
-  function dwBeats() { return Math.max(64, Math.ceil((dwEnd() + 16) / 4) * 4, Math.ceil(((($('#dw-scroll')?.clientWidth || 800) / DW.zoom) + 4) / 4) * 4); }
+  function dwBeats() { const BL = dwBarLen(); return Math.max(64, Math.ceil((dwEnd() + 16) / BL) * BL, Math.ceil(((($('#dw-scroll')?.clientWidth || 800) / DW.zoom) + 4) / BL) * BL); }
   function dwLanesHtml() {
-    const beats = dwBeats(); const W = beats * DW.zoom; const barPx = DW.zoom * 4; const every = barPx >= 44 ? 1 : barPx >= 22 ? 2 : barPx >= 11 ? 4 : 8;
-    let ruler = ''; for (let bar = 0; bar * 4 < beats; bar += every) ruler += `<span class="dtick" style="left:${bar * barPx}px">${bar + 1}</span>`;
+    const beats = dwBeats(); const W = beats * DW.zoom; const barPx = DW.zoom * dwBarLen(); const every = barPx >= 44 ? 1 : barPx >= 22 ? 2 : barPx >= 11 ? 4 : 8;
+    let ruler = ''; for (let bar = 0; bar * dwBarLen() < beats; bar += every) ruler += `<span class="dtick" style="left:${bar * barPx}px">${bar + 1}</span>`;
     const L = DW.p.loop; const loopEl = `<div class="dloop${L.on ? ' on' : ''}" style="left:${L.a * DW.zoom}px;width:${(L.b - L.a) * DW.zoom}px" aria-hidden="true"></div>`;
     const lanes = DW.p.tracks.map((t) => `<div class="dlane${t.showAuto ? ' auto' : ''}" data-lane="${t.id}" style="--c:${t.color}">${DW.p.clips.filter((c) => c.tr === t.id).map(dwClipHtml).join('')}${t.showAuto ? dwAutoSvg(t, W) : ''}${DW.rec && DW.rec.tr === t.id && DW.rec.f != null ? `<div class="drecbox" id="dw-recbox" style="left:${DW.rec.f * DW.zoom}px"><span>Recording…</span></div>` : ''}</div>`).join('');
     const mk = DW.p.marks.map(([b, n], i) => `<button type="button" class="dmark${DW.mkSel && DW.mkSel.k === 'mk' && DW.mkSel.i === i ? ' sel' : ''}" data-mk="${i}" style="left:${b * DW.zoom}px" title="${esc(n)}: click to jump, double-click to loop this section">${esc(n)}</button>`).join('')
-      + DW.p.tempo.map(([b, v], i) => `<button type="button" class="dtempo${DW.mkSel && DW.mkSel.k === 'tp' && DW.mkSel.i === i ? ' sel' : ''}" data-tp="${i}" style="left:${b * DW.zoom}px" title="Tempo changes to ${v} BPM at bar ${fmtBar(b)}">♩${v}</button>`).join('');
-    return `<div class="dgrid" id="dw-grid" style="width:${W}px;--pxb:${DW.zoom}px"><div class="dmarks" id="dw-marks"><span class="dtempo base" title="Song tempo at bar 1">♩${DW.p.bpm}</span>${mk}</div><div class="druler" id="dw-ruler" title="Click to move the playhead. Drag to set the loop.">${ruler}${loopEl}</div>${lanes}<div class="dph" id="dw-ph" style="transform:translateX(${dwPos() * DW.zoom}px)"></div></div>`;
+      + DW.p.tempo.map(([b, v, r], i) => `${r ? `<span class="dglide" style="left:${b * DW.zoom}px;width:${r * DW.zoom}px" aria-hidden="true"></span>` : ''}<button type="button" class="dtempo${DW.mkSel && DW.mkSel.k === 'tp' && DW.mkSel.i === i ? ' sel' : ''}" data-tp="${i}" style="left:${b * DW.zoom}px" title="${r ? `Tempo glides to ${v} BPM over ${dwGlideName(r)} from bar ${fmtBar(b)}` : `Tempo changes to ${v} BPM at bar ${fmtBar(b)}`}">${r ? '↗' : '♩'}${v}</button>`).join('');
+    return `<div class="dgrid" id="dw-grid" style="width:${W}px;--pxb:${DW.zoom}px;--bar:${DW.zoom * dwBarLen()}px;--pul:${DW.zoom * dwPulse()}px"><div class="dmarks" id="dw-marks"><span class="dtempo base" title="Song tempo at bar 1">♩${DW.p.bpm}</span>${mk}</div><div class="druler" id="dw-ruler" title="Click to move the playhead. Drag to set the loop.">${ruler}${loopEl}</div>${lanes}<div class="dph" id="dw-ph" style="transform:translateX(${dwPos() * DW.zoom}px)"></div></div>`;
   }
   function dwHeadsHtml() {
     return DW.p.tracks.map((t, i) => `<div class="dhead" data-tr="${t.id}" style="--c:${t.color}"><div class="dhrow"><span class="dsw" aria-hidden="true"></span><input type="text" value="${esc(t.name)}" data-dw="tname" aria-label="Name of track ${i + 1}" spellcheck="false">
@@ -4322,7 +4353,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function dwInspHtml() {
     const c = dwClip(DW.sel); if (!c) return `<p class="hint">${DW.p.clips.length ? 'Select a clip to change it. Drag clips to move them, drag their edges to trim or repeat loops, double-click an empty spot to add a sound there.' : 'Press + on a track to add a loop or a one-shot, or use “Add to Studio” on any sound in the library.'}</p>`;
     const s = bySlug[c.slug]; const canFit = s.loop && s.bpm;
-    return `<div class="insp"><b>${esc(s.title)}</b><span class="hint">${fmtBar(c.at)} · ${+(c.len / 4).toFixed(2)} bars${s.bpm ? ` · ${s.bpm} BPM` : ''}${s.key ? ` · ${esc(s.key)}` : ''}${s.credit ? ` · by ${esc(s.credit.by)}` : ''}</span>
+    return `<div class="insp"><b>${esc(s.title)}</b><span class="hint">${fmtBar(c.at)} · ${+(c.len / dwBarLen()).toFixed(2)} bars${s.bpm ? ` · ${s.bpm} BPM` : ''}${s.key ? ` · ${esc(s.key)}` : ''}${s.credit ? ` · by ${esc(s.credit.by)}` : ''}</span>
       <label class="hint">Clip volume <input type="range" min="0" max="200" value="${Math.round(c.gain * 100)}" data-dw="cgain"><output>${Math.round(c.gain * 100)}%</output></label>
       ${canFit ? `<button class="btn tog" type="button" data-dw="fit" aria-pressed="${c.fit}" title="Speeds the loop up or down to the song tempo">Fit to ${DW.p.bpm} BPM</button>` : ''}
       <label class="hint">Fade in <input type="range" min="0" max="${Math.min(c.len, 32)}" step="0.0625" value="${c.fi || 0}" data-dw="cfi"><output>${+(c.fi || 0).toFixed(2)} beats</output></label>
@@ -4364,22 +4395,25 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       <label class="hint"><input type="checkbox" data-dweq="cut"${q.cut ? ' checked' : ''}> Low cut</label>${sl('comp', 0, 1, 0.05, 'Compress')}
       <label class="hint">Preset <select data-dweq="preset"><option value="">Choose…</option>${Object.keys(DW_EQ_PRESETS).map((k) => `<option>${k}</option>`).join('')}</select></label><button class="btn" type="button" data-dw="eqclose">Close</button></div>`;
   }
+  const dwGlideName = (r) => { const BL = dwBarLen(); const bars = r / BL; return Number.isInteger(bars) ? `${bars} bar${bars === 1 ? '' : 's'}` : `${+r.toFixed(2)} beat${r === 1 ? '' : 's'}`; };
   const DW_SECTIONS = ['Intro', 'Verse', 'Chorus', 'Verse 2', 'Chorus 2', 'Bridge', 'Chorus 3', 'Outro'];
   function dwMkHtml() {
     const m = DW.mkSel; if (!m) return '';
     if (m.k === 'mk') { const q = DW.p.marks[m.i]; if (!q) return ''; return `<div class="seqbar dmkp"><span class="lbl">Marker · bar ${fmtBar(q[0])}</span><label>Name <input type="text" data-dwmk="name" value="${esc(q[1])}" maxlength="24" spellcheck="false"></label>
       <button class="btn" type="button" data-dw="mkloop">Loop this section</button><button class="btn" type="button" data-dw="mkdel">Delete</button><button class="btn" type="button" data-dw="mkclose">Close</button><span class="hint">[ and ] jump between markers.</span></div>`; }
     const q = DW.p.tempo[m.i]; if (!q) return '';
-    return `<div class="seqbar dmkp"><span class="lbl">Tempo change · bar ${fmtBar(q[0])}</span><label>From here <input type="number" data-dwmk="bpm" min="40" max="240" value="${q[1]}"> BPM</label>
+    const BL = dwBarLen(); const gl = [[0, 'Instantly'], [1, 'Over 1 beat'], [BL, 'Over 1 bar'], [2 * BL, 'Over 2 bars'], [4 * BL, 'Over 4 bars'], [8 * BL, 'Over 8 bars']]; if (q[2] && !gl.some(([x]) => x === q[2])) gl.push([q[2], `Over ${dwGlideName(q[2])}`]);
+    return `<div class="seqbar dmkp"><span class="lbl">Tempo change · bar ${fmtBar(q[0])}</span><label>To <input type="number" data-dwmk="bpm" min="40" max="240" value="${q[1]}"> BPM</label>
+      <label>Change <select data-dwmk="ramp">${gl.map(([x, n]) => `<option value="${x}"${(q[2] || 0) === x ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <button class="btn" type="button" data-dw="tpdel">Delete</button><button class="btn" type="button" data-dw="mkclose">Close</button><span class="hint">Fitted loops speed up or slow down with it; recordings and one-shots keep their real length.</span></div>`;
   }
-  function dwSection(i) { const b = DW.p.marks[i][0]; const nx = DW.p.marks.find(([x]) => x > b + 1e-6); return [b, nx ? nx[0] : Math.max(b + 4, Math.ceil(dwEnd() / 4) * 4)]; }
+  function dwSection(i) { const b = DW.p.marks[i][0]; const nx = DW.p.marks.find(([x]) => x > b + 1e-6); const BL = dwBarLen(); return [b, nx ? nx[0] : Math.max(b + BL, Math.ceil(dwEnd() / BL) * BL)]; }
   function dwMkSelUI() { dwPart('dw-mkp', dwMkHtml()); const m = DW.mkSel; document.querySelectorAll('#dw-marks [data-mk], #dw-marks [data-tp]').forEach((el) => el.classList.toggle('sel', !!m && ((m.k === 'mk' && el.dataset.mk === String(m.i)) || (m.k === 'tp' && el.dataset.tp === String(m.i))))); }
   function dwMkRefresh() { dwPart('dw-mkp', dwMkHtml()); const sc = $('#dw-scroll'); if (sc) { const x = sc.scrollLeft; sc.innerHTML = dwLanesHtml(); sc.scrollLeft = x; dwDrawWaves(); } }
   function dwPart(id, html) { const el = $('#' + id); if (el) el.innerHTML = html; }
   function dwRefreshLanes() {
     const sc = $('#dw-scroll'); if (!sc) return; const x = sc.scrollLeft; sc.innerHTML = dwLanesHtml(); sc.scrollLeft = x; dwDrawWaves(); dwPart('dw-insp', dwInspHtml());
-    const e = $('#dw-len'); if (e) e.textContent = `${Math.ceil(dwEnd() / 4)} bars · ${fmtT(dwT(dwEnd()))}`;
+    const e = $('#dw-len'); if (e) e.textContent = `${Math.ceil(dwEnd() / dwBarLen() - 1e-6)} bars · ${fmtT(dwT(dwEnd()))}`;
     const u = $('[data-dw="undo"]'); if (u) u.disabled = !DW.undo.length; const r = $('[data-dw="redo"]'); if (r) r.disabled = !DW.redo.length;
   }
   function dwRefreshHeads() { dwPart('dw-heads', dwHeadsHtml()); }
@@ -4392,12 +4426,15 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       <div class="seqbar dwbar"><button class="seqplay" id="dw-play" type="button" data-dw="play" aria-label="Play"></button><button class="ib" type="button" data-dw="start" aria-label="Back to the start" title="Back to the start (Home)"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><button class="drec" id="dw-rec" type="button" data-dw="rec" aria-pressed="${!!DW.rec}" aria-label="Record" title="Record from your microphone (R)"><span aria-hidden="true"></span></button>
         <span class="dtime"><b id="dw-time">1.1.1</b><small id="dw-secs">0:00.00</small></span>
         <label>Tempo <input type="number" id="dw-bpm" min="40" max="240" value="${p.bpm}"> BPM <small class="hint" id="dw-bpmnow"></small></label>
+        <label>Time <select id="dw-sig" title="Time signature">${DW_SIGS.map((x) => `<option${dwSig().join('/') === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
         <button class="btn" type="button" data-dw="addtp" title="Change the tempo from the bar at the playhead">+ Tempo change</button><button class="btn" type="button" data-dw="addmk" title="Mark a section at the playhead (jump between markers with [ and ])">+ Marker</button>
-        <label>Snap <select id="dw-snap">${[[0, 'Off'], [0.25, '1/16'], [0.5, '1/8'], [1, 'Beat'], [4, 'Bar']].map(([a, b]) => `<option value="${a}"${DW.snap === a ? ' selected' : ''}>${b}</option>`).join('')}</select></label>
+        <label>Snap <select id="dw-snap">${[[0, 'Off'], [0.25, '1/16'], [0.5, '1/8'], [1, 'Beat'], [-1, 'Bar']].map(([a, b]) => `<option value="${a}"${DW.snap === a ? ' selected' : ''}>${b}</option>`).join('')}</select></label>
         <button class="btn tog" type="button" data-dw="loop" aria-pressed="${L.on}" title="Drag across the ruler to choose the loop">Loop${L.on ? ' ' + dwLoopLabel(L) : ''}</button>
         <button class="btn tog" type="button" data-dw="click" aria-pressed="${DW.click}">Click</button><button class="btn tog" type="button" data-dw="countin" aria-pressed="${DW.countIn}" title="One bar of clicks before recording starts">Count-in</button>
         <label>Zoom <input type="range" id="dw-zoom" min="6" max="96" step="2" value="${DW.zoom}"></label>
-        <label>Master <input type="range" id="dw-master" min="0" max="150" value="${Math.round(p.master * 100)}"><span class="dmeter h" data-meter="master" aria-hidden="true"><i></i></span></label><span class="hint" id="dw-len"></span></div>
+        <label>Master <input type="range" id="dw-master" min="0" max="150" value="${Math.round(p.master * 100)}"><span class="dmeter h" data-meter="master" aria-hidden="true"><i></i></span></label><span class="hint" id="dw-len"></span>
+        <button type="button" class="dlufs" id="dw-lufs" data-dw="lureset" title="Loudness of the master while it plays (K-weighted, like LUFS meters). Click to reset."><span class="lbl">LUFS</span><span class="dlubar" aria-hidden="true"><i></i><b hidden></b></span>
+          <span><b data-l="m">–</b> now</span><span><b data-l="s">–</b> short</span><span><b data-l="i">–</b> song</span><span><b data-l="p">–</b> peak dB</span><span class="hint" data-l="t"></span></button></div>
       ${dwFxHtml()}
       <div id="dw-pickwrap">${dwPickerHtml()}</div>
       <div class="darr"><div class="dheads" id="dw-heads">${dwHeadsHtml()}</div><div class="dscroll" id="dw-scroll"></div></div>
@@ -4417,6 +4454,42 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
 
   // ---------- recording from the microphone ----------
   let dwRecReady = false;
+  // Live loudness: the master runs through a K-weighting filter into a worklet that sends the mean square of every 100 ms block.
+  let dwLoudP = null; const LU = { bl: [], mo: [], pk: 0, last: 0, i: null };
+  function dwLoudAttach(G) {
+    if (!G || G.lu || !G.ctx.audioWorklet) return;
+    dwLoudP = dwLoudP || (async () => { const code = "class SWLoud extends AudioWorkletProcessor { constructor() { super(); this.n = 0; this.e = 0; this.p = 0; this.N = Math.round(sampleRate / 10); } process(i) { const k = i[0], r = i[1]; const len = (k[0] || r[0] || []).length; for (let j = 0; j < len; j++) { let e = 0; for (const c of k) e += c[j] * c[j]; this.e += e; for (const c of r) { const a = Math.abs(c[j]); if (a > this.p) this.p = a; } if (++this.n >= this.N) { this.port.postMessage({ e: this.e / this.N, p: this.p }); this.n = 0; this.e = 0; this.p = 0; } } return true; } } registerProcessor('sw-loud', SWLoud);";
+      const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' })); try { await G.ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); } })();
+    G.lu = 'wait'; dwLoudP.then(() => { const ctx = G.ctx; const node = new AudioWorkletNode(ctx, 'sw-loud', { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1] });
+      const [hs, hp] = dwKFilters(ctx); G.lim.connect(hs); hs.connect(hp); hp.connect(node, 0, 0); G.lim.connect(node, 0, 1); const z = ctx.createGain(); z.gain.value = 0; node.connect(z); z.connect(ctx.destination);
+      node.port.onmessage = (ev) => { if (!DW.playing) return; LU.bl.push(ev.data.e); if (LU.bl.length > 36000) LU.bl.shift(); LU.pk = Math.max(LU.pk, ev.data.p); if (LU.bl.length >= 4) { LU.mo.push((LU.bl.at(-1) + LU.bl.at(-2) + LU.bl.at(-3) + LU.bl.at(-4)) / 4); if (LU.mo.length > 36000) LU.mo.shift(); } };
+      G.lu = node; }).catch(() => { G.lu = 'none'; });
+  }
+  /** The K-weighting curve of ITU-R BS.1770 (a high shelf near 1.7 kHz and a high-pass near 38 Hz), approximated with two biquads. */
+  function dwKFilters(ctx) { const hs = ctx.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 1681; hs.gain.value = 4; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.5; return [hs, hp]; }
+  const dwLk = (e) => -0.691 + 10 * Math.log10(e || 1e-12);
+  /** Gated integrated loudness of 400 ms block energies: an absolute gate at −70 LUFS, then a relative gate 10 LU under the mean. */
+  function dwGated(mo) { let g = mo.filter((e) => dwLk(e) > -70); if (!g.length) return null; const rel = dwLk(g.reduce((a, x) => a + x, 0) / g.length) - 10; g = g.filter((e) => dwLk(e) > rel); return g.length ? dwLk(g.reduce((a, x) => a + x, 0) / g.length) : null; }
+  /** Playback with mastering on matches the export's loudness: the song is rendered once in the background and measured. */
+  let dwMatchT = 0;
+  function dwMatchLive() {
+    clearTimeout(dwMatchT); const M = DW_MST[DW.p.mst]; if (!M.target || !DW.p.clips.length) return; const key = DW.p.mst + '|' + DW.ver;
+    if (DW.mAdj && DW.mAdj.key === key) return;
+    dwMatchT = setTimeout(async () => { try { const b = Math.min(dwEnd(), dwB(dwT(0) + 240)); const buf = await dwRender(0, b); if (DW.p.mst !== key.split('|')[0]) return; let v = Math.max(-12, Math.min(12, M.target - (await dwLoud(buf)))); const pk = peakOf(await dwRender(0, b, null, { adj: v })); if (pk > 0.891) v += 20 * Math.log10(0.891 / pk); if (DW.p.mst !== key.split('|')[0]) return;
+      DW.mAdj = { key, mst: DW.p.mst, v }; const G = DW.g; if (G) { const g = G.mmk.gain; const t = G.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(10 ** ((M.mk + v) / 20), t, 0.15); setTimeout(() => { if (DW.playing) dwLoudReset(); }, 600); } } catch {} }, 250);
+  }
+  function dwLoudReset() { LU.bl = []; LU.mo = []; LU.pk = 0; LU.i = null; dwLoudShow(true); }
+  function dwLoudShow(force) {
+    const box = $('#dw-lufs'); if (!box) return; const now = performance.now(); if (!force && now - LU.last < 180) return; LU.last = now;
+    const avg = (n) => (LU.bl.length >= n ? LU.bl.slice(-n).reduce((a, x) => a + x, 0) / n : null);
+    const m = DW.playing && avg(4) != null ? dwLk(avg(4)) : null; const st = DW.playing && avg(30) != null ? dwLk(avg(30)) : DW.playing && LU.bl.length >= 4 ? dwLk(avg(LU.bl.length)) : null;
+    if (!LU.iT || now - LU.iT > 900) { LU.i = dwGated(LU.mo); LU.iT = now; }
+    const f = (v) => (v == null || v < -69 ? '–' : v.toFixed(1)); const set = (k, v) => { const el = box.querySelector(`[data-l="${k}"]`); if (el) el.textContent = v; };
+    set('m', f(m)); set('s', f(st)); set('i', f(LU.i)); set('p', LU.pk > 0 ? (20 * Math.log10(LU.pk)).toFixed(1) : '–');
+    const bar = box.querySelector('.dlubar i'); const v = m == null ? -60 : m; if (bar) bar.style.transform = `scaleX(${Math.max(0, Math.min(1, (v + 48) / 48)).toFixed(3)})`;
+    const M = DW_MST[DW.p.mst]; const tg = box.querySelector('.dlubar b'); if (tg) { tg.hidden = !M.target; if (M.target) tg.style.left = `${((M.target + 48) / 48) * 100}%`; }
+    const tl = box.querySelector('[data-l="t"]'); if (tl) tl.textContent = M.target ? `Export target ${M.target} LUFS` : ''; box.classList.toggle('hot', LU.pk >= 0.999);
+  }
   async function dwRecToggle() { if (DW.rec) { if (!DW.rec.stopping) dwRecStop(); return; } dwRecStart(); }
   async function dwRecStart() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.AudioWorkletNode) { toast('Recording isn’t available in this browser.'); return; }
@@ -4492,9 +4565,9 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       const mp3 = DW.fmt === 'mp3'; if (mp3) { try { await dwLame(); } catch { toast('The MP3 encoder couldn’t load (it needs an internet connection). Exporting WAV instead.'); } }
       const useMp3 = mp3 && !!window.lamejs; const ext = useMp3 ? 'mp3' : 'wav'; const encode = (bf) => (useMp3 ? toMp3(bf) : toWav(bf));
       const M = DW_MST[DW.p.mst]; let mixBuf = await dwRender(a, b); let note = '';
-      if (M.target) { const adj = Math.max(-12, Math.min(12, M.target - dwLoud(mixBuf))); if (Math.abs(adj) > 0.3) mixBuf = await dwRender(a, b, null, { adj }); }
+      if (M.target) { const adj = Math.max(-12, Math.min(12, M.target - (await dwLoud(mixBuf)))); if (Math.abs(adj) > 0.3) mixBuf = await dwRender(a, b, null, { adj }); }
       const ceil = M.target ? 0.891 : 0.98; const pk = peakOf(mixBuf); if (pk > ceil) scaleBuf(mixBuf, ceil / pk);
-      if (M.target) note = `Mastered (${M.name}): about ${dwLoud(mixBuf).toFixed(1)} LUFS, peaks at ${(20 * Math.log10(peakOf(mixBuf) || 1e-9)).toFixed(1)} dB.`; const files = [{ name: `${base}.${ext}`, data: await encode(mixBuf) }];
+      if (M.target) note = `Mastered (${M.name}): about ${(await dwLoud(mixBuf)).toFixed(1)} LUFS, peaks at ${(20 * Math.log10(peakOf(mixBuf) || 1e-9)).toFixed(1)} dB.`; const files = [{ name: `${base}.${ext}`, data: await encode(mixBuf) }];
       if (DW.stems) for (const [i, t] of DW.p.tracks.entries()) { if (!DW.p.clips.some((c) => c.tr === t.id) || !dwAudible(t)) continue; const st = await dwRender(a, b, t.id, { flat: true }); files.push({ name: `stems/${String(i + 1).padStart(2, '0')}-${t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'track'}.${ext}`, data: await encode(st) }); }
       const used = [...new Set(DW.p.clips.flatMap((c) => { const s = bySlug[c.slug]; return s.beat ? s.pat.tracks.map((t) => t.slug) : s.rec ? [] : [c.slug]; }))].map((sl) => bySlug[sl]).filter(Boolean); const mine = [...new Set(DW.p.clips.filter((c) => bySlug[c.slug].rec).map((c) => bySlug[c.slug].title))];
       const lic = `${DW.p.name}, made with SoundWell's Studio at ${DW.p.bpm} BPM${useLoop ? ` (bars ${fmtBar(a)} to ${fmtBar(b)})` : ''}.\n\n${mine.length ? `Your recordings (${mine.join(', ')}) are your own work.\n\n` : ''}Sounds used:\n${used.map((s) => `- ${s.title}${s.credit ? ` (recorded by ${s.credit.by}${s.credit.url ? `, ${s.credit.url}` : ''})` : ''}`).join('\n')}\n\n${useMp3 ? 'The MP3 was encoded with LAME (lamejs, LGPL 3.0).\n\n' : ''}Every SoundWell sound is CC0 1.0 (public domain): use this song for anything, commercial work included. No credit required.\nhttps://creativecommons.org/publicdomain/zero/1.0/\n`;
@@ -4528,11 +4601,12 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     if (a === 'play') DW.playing ? dwPause() : dwPlay();
     else if (a === 'start') dwToStart();
     else if (a === 'undo') dwUndo(false); else if (a === 'redo') dwUndo(true);
-    else if (a === 'loop') { dwSnap(); const L = DW.p.loop; L.on = !L.on; if (L.on && L.b <= L.a + 0.01) { L.a = 0; L.b = Math.max(4, Math.ceil(dwEnd() / 4) * 4); } dwSave(); b.setAttribute('aria-pressed', String(L.on)); renderDaw(); if (DW.playing) dwResched(); }
+    else if (a === 'loop') { dwSnap(); const L = DW.p.loop; L.on = !L.on; if (L.on && L.b <= L.a + 0.01) { const BL = dwBarLen(); L.a = 0; L.b = Math.max(BL, Math.ceil(dwEnd() / BL) * BL); } dwSave(); b.setAttribute('aria-pressed', String(L.on)); renderDaw(); if (DW.playing) dwResched(); }
     else if (a === 'addmk') { dwSnap(); const bb = dwSnapB(DW.playing ? dwPos() : DW.pos, true); const ex = DW.p.marks.findIndex(([x]) => Math.abs(x - bb) < 1e-6);
       if (ex < 0) { DW.p.marks.push([bb, DW_SECTIONS[Math.min(DW.p.marks.length, DW_SECTIONS.length - 1)]]); DW.p.marks.sort((x, y) => x[0] - y[0]); } DW.mkSel = { k: 'mk', i: DW.p.marks.findIndex(([x]) => Math.abs(x - bb) < 1e-6) }; dwSave(); dwMkRefresh(); }
-    else if (a === 'addtp') { const bb = Math.round((DW.playing ? dwPos() : DW.pos) / 4) * 4; if (bb < 4) { toast('Move the playhead to the bar where the tempo should change. The song tempo above sets bar 1.'); return; } dwSnap();
+    else if (a === 'addtp') { const BL = dwBarLen(); const bb = Math.round((DW.playing ? dwPos() : DW.pos) / BL) * BL; if (bb < BL - 1e-6) { toast('Move the playhead to the bar where the tempo should change. The song tempo above sets bar 1.'); return; } dwSnap();
       const v = dwBpmAt(bb); if (!DW.p.tempo.some(([x]) => x === bb)) dwRetempo(() => { DW.p.tempo.push([bb, v]); DW.p.tempo.sort((x, y) => x[0] - y[0]); }); DW.mkSel = { k: 'tp', i: DW.p.tempo.findIndex(([x]) => x === bb) }; dwSave(); dwMkRefresh(); $('[data-dwmk="bpm"]')?.select(); }
+    else if (a === 'lureset') { dwLoudReset(); }
     else if (a === 'mkclose') { DW.mkSel = null; dwMkRefresh(); }
     else if (a === 'mkdel' && DW.mkSel) { dwSnap(); DW.p.marks.splice(DW.mkSel.i, 1); DW.mkSel = null; dwSave(); dwMkRefresh(); }
     else if (a === 'tpdel' && DW.mkSel) { dwSnap(); dwRetempo(() => DW.p.tempo.splice(DW.mkSel.i, 1)); DW.mkSel = null; dwSave(); dwApplyMix(); renderDaw(); if (DW.playing) dwResched(); }
@@ -4640,7 +4714,9 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (el.dataset.dweq === 'cut' || el.dataset.dweq === 'preset') { const t2 = dwTrackOf(DW.eqTr); if (!t2) return; dwSnap(); if (el.dataset.dweq === 'cut') t2.eq.cut = el.checked; else if (DW_EQ_PRESETS[el.value]) t2.eq = { ...DW_EQ_PRESETS[el.value] }; dwApplyMix(); dwSave(); dwRefreshHeads(); dwPart('dw-eq', dwEqHtml()); }
     else if (el.dataset.dwap) { const t2 = dwTrackOf(el.dataset.dwap); if (t2) { t2.autoP = el.value; dwSave(); dwAutoRedraw(t2); } }
     else if (el.dataset.dwmk === 'bpm' && DW.mkSel) { const q = DW.p.tempo[DW.mkSel.i]; if (!q) return; const v = Math.round(dwNum(el.value, 40, 240, q[1])); el.value = v; if (v === q[1]) return; dwSnap(); const pos = DW.playing ? dwPos() : DW.pos; dwRetempo(() => { q[1] = v; }); DW.pos = pos; dwSave(); dwApplyMix(); dwMkRefresh(); dwRefreshLanes(); if (DW.playing) dwResched(); }
-    else if (el.id === 'dw-mst') { DW.p.mst = el.value; dwApplyMix(); dwSave(); }
+    else if (el.dataset.dwmk === 'ramp' && DW.mkSel) { const q = DW.p.tempo[DW.mkSel.i]; if (!q) return; dwSnap(); const pos = DW.playing ? dwPos() : DW.pos; dwRetempo(() => { q[2] = +el.value || 0; }); DW.pos = pos; dwSave(); dwApplyMix(); renderDaw(); if (DW.playing) dwResched(); }
+    else if (el.id === 'dw-sig') { dwSnap(); DW.p.sig = el.value.split('/').map(Number); dwSave(); renderDaw(); if (DW.playing) dwResched(); }
+    else if (el.id === 'dw-mst') { DW.p.mst = el.value; dwApplyMix(); dwSave(); dwLoudShow(true); dwMatchLive(); }
     else if (el.id === 'dw-snap') DW.snap = +el.value;
     else if (el.id === 'dw-range') DW.range = el.value;
     else if (el.id === 'dw-stems') DW.stems = el.checked;
@@ -4663,7 +4739,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if ((e.key === 'l' || e.key === 'L')) { e.preventDefault(); document.querySelector('[data-dw="loop"]')?.click(); }
     else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); dwRecToggle(); }
     else if ((e.key === '[' || e.key === ']') && DW.p.marks.length) { e.preventDefault(); const b0 = DW.playing ? dwPos() : DW.pos; const m = e.key === ']' ? DW.p.marks.find(([x]) => x > b0 + 0.01) : [...DW.p.marks].reverse().find(([x]) => x < b0 - (DW.playing ? 1 : 0.01)); if (m) { dwSeek(m[0]); dwScrollTo(m[0]); toast(m[1]); } }
-    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && c) { e.preventDefault(); e.stopImmediatePropagation(); dwSnap(); const q = e.shiftKey ? 4 : DW.snap || 0.25; c.at = Math.max(0, c.at + (e.key === 'ArrowRight' ? q : -q)); dwSave(); dwRefreshLanes(); document.querySelector(`#dawview [data-clip="${c.id}"]`)?.focus(); if (DW.playing) dwResched(); }
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && c) { e.preventDefault(); e.stopImmediatePropagation(); dwSnap(); const q = e.shiftKey ? dwBarLen() : DW.snap === -1 ? dwBarLen() : DW.snap || 0.25; c.at = Math.max(0, c.at + (e.key === 'ArrowRight' ? q : -q)); dwSave(); dwRefreshLanes(); document.querySelector(`#dawview [data-clip="${c.id}"]`)?.focus(); if (DW.playing) dwResched(); }
     else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && c) { const i = DW.p.tracks.findIndex((t) => t.id === c.tr) + (e.key === 'ArrowDown' ? 1 : -1); if (i < 0 || i >= DW.p.tracks.length) return; e.preventDefault(); dwSnap(); c.tr = DW.p.tracks[i].id; dwSave(); dwRefreshLanes(); document.querySelector(`#dawview [data-clip="${c.id}"]`)?.focus(); if (DW.playing) dwResched(); }
   }, true);
   document.addEventListener('keyup', (e) => { if (state.view === 'daw' && (e.key === ' ' || e.code === 'Space') && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) e.preventDefault(); }, true);

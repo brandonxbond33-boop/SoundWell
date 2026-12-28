@@ -136,7 +136,13 @@ the click, the delay and automation follow it, while recordings and one-shots ke
 names a section (Intro, Verse, Chorus…); click one to jump there, double-click to loop that section, and press [ or ] to
 jump between them. Exports include a markers CSV with each marker's time. Mastering (Gentle for streaming, Loud, Warm,
 Bright) adds tone shelves, a glue compressor and a limiter, and brings the exported mix to a target loudness (about −14,
-−9 or −12 LUFS, estimated in the browser) with peaks under −1 dB. Per-track files stay unmastered. Every track has a level meter, and the master has one next to its slider (red when it clips).
+−9 or −12 LUFS, estimated in the browser) with peaks under −1 dB. Per-track files stay unmastered.
+
+A tempo change can glide (over a beat or 1, 2, 4 or 8 bars) instead of jumping; loops, the click and the delay follow the
+glide smoothly. Time: the song can be in 4/4, 3/4, 2/4, 5/4, 6/8, 7/8 or 12/8; the grid, bar numbers, snapping, click,
+count-in and loops follow it (6/8 and 12/8 click in dotted quarters). The LUFS meter under the transport shows the
+master's loudness live (now, 3-second short-term, whole song so far, and peak), K-weighted like broadcast meters; click it
+to reset. With mastering on, playback is matched to the export's loudness target. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
