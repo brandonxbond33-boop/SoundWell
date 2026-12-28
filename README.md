@@ -107,6 +107,15 @@ test/     api.test.js
 | `POST /api/sounds/:id/play` | Play counter |
 | `GET /api/stats` | Library totals |
 
+## Studio
+
+The Studio is a multitrack arranger in the browser. Up to 16 tracks, each with volume, pan, mute and solo. Sounds go on
+tracks as clips on a bar grid: drag to move them (also between tracks), drag the right edge to trim a one-shot or repeat a
+loop, drag the left edge to trim the start. Loops are sped up or slowed down to the song tempo ("Fit to tempo", per clip).
+Split (S), duplicate (D), delete, undo and redo (Ctrl+Z, Ctrl+Shift+Z), a loop region (drag across the ruler, or L),
+a metronome, and snapping to 1/16, 1/8, beat or bar. The song is kept in the browser and can be saved as a project file.
+Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
+
 ## Audio hosting on Cloudflare R2
 
 The website's audio can be served from a Cloudflare R2 bucket instead of GitHub Pages, which lifts the 1 GB Pages limit.
