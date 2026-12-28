@@ -142,7 +142,13 @@ A tempo change can glide (over a beat or 1, 2, 4 or 8 bars) instead of jumping; 
 glide smoothly. Time: the song can be in 4/4, 3/4, 2/4, 5/4, 6/8, 7/8 or 12/8; the grid, bar numbers, snapping, click,
 count-in and loops follow it (6/8 and 12/8 click in dotted quarters). The LUFS meter under the transport shows the
 master's loudness live (now, 3-second short-term, whole song so far, and peak), K-weighted like broadcast meters; click it
-to reset. With mastering on, playback is matched to the export's loudness target. Every track has a level meter, and the master has one next to its slider (red when it clips).
+to reset. With mastering on, playback is matched to the export's loudness target.
+
+Hum a loop: press 🎤 Hum a loop, hum, sing or whistle for 1, 2 or 4 bars after a bar of clicks (or upload a voice memo),
+and SoundWell tracks the pitch (YIN), splits it into notes (including repeated "da da" notes), snaps them to 16ths and to
+the key it hears, and plays them on one of 15 instruments: piano, electric piano, plucked guitar, bass guitar, synth bass,
+strings, warm pad, choir, brass, flute, synth lead, organ, marimba, bells or 8-bit. Each melody becomes a seamless loop
+on its own track; change its instrument, octave or scale from the clip at any time, and download it as a MIDI file. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
