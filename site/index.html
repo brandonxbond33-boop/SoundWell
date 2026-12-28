@@ -479,6 +479,8 @@ body.seqmode .transport, body.vidmode .transport { display: none; }
 .dmeter.h { width: 70px; height: 6px; } .dmeter.h i { background: linear-gradient(to right, #1fa971 0 65%, #f0c020 65% 88%, #e5384f 88%); transform-origin: left; transform: scaleX(0); }
 .dmeter.clip { box-shadow: 0 0 0 1px #e5384f; }
 .dlane.auto .dclip { opacity: .45; pointer-events: none; }
+select.dapsel { z-index: 4; padding: 1px 4px; font: 700 .68rem var(--f-display); border: 1px solid #f0a020; border-radius: 6px; background: var(--panel); color: var(--ink); position: sticky; left: 4px; margin: 3px 0 0 4px; }
+svg.dauto.empty polyline { stroke-dasharray: 6 4; } .dsends label.autom, .dhead input.autom { opacity: .5; } .dsends label.autom::after { content: "A"; color: #f0a020; font-weight: 800; }
 svg.dauto { position: absolute; left: 0; top: 0; z-index: 3; cursor: crosshair; touch-action: none; overflow: visible; }
 svg.dauto polyline { fill: none; stroke: #f0a020; stroke-width: 2; } svg.dauto line.unity { stroke: #f0a020; stroke-opacity: .3; stroke-dasharray: 4 4; }
 svg.dauto circle { fill: #fff; stroke: #f0a020; stroke-width: 2; cursor: grab; }
@@ -3960,8 +3962,12 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const DW_CHIPS = ['Drum Loops', 'Bass Loops', 'Keys Loops', 'Synth Loops', 'Guitar Loops', 'Vocals', 'Orchestral', 'World Music', 'Drum Hits', 'riser', 'impact', 'ambience'];
   const dwUid = () => Math.random().toString(36).slice(2, 9);
   const dwNum = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+  /** Automatable track settings: volume multiplies the fader; pan and the sends replace their knobs while they have points. */
+  const DW_AP = { vol: { lo: 0, hi: 1.5, unity: 1, name: 'Volume' }, pan: { lo: -1, hi: 1, unity: 0, name: 'Pan' }, rev: { lo: 0, hi: 1, unity: null, name: 'Reverb send' }, dly: { lo: 0, hi: 1, unity: null, name: 'Delay send' } };
+  const dwPts = (t, k) => (k === 'vol' ? t.auto : (t.ap && t.ap[k]) || []);
+  const dwHasAuto = (t) => t.auto.length > 0 || ['pan', 'rev', 'dly'].some((k) => dwPts(t, k).length);
   const dwEqFlat = () => ({ lo: 0, mid: 0, mf: 1000, hi: 0, cut: false, comp: 0 });
-  const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, rev: 0, dly: 0, eq: dwEqFlat(), auto: [], showAuto: false, mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
+  const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, rev: 0, dly: 0, eq: dwEqFlat(), auto: [], ap: { pan: [], rev: [], dly: [] }, autoP: 'vol', showAuto: false, mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
   const dwFx = () => ({ rev: { size: 1.8, level: 0.8 }, dly: { div: 0.75, fb: 0.35, tone: 4500, level: 0.7 } });
   const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {}, recs: {} });
   /** A Sequencer pattern as a sound the Studio can place: a seamless loop of one pass (or one run of the song chain). */
@@ -4030,7 +4036,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const out = dwBlank(); if (!p || typeof p !== 'object') return out;
     out.name = String(p.name || out.name).slice(0, 80); out.bpm = dwNum(p.bpm, 40, 240, 100); out.master = dwNum(p.master, 0, 1.5, 0.9);
     const tr = Array.isArray(p.tracks) ? p.tracks.slice(0, DW_MAX_TRACKS).filter((t) => t && t.id) : [];
-    if (tr.length) out.tracks = tr.map((t, i) => ({ id: String(t.id), name: String(t.name || `Track ${i + 1}`).slice(0, 40), vol: dwNum(t.vol, 0, 1.5, 0.8), pan: dwNum(t.pan, -1, 1, 0), rev: dwNum(t.rev, 0, 1, 0), dly: dwNum(t.dly, 0, 1, 0), eq: { lo: dwNum(t.eq?.lo, -15, 15, 0), mid: dwNum(t.eq?.mid, -15, 15, 0), mf: dwNum(t.eq?.mf, 200, 6000, 1000), hi: dwNum(t.eq?.hi, -15, 15, 0), cut: !!t.eq?.cut, comp: dwNum(t.eq?.comp, 0, 1, 0) }, auto: (Array.isArray(t.auto) ? t.auto : []).filter((q) => Array.isArray(q)).slice(0, 400).map(([b, v]) => [dwNum(b, 0, 4096, 0), dwNum(v, 0, 1.5, 1)]).sort((x, y) => x[0] - y[0]), showAuto: !!t.showAuto, mute: !!t.mute, solo: !!t.solo, arm: !!t.arm, color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : DW_COLORS[i % DW_COLORS.length] }));
+    if (tr.length) out.tracks = tr.map((t, i) => ({ id: String(t.id), name: String(t.name || `Track ${i + 1}`).slice(0, 40), vol: dwNum(t.vol, 0, 1.5, 0.8), pan: dwNum(t.pan, -1, 1, 0), rev: dwNum(t.rev, 0, 1, 0), dly: dwNum(t.dly, 0, 1, 0), eq: { lo: dwNum(t.eq?.lo, -15, 15, 0), mid: dwNum(t.eq?.mid, -15, 15, 0), mf: dwNum(t.eq?.mf, 200, 6000, 1000), hi: dwNum(t.eq?.hi, -15, 15, 0), cut: !!t.eq?.cut, comp: dwNum(t.eq?.comp, 0, 1, 0) }, auto: (Array.isArray(t.auto) ? t.auto : []).filter((q) => Array.isArray(q)).slice(0, 400).map(([b, v]) => [dwNum(b, 0, 4096, 0), dwNum(v, 0, 1.5, 1)]).sort((x, y) => x[0] - y[0]), ap: Object.fromEntries(['pan', 'rev', 'dly'].map((k) => [k, (Array.isArray(t.ap?.[k]) ? t.ap[k] : []).filter((q) => Array.isArray(q)).slice(0, 400).map(([b, v]) => [dwNum(b, 0, 4096, 0), dwNum(v, DW_AP[k].lo, DW_AP[k].hi, DW_AP[k].lo)]).sort((x, y) => x[0] - y[0])])), autoP: ['vol', 'pan', 'rev', 'dly'].includes(t.autoP) ? t.autoP : 'vol', showAuto: !!t.showAuto, mute: !!t.mute, solo: !!t.solo, arm: !!t.arm, color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : DW_COLORS[i % DW_COLORS.length] }));
     const ids = new Set(out.tracks.map((t) => t.id));
     const fx = p.fx || {}; const r = fx.rev || {}; const d = fx.dly || {};
     out.fx = { rev: { size: dwNum(r.size, 0.3, 8, 1.8), level: dwNum(r.level, 0, 1.5, 0.8) }, dly: { div: dwNum(d.div, 0.125, 4, 0.75), fb: dwNum(d.fb, 0, 0.9, 0.35), tone: dwNum(d.tone, 500, 16000, 4500), level: dwNum(d.level, 0, 1.5, 0.7) } };
@@ -4045,7 +4051,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     return out;
   }
   const DW = { p: dwClean(store.get(DW_KEY, null)), sel: null, zoom: 24, snap: 1, click: false, playing: false, segs: [], nodes: [], timer: 0, raf: 0, g: null, pos: 0, from: 0,
-    picker: null, drag: null, undo: [], redo: [], countIn: store.get('studio-countin', true), eqTr: null, loading: 0, range: 'song', stems: false, busy: false };
+    picker: null, drag: null, undo: [], redo: [], countIn: store.get('studio-countin', true), eqTr: null, fmt: store.get('studio-fmt', 'wav'), loading: 0, range: 'song', stems: false, busy: false };
   const dwBufs = new Map(); const dwPeaks = new Map();
   let dwSaveT = 0; const dwSave = () => { clearTimeout(dwSaveT); dwSaveT = setTimeout(() => store.set(DW_KEY, DW.p), 250); };
   const dwSnap = () => { DW.undo.push(JSON.stringify(DW.p)); if (DW.undo.length > 80) DW.undo.shift(); DW.redo = []; };
@@ -4100,21 +4106,23 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwAudible = (t, only) => { if (only) return t.id === only; const solo = DW.p.tracks.some((x) => x.solo); return solo ? t.solo && !t.mute : !t.mute; };
   function dwApplyMix(G = DW.g, only = null) {
     if (!G) return; G.m.gain.value = DW.p.master; const fx = DW.p.fx;
-    for (const t of DW.p.tracks) { const n = G.tr.get(t.id); if (!n) continue; n.g.gain.value = dwAudible(t, only) ? t.vol : 0; if (n.pn) n.pn.pan.value = t.pan; n.sr.gain.value = t.rev; n.sd.gain.value = t.dly;
+    for (const t of DW.p.tracks) { const n = G.tr.get(t.id); if (!n) continue; n.g.gain.value = dwAudible(t, only) ? t.vol : 0; const now = G.m.context.currentTime; const setp = (prm, k) => { if (!prm || dwPts(t, k).length) return; prm.cancelScheduledValues(now); prm.setValueAtTime(t[k], now); }; setp(n.pn && n.pn.pan, 'pan'); setp(n.sr.gain, 'rev'); setp(n.sd.gain, 'dly');
       const q = t.eq; n.hp.frequency.value = q.cut ? 90 : 10; n.lo.gain.value = q.lo; n.mid.gain.value = q.mid; n.mid.frequency.value = q.mf; n.hi.gain.value = q.hi;
       n.cmp.threshold.value = q.comp ? -6 - q.comp * 30 : 0; n.cmp.ratio.value = q.comp ? 2 + q.comp * 6 : 1; n.mk.gain.value = q.comp ? 10 ** (q.comp * 12 / 20) : 1; }
     if (G.rvSize !== fx.rev.size) { G.conv.buffer = dwImpulse(G.m.context, fx.rev.size); G.rvSize = fx.rev.size; } G.rvOut.gain.value = fx.rev.level;
     const dt = Math.min(3.9, fx.dly.div * spb()); G.dL.delayTime.value = dt; G.dR.delayTime.value = dt; G.fbL.gain.value = G.fbR.gain.value = fx.dly.fb; G.lpL.frequency.value = G.lpR.frequency.value = fx.dly.tone; G.lpL.Q.value = G.lpR.Q.value = 0.5; G.dOut.gain.value = fx.dly.level;
   }
   /** A track's volume automation (1 = as the fader sets it) at beat b: straight lines between points, flat beyond them. */
-  function dwAutoAt(t, b) {
-    const a = t.auto; if (!a || !a.length) return 1; if (b <= a[0][0]) return a[0][1]; const z = a[a.length - 1]; if (b >= z[0]) return z[1];
+  function dwAutoAt(t, b, k = 'vol') {
+    const a = dwPts(t, k); if (!a || !a.length) return k === 'vol' ? 1 : t[k]; if (b <= a[0][0]) return a[0][1]; const z = a[a.length - 1]; if (b >= z[0]) return z[1];
     for (let i = 1; i < a.length; i++) if (b <= a[i][0]) { const [x0, y0] = a[i - 1]; const [x1, y1] = a[i]; return x1 === x0 ? y1 : y0 + (y1 - y0) * (b - x0) / (x1 - x0); } return 1;
   }
   function dwSchedAuto(G, f, end, t0) {
     const sp = spb();
-    for (const t of DW.p.tracks) { const n = G.tr.get(t.id); if (!n) continue; const p = n.au.gain; p.cancelScheduledValues(t0); p.setValueAtTime(dwAutoAt(t, f), t0);
-      for (const [b, v] of t.auto || []) if (b > f && b <= end) p.linearRampToValueAtTime(v, t0 + (b - f) * sp); }
+    for (const t of DW.p.tracks) { const n = G.tr.get(t.id); if (!n) continue;
+      for (const [k, prm] of [['vol', n.au.gain], ['pan', n.pn && n.pn.pan], ['rev', n.sr.gain], ['dly', n.sd.gain]]) {
+        if (!prm || (k !== 'vol' && !dwPts(t, k).length)) continue; prm.cancelScheduledValues(t0); prm.setValueAtTime(dwAutoAt(t, f, k), t0);
+        for (const [b, v] of dwPts(t, k)) if (b > f && b <= end) prm.linearRampToValueAtTime(v, t0 + (b - f) * sp); } }
   }
   /** The fade envelope (0–1) at x beats into a clip that sounds for e beats. */
   const dwEnv = (c, x, e) => Math.max(0, Math.min(1, c.fi > 0 ? x / c.fi : 1, c.fo > 0 ? (e - x) / c.fo : 1));
@@ -4209,7 +4217,9 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   /** Comping: from the playhead on, use take k (splitting the clip there when the playhead is inside it). */
   function dwComp(c, k) {
     const sl = c && c.takes && c.takes[k]; if (!sl) return; const b = DW.playing ? dwPos() : DW.pos; let part = c;
-    if (b > c.at + 0.05 && b < c.at + c.len - 0.05) { if (c.slug === sl) { toast(`Take ${k + 1} is already playing here.`); return; } part = dwSplit(c, dwSnapB(b, true) > c.at + 0.05 && dwSnapB(b, true) < c.at + c.len - 0.05 ? dwSnapB(b, true) : b); if (!part) return; }
+    if (b > c.at + 0.05 && b < c.at + c.len - 0.05) { if (c.slug === sl) { toast(`Take ${k + 1} is already playing here.`); return; } const at = dwSnapB(b, true) > c.at + 0.05 && dwSnapB(b, true) < c.at + c.len - 0.05 ? dwSnapB(b, true) : b; part = dwSplit(c, at); if (!part) return;
+      // a short crossfade: the new take starts a little early and fades in while the old one fades out
+      const xf = Math.min(0.03 / spb(), (at - c.at) / 2); part.at -= xf; part.len += xf; part.off = Math.max(0, part.off - xf * spb() * dwRate(part)); part.fi = xf; c.fo = Math.max(c.fo || 0, xf); c.len = at - c.at; }
     else dwSnap();
     part.slug = sl; dwLoad(sl); DW.sel = part.id; dwSave(); dwRefreshLanes(); if (DW.playing) dwResched(); toast(`Take ${k + 1} from ${fmtBar(part.at)}.`);
   }
@@ -4239,13 +4249,17 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     return `<div class="dclip${c.id === DW.sel ? ' sel' : ''}${dwBufs.get(c.slug) ? '' : ' loading'}" data-clip="${c.id}" tabindex="0" role="button" style="left:${c.at * DW.zoom}px;width:${Math.max(6, c.len * DW.zoom)}px;--c:${t ? t.color : '#1167f0'}"
       aria-label="${ttl}, bar ${fmtBar(c.at)}, ${+(c.len / 4).toFixed(2)} bars. Drag to move, drag the edges to trim."><span class="dlz" data-edge="l" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="dct">${ttl}${s.loop && c.fit && s.bpm && s.bpm !== DW.p.bpm ? ` <i>${s.bpm}→${DW.p.bpm}</i>` : ''}</span><span class="drz" data-edge="r" aria-hidden="true"></span><span class="dfh" data-edge="fi" style="left:${(c.fi || 0) * DW.zoom}px" title="Drag to fade in" aria-hidden="true"></span><span class="dfh" data-edge="fo" style="right:${(c.fo || 0) * DW.zoom}px" title="Drag to fade out" aria-hidden="true"></span></div>`;
   }
-  const dwAY = (v) => 6 + (1 - v / 1.5) * 72; const dwAV = (y) => Math.max(0, Math.min(1.5, (1 - (y - 6) / 72) * 1.5));
+  const dwAY = (v, k = 'vol') => { const R = DW_AP[k]; return 6 + (1 - (v - R.lo) / (R.hi - R.lo)) * 72; };
+  const dwAV = (y, k = 'vol') => { const R = DW_AP[k]; let v = R.lo + (1 - (y - 6) / 72) * (R.hi - R.lo); v = Math.max(R.lo, Math.min(R.hi, v)); return R.unity != null && Math.abs(v - R.unity) < (R.hi - R.lo) * 0.03 ? R.unity : v; };
+  const dwAutoLabel = (k, v) => (k === 'vol' ? (v > 0 ? (20 * Math.log10(v)).toFixed(1) + ' dB' : 'silent') : k === 'pan' ? (Math.abs(v) < 0.02 ? 'center' : `${Math.round(Math.abs(v) * 100)}% ${v < 0 ? 'left' : 'right'}`) : `${Math.round(v * 100)}%`);
   function dwAutoSvg(t, W) {
-    const pts = t.auto.length ? t.auto : []; const line = pts.length ? [[0, pts[0][1]], ...pts, [W / DW.zoom, pts[pts.length - 1][1]]] : [[0, 1], [W / DW.zoom, 1]];
-    return `<svg class="dauto" data-auto="${t.id}" width="${W}" height="84" aria-label="Volume automation for ${esc(t.name)}. Click to add a point, drag to move, double-click to remove."><line x1="0" x2="${W}" y1="${dwAY(1)}" y2="${dwAY(1)}" class="unity"/>
-      <polyline points="${line.map(([b, v]) => `${(b * DW.zoom).toFixed(1)},${dwAY(v).toFixed(1)}`).join(' ')}"/>${pts.map(([b, v], i) => `<circle cx="${b * DW.zoom}" cy="${dwAY(v)}" r="5" data-ap="${i}"><title>${fmtBar(b)} · ${v > 0 ? (20 * Math.log10(v)).toFixed(1) + ' dB' : 'silent'}</title></circle>`).join('')}</svg>`;
+    const k = t.autoP || 'vol'; const R = DW_AP[k]; const pts = dwPts(t, k); const flat = k === 'vol' ? 1 : t[k];
+    const line = pts.length ? [[0, pts[0][1]], ...pts, [W / DW.zoom, pts[pts.length - 1][1]]] : [[0, flat], [W / DW.zoom, flat]];
+    return `<svg class="dauto${pts.length ? '' : ' empty'}" data-auto="${t.id}" data-k="${k}" width="${W}" height="84" aria-label="${R.name} automation for ${esc(t.name)}. Click to add a point, drag to move, double-click to remove.">${R.unity != null ? `<line x1="0" x2="${W}" y1="${dwAY(R.unity, k)}" y2="${dwAY(R.unity, k)}" class="unity"/>` : ''}
+      <polyline points="${line.map(([b, v]) => `${(b * DW.zoom).toFixed(1)},${dwAY(v, k).toFixed(1)}`).join(' ')}"/>${pts.map(([b, v], i) => `<circle cx="${b * DW.zoom}" cy="${dwAY(v, k)}" r="5" data-ap="${i}"><title>${fmtBar(b)} · ${dwAutoLabel(k, v)}</title></circle>`).join('')}</svg>
+      <select class="dapsel" data-dwap="${t.id}" aria-label="Which setting to automate on ${esc(t.name)}">${Object.entries(DW_AP).map(([kk, r]) => `<option value="${kk}"${kk === k ? ' selected' : ''}>${r.name}${dwPts(t, kk).length ? ' •' : ''}</option>`).join('')}</select>`;
   }
-  function dwAutoRedraw(t) { const old = document.querySelector(`#dw-grid svg.dauto[data-auto="${t.id}"]`); if (!old) return; const W = +old.getAttribute('width'); const tmp = document.createElement('div'); tmp.innerHTML = dwAutoSvg(t, W); const nu = tmp.firstElementChild; if (DW.drag && DW.drag.svg === old) { DW.drag.svg = nu; } old.replaceWith(nu); if (DW.drag && DW.drag.kind === 'auto' && DW.drag.svg === nu) { try { nu.setPointerCapture(DW.drag.id); } catch {} } }
+  function dwAutoRedraw(t) { const old = document.querySelector(`#dw-grid svg.dauto[data-auto="${t.id}"]`); if (!old) return; const W = +old.getAttribute('width'); const tmp = document.createElement('div'); tmp.innerHTML = dwAutoSvg(t, W); const nu = tmp.firstElementChild; old.nextElementSibling?.matches?.('select.dapsel') && old.nextElementSibling.replaceWith(tmp.lastElementChild); if (DW.drag && DW.drag.svg === old) { DW.drag.svg = nu; } old.replaceWith(nu); if (DW.drag && DW.drag.kind === 'auto' && DW.drag.svg === nu) { try { nu.setPointerCapture(DW.drag.id); } catch {} } }
   function dwBeats() { return Math.max(64, Math.ceil((dwEnd() + 16) / 4) * 4, Math.ceil(((($('#dw-scroll')?.clientWidth || 800) / DW.zoom) + 4) / 4) * 4); }
   function dwLanesHtml() {
     const beats = dwBeats(); const W = beats * DW.zoom; const barPx = DW.zoom * 4; const every = barPx >= 44 ? 1 : barPx >= 22 ? 2 : barPx >= 11 ? 4 : 8;
@@ -4256,10 +4270,10 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   }
   function dwHeadsHtml() {
     return DW.p.tracks.map((t, i) => `<div class="dhead" data-tr="${t.id}" style="--c:${t.color}"><div class="dhrow"><span class="dsw" aria-hidden="true"></span><input type="text" value="${esc(t.name)}" data-dw="tname" aria-label="Name of track ${i + 1}" spellcheck="false">
-        <button type="button" class="dms" data-dw="mute" aria-pressed="${t.mute}" title="Mute">M</button><button type="button" class="dms solo" data-dw="solo" aria-pressed="${t.solo}" title="Solo">S</button><button type="button" class="dms arm" data-dw="arm" aria-pressed="${!!t.arm}" title="Record on this track">R</button><button type="button" class="dms aut" data-dw="auto" aria-pressed="${!!t.showAuto}" title="Volume automation"${t.auto.length ? ' data-on="1"' : ''}>A</button></div><span class="dmeter" data-meter="${t.id}" aria-hidden="true"><i></i></span>
-      <div class="dhrow"><input type="range" min="0" max="150" value="${Math.round(t.vol * 100)}" data-dw="vol" aria-label="Volume of ${esc(t.name)}" title="Volume"><input type="range" class="pan" min="-100" max="100" value="${Math.round(t.pan * 100)}" data-dw="pan" aria-label="Pan of ${esc(t.name)}" title="Pan (double-click to center)">
+        <button type="button" class="dms" data-dw="mute" aria-pressed="${t.mute}" title="Mute">M</button><button type="button" class="dms solo" data-dw="solo" aria-pressed="${t.solo}" title="Solo">S</button><button type="button" class="dms arm" data-dw="arm" aria-pressed="${!!t.arm}" title="Record on this track">R</button><button type="button" class="dms aut" data-dw="auto" aria-pressed="${!!t.showAuto}" title="Automation: volume, pan and effect sends"${dwHasAuto(t) ? ' data-on="1"' : ''}>A</button></div><span class="dmeter" data-meter="${t.id}" aria-hidden="true"><i></i></span>
+      <div class="dhrow"><input type="range" min="0" max="150" value="${Math.round(t.vol * 100)}" data-dw="vol" aria-label="Volume of ${esc(t.name)}" title="Volume"><input type="range" class="pan${dwPts(t, 'pan').length ? ' autom' : ''}" min="-100" max="100" value="${Math.round(t.pan * 100)}" data-dw="pan" aria-label="Pan of ${esc(t.name)}" title="Pan (double-click to center)">
         <button type="button" class="ib" data-dw="addto" aria-label="Add a sound to ${esc(t.name)}" title="Add a sound"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="ib" data-dw="deltr" aria-label="Delete ${esc(t.name)}" title="Delete track"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-      <div class="dhrow dsends"><label title="How much of this track goes to the reverb">Rev<input type="range" min="0" max="100" value="${Math.round(t.rev * 100)}" data-dw="rev" aria-label="Reverb send of ${esc(t.name)}"></label><label title="How much of this track goes to the delay">Dly<input type="range" min="0" max="100" value="${Math.round(t.dly * 100)}" data-dw="dly" aria-label="Delay send of ${esc(t.name)}"></label><button type="button" class="dms deq" data-dw="eq" aria-pressed="${DW.eqTr === t.id}" title="EQ and compressor"${dwEqOn(t) ? ' data-on="1"' : ''}>EQ</button></div></div>`).join('')
+      <div class="dhrow dsends"><label title="How much of this track goes to the reverb${dwPts(t, 'rev').length ? ' (automated)' : ''}"${dwPts(t, 'rev').length ? ' class="autom"' : ''}>Rev<input type="range" min="0" max="100" value="${Math.round(t.rev * 100)}" data-dw="rev" aria-label="Reverb send of ${esc(t.name)}"></label><label title="How much of this track goes to the delay${dwPts(t, 'dly').length ? ' (automated)' : ''}"${dwPts(t, 'dly').length ? ' class="autom"' : ''}>Dly<input type="range" min="0" max="100" value="${Math.round(t.dly * 100)}" data-dw="dly" aria-label="Delay send of ${esc(t.name)}"></label><button type="button" class="dms deq" data-dw="eq" aria-pressed="${DW.eqTr === t.id}" title="EQ and compressor"${dwEqOn(t) ? ' data-on="1"' : ''}>EQ</button></div></div>`).join('')
       + `<button class="btn dadd" type="button" data-dw="addtr"${DW.p.tracks.length >= DW_MAX_TRACKS ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-plus"/></svg>Add track</button>`;
   }
   function dwInspHtml() {
@@ -4333,8 +4347,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       <div id="dw-eq">${dwEqHtml()}</div>
       <div id="dw-insp" class="seqbar vidinsp"></div>
       <div class="seqbar export dl"><span class="lbl">Export</span><label>Range <select id="dw-range"><option value="song"${DW.range === 'song' ? ' selected' : ''}>Whole song</option><option value="loop"${DW.range === 'loop' ? ' selected' : ''}>Loop region</option></select></label>
-        <label><input type="checkbox" id="dw-stems"${DW.stems ? ' checked' : ''}> A WAV for each track too</label>
-        <button class="btn primary" type="button" data-dw="export"${DW.busy ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-down"/></svg>Export mix</button><span class="hint">A 44.1 kHz stereo WAV with a credits list. Every sound is CC0.</span></div>`;
+        <label>Format <select id="dw-fmt"><option value="wav"${DW.fmt !== 'mp3' ? ' selected' : ''}>WAV (best quality)</option><option value="mp3"${DW.fmt === 'mp3' ? ' selected' : ''}>MP3 (for sharing)</option></select></label><label><input type="checkbox" id="dw-stems"${DW.stems ? ' checked' : ''}> A file for each track too</label>
+        <button class="btn primary" type="button" data-dw="export"${DW.busy ? ' disabled' : ''}><svg aria-hidden="true"><use href="#i-down"/></svg>Export mix</button><span class="hint">44.1 kHz stereo, with a credits list. MP3 is 192 kbps. Every sound is CC0.</span></div>`;
     dwRefreshLanes(); dwSyncPlay(); dwTick(); if (DW.picker) { dwResults(); }
     for (const c of p.clips) if (!dwBufs.has(c.slug)) dwLoad(c.slug);
   }
@@ -4397,6 +4411,19 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     dwSchedAuto(G, a, b, 0); for (const c of DW.p.clips) { const buf = dwBufs.get(c.slug) || await dwLoad(c.slug); const tn = G.tr.get(c.tr); if (buf && tn) dwSched(oc, tn.in, c, buf, 0, a, b); }
     return oc.startRendering();
   }
+  // MP3: the LAME encoder (lamejs, LGPL) is loaded from cdnjs only when someone exports an MP3
+  let dwLameP = null;
+  function dwLame() {
+    if (window.lamejs) return Promise.resolve(window.lamejs);
+    return dwLameP || (dwLameP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'; sc.async = true;
+      sc.onload = () => (window.lamejs ? res(window.lamejs) : rej(new Error('lame'))); sc.onerror = () => { dwLameP = null; rej(new Error('lame')); }; document.head.appendChild(sc); }));
+  }
+  async function toMp3(buf, kbps = 192) {
+    const lame = await dwLame(); const ch = Math.min(2, buf.numberOfChannels); const enc = new lame.Mp3Encoder(ch, buf.sampleRate, kbps); const out = []; const N = 1152;
+    const i16 = [...Array(ch)].map((_, c) => { const d = buf.getChannelData(c); const o = new Int16Array(d.length); for (let i = 0; i < d.length; i++) o[i] = Math.max(-32768, Math.min(32767, Math.round(d[i] * 32767))); return o; });
+    for (let i = 0; i < buf.length; i += N) { const m = ch === 2 ? enc.encodeBuffer(i16[0].subarray(i, i + N), i16[1].subarray(i, i + N)) : enc.encodeBuffer(i16[0].subarray(i, i + N)); if (m.length) out.push(new Uint8Array(m)); if (i % (N * 400) === 0) await new Promise((r) => setTimeout(r)); }
+    const z = enc.flush(); if (z.length) out.push(new Uint8Array(z)); const total = out.reduce((a, x) => a + x.length, 0); const res = new Uint8Array(total); let o = 0; for (const x of out) { res.set(x, o); o += x.length; } return res;
+  }
   async function dwExport() {
     if (!DW.p.clips.length) { toast('Add some sounds first.'); return; } const L = DW.p.loop; const useLoop = DW.range === 'loop';
     const a = useLoop ? L.a : 0; const b = useLoop ? L.b : dwEnd(); if (b - a < 0.25) { toast('That range is empty.'); return; }
@@ -4404,10 +4431,12 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const base = (DW.p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'song');
     try {
       await Promise.all([...new Set(DW.p.clips.map((c) => c.slug))].map((sl) => dwBufs.get(sl) || dwLoad(sl)));
-      const mixBuf = await dwRender(a, b); const pk = peakOf(mixBuf); if (pk > 0.98) scaleBuf(mixBuf, 0.98 / pk); const files = [{ name: `${base}.wav`, data: toWav(mixBuf) }];
-      if (DW.stems) for (const [i, t] of DW.p.tracks.entries()) { if (!DW.p.clips.some((c) => c.tr === t.id) || !dwAudible(t)) continue; const st = await dwRender(a, b, t.id); files.push({ name: `stems/${String(i + 1).padStart(2, '0')}-${t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'track'}.wav`, data: toWav(st) }); }
+      const mp3 = DW.fmt === 'mp3'; if (mp3) { try { await dwLame(); } catch { toast('The MP3 encoder couldn’t load (it needs an internet connection). Exporting WAV instead.'); } }
+      const useMp3 = mp3 && !!window.lamejs; const ext = useMp3 ? 'mp3' : 'wav'; const encode = (bf) => (useMp3 ? toMp3(bf) : toWav(bf));
+      const mixBuf = await dwRender(a, b); const pk = peakOf(mixBuf); if (pk > 0.98) scaleBuf(mixBuf, 0.98 / pk); const files = [{ name: `${base}.${ext}`, data: await encode(mixBuf) }];
+      if (DW.stems) for (const [i, t] of DW.p.tracks.entries()) { if (!DW.p.clips.some((c) => c.tr === t.id) || !dwAudible(t)) continue; const st = await dwRender(a, b, t.id); files.push({ name: `stems/${String(i + 1).padStart(2, '0')}-${t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'track'}.${ext}`, data: await encode(st) }); }
       const used = [...new Set(DW.p.clips.flatMap((c) => { const s = bySlug[c.slug]; return s.beat ? s.pat.tracks.map((t) => t.slug) : s.rec ? [] : [c.slug]; }))].map((sl) => bySlug[sl]).filter(Boolean); const mine = [...new Set(DW.p.clips.filter((c) => bySlug[c.slug].rec).map((c) => bySlug[c.slug].title))];
-      const lic = `${DW.p.name}, made with SoundWell's Studio at ${DW.p.bpm} BPM${useLoop ? ` (bars ${fmtBar(a)} to ${fmtBar(b)})` : ''}.\n\n${mine.length ? `Your recordings (${mine.join(', ')}) are your own work.\n\n` : ''}Sounds used:\n${used.map((s) => `- ${s.title}${s.credit ? ` (recorded by ${s.credit.by}${s.credit.url ? `, ${s.credit.url}` : ''})` : ''}`).join('\n')}\n\nEvery SoundWell sound is CC0 1.0 (public domain): use this song for anything, commercial work included. No credit required.\nhttps://creativecommons.org/publicdomain/zero/1.0/\n`;
+      const lic = `${DW.p.name}, made with SoundWell's Studio at ${DW.p.bpm} BPM${useLoop ? ` (bars ${fmtBar(a)} to ${fmtBar(b)})` : ''}.\n\n${mine.length ? `Your recordings (${mine.join(', ')}) are your own work.\n\n` : ''}Sounds used:\n${used.map((s) => `- ${s.title}${s.credit ? ` (recorded by ${s.credit.by}${s.credit.url ? `, ${s.credit.url}` : ''})` : ''}`).join('\n')}\n\n${useMp3 ? 'The MP3 was encoded with LAME (lamejs, LGPL 3.0).\n\n' : ''}Every SoundWell sound is CC0 1.0 (public domain): use this song for anything, commercial work included. No credit required.\nhttps://creativecommons.org/publicdomain/zero/1.0/\n`;
       files.push({ name: `${base}-studio.json`, data: enc(JSON.stringify({ format: 'soundwell-studio', ...DW.p }, null, 2)) }, { name: 'LICENSE.txt', data: enc(lic) });
       await saveZip(`${base}.zip`, files);
     } catch { toast('Couldn’t render the song. Try a shorter range.'); }
@@ -4462,16 +4491,16 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (c && a === 'del') dwDelete(c);
   });
   dawview.addEventListener('dblclick', (e) => {
-    const ap = e.target.closest('svg.dauto circle'); if (ap) { const t = dwTrackOf(ap.closest('svg').dataset.auto); if (t) { dwSnap(); t.auto.splice(+ap.dataset.ap, 1); dwSave(); dwAutoRedraw(t); dwRefreshHeads(); if (DW.playing) dwResched(); } return; }
+    const ap = e.target.closest('svg.dauto circle'); if (ap) { const t = dwTrackOf(ap.closest('svg').dataset.auto); if (t) { dwSnap(); dwPts(t, t.autoP || 'vol').splice(+ap.dataset.ap, 1); dwSave(); dwApplyMix(); dwAutoRedraw(t); dwRefreshHeads(); if (DW.playing) dwResched(); } return; }
     if (e.target.closest('svg.dauto')) return;
     if (e.target.closest('[data-dw="pan"]')) { const h = e.target.closest('[data-tr]'); const t = h && dwTrackOf(h.dataset.tr); if (t) { t.pan = 0; e.target.value = 0; dwApplyMix(); dwSave(); } return; }
     const lane = e.target.closest('.dlane'); if (lane && !e.target.closest('.dclip')) dwOpenPicker(lane.dataset.lane, dwBeatAt(e.clientX));
   });
   dawview.addEventListener('pointerdown', (e) => {
-    if (e.button) return; const asvg = e.target.closest('svg.dauto');
-    if (asvg) { e.preventDefault(); const t = dwTrackOf(asvg.dataset.auto); if (!t) return; dwSnap(); const r = asvg.getBoundingClientRect(); let i = e.target.dataset.ap != null ? +e.target.dataset.ap : -1;
-      if (i < 0) { const b = dwSnapB((e.clientX - r.left) / DW.zoom); const v = dwAV(e.clientY - r.top); t.auto.push([b, Math.abs(v - 1) < 0.06 ? 1 : v]); t.auto.sort((x, y) => x[0] - y[0]); i = t.auto.findIndex((q) => q[0] === b); }
-      DW.drag = { kind: 'auto', id: e.pointerId, t, pt: t.auto[i], r, svg: asvg, moved: false }; asvg.setPointerCapture?.(e.pointerId); dwAutoRedraw(t); return; }
+    if (e.button || e.target.closest('select.dapsel')) return; const asvg = e.target.closest('svg.dauto');
+    if (asvg) { e.preventDefault(); const t = dwTrackOf(asvg.dataset.auto); if (!t) return; dwSnap(); const r = asvg.getBoundingClientRect(); let i = e.target.dataset.ap != null ? +e.target.dataset.ap : -1; const k = t.autoP || 'vol'; const P = dwPts(t, k);
+      if (i < 0) { const b = dwSnapB((e.clientX - r.left) / DW.zoom); const v = dwAV(e.clientY - r.top, k); P.push([b, v]); P.sort((x, y) => x[0] - y[0]); i = P.findIndex((q) => q[0] === b && q[1] === v); }
+      DW.drag = { kind: 'auto', k, P, id: e.pointerId, t, pt: P[i], r, svg: asvg, moved: false }; asvg.setPointerCapture?.(e.pointerId); dwAutoRedraw(t); return; }
     const clipEl = e.target.closest('.dclip'); const ruler = e.target.closest('#dw-ruler');
     if (ruler) { e.preventDefault(); DW.drag = { kind: 'ruler', id: e.pointerId, x0: e.clientX, b0: dwBeatAt(e.clientX), moved: false }; ruler.setPointerCapture?.(e.pointerId); return; }
     if (clipEl) {
@@ -4483,7 +4512,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   });
   dawview.addEventListener('pointermove', (e) => {
     const d = DW.drag; if (!d || e.pointerId !== d.id) return;
-    if (d.kind === 'auto') { d.moved = true; d.pt[0] = Math.max(0, dwSnapB((e.clientX - d.r.left) / DW.zoom)); const v = dwAV(e.clientY - d.r.top); d.pt[1] = Math.abs(v - 1) < 0.04 ? 1 : v; d.t.auto.sort((x, y) => x[0] - y[0]); dwAutoRedraw(d.t); return; }
+    if (d.kind === 'auto') { d.moved = true; d.pt[0] = Math.max(0, dwSnapB((e.clientX - d.r.left) / DW.zoom)); d.pt[1] = dwAV(e.clientY - d.r.top, d.k); d.P.sort((x, y) => x[0] - y[0]); dwAutoRedraw(d.t); return; }
     const dx = e.clientX - d.x0; if (!d.moved && Math.abs(dx) < 4 && d.kind !== 'move') return;
     if (d.kind === 'ruler') { d.moved = true; const x = dwSnapB(dwBeatAt(e.clientX), true); const y = dwSnapB(d.b0, true); const L = DW.p.loop; L.a = Math.min(x, y); L.b = Math.max(x, y); if (L.b - L.a < 0.25) return; L.on = true; const el = $('#dw-grid .dloop'); if (el) { el.classList.add('on'); el.style.left = L.a * DW.zoom + 'px'; el.style.width = (L.b - L.a) * DW.zoom + 'px'; } return; }
     const c = d.c; const db = dx / DW.zoom;
@@ -4536,9 +4565,11 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (el.id === 'dw-rsize') { dwSnap(); DW.p.fx.rev.size = +el.value; dwApplyMix(); dwSave(); }
     else if (el.id === 'dw-ddiv') { dwSnap(); DW.p.fx.dly.div = +el.value; dwApplyMix(); dwSave(); }
     else if (el.dataset.dweq === 'cut' || el.dataset.dweq === 'preset') { const t2 = dwTrackOf(DW.eqTr); if (!t2) return; dwSnap(); if (el.dataset.dweq === 'cut') t2.eq.cut = el.checked; else if (DW_EQ_PRESETS[el.value]) t2.eq = { ...DW_EQ_PRESETS[el.value] }; dwApplyMix(); dwSave(); dwRefreshHeads(); dwPart('dw-eq', dwEqHtml()); }
+    else if (el.dataset.dwap) { const t2 = dwTrackOf(el.dataset.dwap); if (t2) { t2.autoP = el.value; dwSave(); dwAutoRedraw(t2); } }
     else if (el.id === 'dw-snap') DW.snap = +el.value;
     else if (el.id === 'dw-range') DW.range = el.value;
     else if (el.id === 'dw-stems') DW.stems = el.checked;
+    else if (el.id === 'dw-fmt') { DW.fmt = el.value; store.set('studio-fmt', DW.fmt); }
     else if (el.id === 'dw-near') { DW.near = el.checked; dwResults(); }
     else if (el.id === 'dw-projfile' && el.files[0]) { dwOpenProject(el.files[0]); el.value = ''; }
     else if (el.dataset.dw === 'tname') dwRefreshHeads();

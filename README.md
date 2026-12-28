@@ -126,8 +126,10 @@ Count-in (on by default) plays one bar of clicks before recording. Recording wit
 separate take on one clip; pick the take under the timeline. Each track has an EQ panel (low shelf, sweepable mid, high
 shelf, low cut, compressor) with presets: Vocal, Drums, Bass, Warm, Bright, Telephone.
 Comping: select a take clip, play, and press 1–9 to switch to that take from the playhead on (the clip is split there).
-Volume automation: press A on a track, click the orange line to add points, drag them, double-click to remove; it plays
-live and in exports. Every track has a level meter, and the master has one next to its slider (red when it clips).
+Automation: press A on a track and choose Volume, Pan, Reverb send or Delay send; click the orange line to add points,
+drag them, double-click to remove. Pan and sends follow their points instead of their knobs while they have any. Switching
+takes while comping leaves a 30 ms crossfade. Export as WAV or as 192 kbps MP3 (encoded in the browser with lamejs, LGPL,
+loaded from cdnjs only when an MP3 is exported). Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
