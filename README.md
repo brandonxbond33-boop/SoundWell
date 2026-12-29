@@ -183,6 +183,10 @@ chorus hits.
 - **Hard tuning** snaps to the note frame by frame, for the robotic effect.
 - **Harmonies** add one or two voices a third above, a third below or a fifth below, following the key.
 - **Double** adds two slightly detuned, slightly late copies panned wide.
+- **Vocoder** lays the tone of your voice, band by band (22 bands, 110 Hz to 8 kHz), onto a synth: **robot** plays
+  saws on your own notes snapped to the key, **a chord on each note** plays the triad of the key on every note you
+  sing, and **the song's chords** (in a clip's controls) plays the chords sounding under the recording when you choose
+  it. A little noise in the top bands keeps the s and t sounds clear, and a touch of the dry voice stays in for the words.
 
 The effects are pitch-synchronous overlap-add on the voice's own pitch track, so timing and the character of the voice
 stay put. The recording itself is never changed: the effects are settings, applied when it loads, so you can change
@@ -211,10 +215,18 @@ A songwriting assistant that takes a song from the idea to the backing track, al
 - **Build it in the Studio**: one tap makes a new Studio song with chords, bass and drums for every section (busier in
   choruses, half-time in a bridge, a snare build into a Dance chorus), a marker per section, and the lyrics, which
   follow the playhead line by line while you hum, sing or record over it. Undo brings back the song you had.
-- **Lyric sheet**: the words and chords as a text file. Studio exports include the lyrics too.
+- **Meter**: switch it on to see the stressed syllables of every line (● stressed, · light), how many strong beats
+  each line has, and the song's feel (da-DUM, DUM-da…). A line whose beat count differs from the matching line of the
+  first section of its kind is flagged, since the beats are what has to line up with the tune.
+- **Share**: 🔗 Share makes a link to the whole song; the 🔗 on a section shares just that section. The song travels
+  inside the link itself (compressed), so nothing is uploaded. Whoever opens it sees a lyric and chord sheet they can
+  print, open in their own Songwriter, or add to their song.
+- **Lyric sheet and Print**: the words and chords as a text file, or printed. Studio exports include the lyrics too.
+- **Record a line**: in the Studio, click a lyric line to jump to it. **Loop line** loops it, and **Record line** arms
+  the Vocals track and records that line again and again in loop takes, so you can keep the best one.
 
 The rhyming dictionary and thesaurus come from the public-domain Moby lists by Grady Ward (Moby Pronunciator II and
-Moby Thesaurus II, from Project Gutenberg), rebuilt into `site/words/` by `build/words.py`. They are about 350 KB and
+Moby Thesaurus II, from Project Gutenberg), rebuilt into `site/words/` by `build/words.py`, which also keeps which syllable of each word carries the stress. They are about 350 KB and
 500 KB compressed and load the first time you use the Songwriter. Words are ranked by how often they appear in the
 thesaurus, and similar words by how much their own entries overlap, so familiar, close words come first.
 

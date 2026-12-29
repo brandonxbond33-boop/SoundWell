@@ -6,7 +6,8 @@ Outputs: site/words/words.json and site/words/thesaurus.json, loaded by the page
 
   python3 build/words.py path/to/mpron.txt path/to/mthesaur.txt
 
-words.json:     {"w": [words, most common first], "k": [rhyme keys], "ki": [key index per word], "s": "syllable counts as characters (48 + n)"}
+words.json:     {"w": [words, most common first], "k": [rhyme keys], "ki": [key index per word], "s": "syllable counts as characters (48 + n)",
+                 "t": "which syllable carries the main stress, counted from 0, as characters (48 + i)"}
                 A rhyme key is the sounds from the stressed vowel to the end, in ARPAbet ("night" and "tonight" -> "AY T").
 thesaurus.json: {"h": [word index of each head], "s": [[word indexes of its most common similar words]]}
 Commonness is how many thesaurus entries a word appears in, a fair proxy for how familiar it is.
@@ -57,7 +58,7 @@ def parse(p):
 
 def rhyme(ph):
     vow = [i for i, x in enumerate(ph) if x[0] in 'AEIOU']
-    if not vow: return None, 0
+    if not vow: return None, 0, 0
     marks = [i for i, x in enumerate(ph) if x == "'"]
     start = None
     if marks:
@@ -68,13 +69,13 @@ def rhyme(ph):
         vv = [i for i in vow if i > last_word] or vow
         start = vv[0]
     key = ' '.join(x for x in ph[start:] if x not in ("'", '_'))
-    return key, len(vow)
+    return key, len(vow), (vow.index(start) if marks else 0)
 
 def derive(w, pron):
     """A missing inflection from its base word: eyes, singing, loved."""
     last = lambda k: k.split(' ')[-1]
     def via(b, f):
-        return f(*pron[b]) if b in pron else None
+        return f(*pron[b][:2]) + (pron[b][2],) if b in pron else None
     s_ = lambda k, n: (k + ' IH Z', n + 1) if last(k) in ('S', 'Z', 'SH', 'ZH', 'CH', 'JH') else (k + ' S', n) if last(k) in ('P', 'T', 'K', 'F', 'TH') else (k + ' Z', n)
     ed = lambda k, n: (k + ' IH D', n + 1) if last(k) in ('T', 'D') else (k + ' T', n) if last(k) in ('P', 'K', 'F', 'TH', 'S', 'SH', 'CH') else (k + ' D', n)
     ing = lambda k, n: (k + ' IH NG', n + 1)
@@ -95,8 +96,8 @@ def main(mpron, thes, outdir):
         if not re.fullmatch(r"[a-z][a-z']*", lw) or (w != lw and lw in pron): continue
         ph = parse(p.strip())
         if not ph: continue
-        k, n = rhyme(ph)
-        if k and (w == lw or lw not in pron): pron[lw] = (k, n)
+        k, n, t = rhyme(ph)
+        if k and (w == lw or lw not in pron): pron[lw] = (k, n, t)
     freq = collections.Counter(); heads = {}
     for line in open(thes, encoding='latin-1').read().splitlines():
         parts = [x.strip() for x in line.split(',') if x.strip()]
@@ -119,7 +120,7 @@ def main(mpron, thes, outdir):
         if w in pron and w not in have: vocab.append(w); have.add(w)
     idx = {w: i for i, w in enumerate(vocab)}
     keys = sorted({pron[w][0] for w in vocab}); ki = {k: i for i, k in enumerate(keys)}
-    words = {'w': vocab, 'k': keys, 'ki': [ki[pron[w][0]] for w in vocab], 's': ''.join(chr(48 + min(pron[w][1], 70)) for w in vocab)}
+    words = {'w': vocab, 'k': keys, 'ki': [ki[pron[w][0]] for w in vocab], 's': ''.join(chr(48 + min(pron[w][1], 70)) for w in vocab), 't': ''.join(chr(48 + min(pron[w][2], 70)) for w in vocab)}
     # similar words ranked by how much their own entries overlap with the word's (cosine over the two lists), so a word with many
     # meanings ("flat") doesn't crowd out a close one ("unhappy"), with a little lean towards familiar words
     sets = {h: set(x.lower() for x in v) for h, v in heads.items()}
