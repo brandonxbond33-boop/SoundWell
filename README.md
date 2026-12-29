@@ -148,7 +148,14 @@ Hum a loop: press 🎤 Hum a loop, hum, sing or whistle for 1, 2 or 4 bars after
 and SoundWell tracks the pitch (YIN), splits it into notes (including repeated "da da" notes), snaps them to 16ths and to
 the key it hears, and plays them on one of 15 instruments: piano, electric piano, plucked guitar, bass guitar, synth bass,
 strings, warm pad, choir, brass, flute, synth lead, organ, marimba, bells or 8-bit. Each melody becomes a seamless loop
-on its own track; change its instrument, octave or scale from the clip at any time, and download it as a MIDI file. Every track has a level meter, and the master has one next to its slider (red when it clips).
+on its own track; change its instrument, octave or scale from the clip at any time, and download it as a MIDI file.
+
+After a take you choose its parts: Melody, Chords and Bass, each on its own instrument. Chords are fitted to what you
+sang (one per bar, half bar or two bars) from the chords of the key, voiced close together so they move smoothly; to hum
+a progression, sing one long note per chord. If a take has clearly low and clearly high notes, the low ones become the
+bass and the high ones the melody, so one take gives you both; otherwise the bass plays the chord roots. Fix any note in
+the note editor (in the panel, or Edit notes on a Studio clip): drag a note to move it, drag its right edge to stretch
+it, click an empty spot to add one, click a note twice to remove it. Changing the key re-fits the chords. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
