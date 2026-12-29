@@ -161,7 +161,14 @@ Chords come as triads, sevenths (Am7, Fmaj7, G7, Bm7♭5) or lush 7ths and 9ths 
 they would clash), and can be played held, pulsing in 8ths, strummed (down and up, each string a moment after the last),
 as an arpeggio (up, up and down, or fast 16ths) or as a broken chord. To layer parts, leave "Play the song while I hum"
 on: the song plays from the bar at the playhead after a bar of count-in, and the new part lands on exactly those bars.
-Use headphones so the microphone only hears you. Every track has a level meter, and the master has one next to its slider (red when it clips).
+Use headphones so the microphone only hears you.
+
+**Make a song** turns one take into an arrangement in a single tap: pick a style (Pop, Lo-fi, Rock, Ballad or Dance) and
+SoundWell adds chords, a bass and drums around your melody, with an intro of chords, a verse with everything and an outro
+that fades, marked on the timeline. The drums follow your feel: SoundWell measures whether you sang straight, swung or in a
+shuffle, how busy and how syncopated the melody is and where it leans, then writes a two-bar Sequencer beat to match (extra
+kicks where the melody pushes, a ghost snare when it's syncopated, shuffled hats for a triplet feel). Turn on **Your voice**
+to keep your own recording on its own track as well, so sung words stay in the song next to the instrument version. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
