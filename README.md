@@ -168,7 +168,26 @@ SoundWell adds chords, a bass and drums around your melody, with an intro of cho
 that fades, marked on the timeline. The drums follow your feel: SoundWell measures whether you sang straight, swung or in a
 shuffle, how busy and how syncopated the melody is and where it leans, then writes a two-bar Sequencer beat to match (extra
 kicks where the melody pushes, a ghost snare when it's syncopated, shuffled hats for a triplet feel). Turn on **Your voice**
-to keep your own recording on its own track as well, so sung words stay in the song next to the instrument version. Every track has a level meter, and the master has one next to its slider (red when it clips).
+to keep your own recording on its own track as well, so sung words stay in the song next to the instrument version.
+
+With **With a chorus** on (the default), the song runs intro, verse, chorus, outro. The chorus gets its own chords, the
+common progression in your key that differs most from the verse (in D minor, B♭ · F after a verse on D minor), with
+the melody moved a third higher and its strong notes fitted to the new chords. The chords play with more movement
+(held chords pulse, broken chords arpeggiate) and the drums get busier with open hats. Each section's drums are a
+Sequencer chain: a crash on the way in and a snare-and-tom fill on the way out. **Build and drop** (on by default for
+Dance) ends the verse with a snare roll that speeds up from quarters to 16ths, then a beat of silence before the
+chorus hits.
+
+**Voice effects** work on Your voice and on any Studio recording, from the clip's controls or the hum panel:
+- **Natural tuning** pulls each note to the nearest note of the key but keeps your vibrato and slides.
+- **Hard tuning** snaps to the note frame by frame, for the robotic effect.
+- **Harmonies** add one or two voices a third above, a third below or a fifth below, following the key.
+- **Double** adds two slightly detuned, slightly late copies panned wide.
+
+The effects are pitch-synchronous overlap-add on the voice's own pitch track, so timing and the character of the voice
+stay put. The recording itself is never changed: the effects are settings, applied when it loads, so you can change
+or undo them at any time. In a test, a voice sung 37 cents flat came out within 1.4 cents (hard) and 0.3 cents
+(natural) of the right notes. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2

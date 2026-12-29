@@ -4019,7 +4019,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   // ---------- recordings: kept in this browser (IndexedDB), and inside saved project files ----------
   function dwRecSound(id, meta) {
     id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'mic-' + id; if (!id) return null; if (bySlug[slug]) return slug;
-    bySlug[slug] = { slug, title: String((meta && meta.title) || 'Recording').slice(0, 60), desc: 'Recorded in the Studio.', kind: 'music', cat: 'Recordings', tags: [], bpm: 0, key: '', loop: false, dur: dwNum(meta && meta.dur, 0.01, 3600, 1), rec: id };
+    bySlug[slug] = { slug, title: String((meta && meta.title) || 'Recording').slice(0, 60), desc: 'Recorded in the Studio.', kind: 'music', cat: 'Recordings', tags: [], bpm: 0, key: '', loop: false, dur: dwNum(meta && meta.dur, 0.01, 3600, 1), rec: id, ...(humFxClean(meta && meta.fx) ? { fx: humFxClean(meta.fx) } : {}) };
     return slug;
   }
 
@@ -4028,7 +4028,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     strings: { name: 'Strings', c: 64 }, pad: { name: 'Warm pad', c: 60 }, choir: { name: 'Choir', c: 62 }, brass: { name: 'Brass', c: 60 }, flute: { name: 'Flute', c: 76 }, lead: { name: 'Synth lead', c: 70 },
     organ: { name: 'Organ', c: 60 }, marimba: { name: 'Marimba', c: 67 }, bell: { name: 'Bells', c: 79 }, chip: { name: '8-bit', c: 72 } };
   const HUM_NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-  const HUM = { open: false, bars: 2, inst: 'piano', click: false, along: true, songStyle: 'pop', res: null, msg: '', stop: null, busy: false, src: null };
+  const HUM = { open: false, bars: 2, inst: 'piano', click: false, along: true, songStyle: 'pop', chorus: true, drop: null, res: null, msg: '', stop: null, busy: false, src: null };
   /** Resample to 11 025 Hz (the browser does the anti-alias filtering): plenty for a voice, and pitch tracking gets 16 times cheaper. */
   async function humResample(x, sr) {
     const R = 11025; const b = new AudioBuffer({ length: x.length, sampleRate: sr, numberOfChannels: 1 }); b.copyToChannel(x, 0);
@@ -4127,6 +4127,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function humProg(m) {
     const k = humKeyOf(m) || m.det; const sc = humScale(k); const snap = humSnapper(m); const ev = Math.max(2, m.every || 16);
     const tri = sc.map((r, i) => { const th = sc[(i + 2) % 7], fi = sc[(i + 4) % 7]; const i3 = (th - r + 12) % 12, i5 = (fi - r + 12) % 12; return { root: r, q: i5 === 6 ? 'dim' : i3 === 3 ? 'min' : 'maj', pcs: [r, th, fi], deg: i }; });
+    if (Array.isArray(m.prog) && m.prog.length) { const out = []; for (let a = 0, j = 0; a < m.steps; a += ev, j++) { const ch = tri[m.prog[j % m.prog.length]] || tri[0]; out.push({ s: a, l: Math.min(m.steps, a + ev) - a, root: ch.root, q: ch.q, ...humColor(sc, ch, m.color) }); } return out; }
     const prior = k[1] ? [0.3, -0.3, 0.1, 0.2, 0.15, 0.2, 0.15] : [0.3, 0.1, 0.0, 0.25, 0.25, 0.2, -0.3]; const out = []; let prev = null;
     for (let a = 0; a < m.steps; a += ev) {
       const b = Math.min(m.steps, a + ev); const w = Array(12).fill(0); let tot = 0;
@@ -4229,7 +4230,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const notes = (Array.isArray(m.notes) ? m.notes : []).slice(0, 512).map((q) => { const s0 = Math.round(dwNum(q && q.s, 0, steps - 1, 0)); return { s: s0, l: Math.round(dwNum(q && q.l, 1, steps - s0, 1)), f: dwNum(q && q.f, 20, 110, 60), v: dwNum(q && q.v, 0.1, 1, 0.8), ...(q && q.fix ? { fix: true } : {}) }; });
     const det = Array.isArray(m.det) ? [Math.round(dwNum(m.det[0], 0, 11, 0)), !!m.det[1]] : humKey(notes); const mode = ['notes', 'chords', 'roots'].includes(m.mode) ? m.mode : 'notes';
     return { title: String(m.title || 'Hummed melody').slice(0, 40), bpm: dwNum(m.bpm, 40, 240, 100), steps, notes, inst, oct: Math.round(dwNum(m.oct, -3, 3, 0)), key: /^(auto|chrom|\d{1,2}[Mm])$/.test(m.key) ? m.key : 'auto', det, mode,
-      every: Math.round(dwNum(m.every, 2, 64, 16)), color: ['tri', '7th', 'lush'].includes(m.color) ? m.color : 'tri', pat: HUM_PATS[m.pat] ? m.pat : 'block', ...(Number.isFinite(m.sh) ? { sh: Math.round(dwNum(m.sh, -48, 48, 0)) } : {}) };
+      every: Math.round(dwNum(m.every, 2, 64, 16)), color: ['tri', '7th', 'lush'].includes(m.color) ? m.color : 'tri', pat: HUM_PATS[m.pat] ? m.pat : 'block', ...(Array.isArray(m.prog) && m.prog.length ? { prog: m.prog.slice(0, 64).map((x) => Math.round(dwNum(x, 0, 6, 0))) } : {}), ...(Number.isFinite(m.sh) ? { sh: Math.round(dwNum(m.sh, -48, 48, 0)) } : {}) };
   }
   function dwMelSound(id, raw) {
     id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'hum-' + id; if (!id) return null; if (bySlug[slug]) return slug; const m = humClean(raw); if (!m || !m.notes.length) return null; const dur = m.steps * 15 / m.bpm;
@@ -4255,7 +4256,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const y = await humResample(x, sr); const tr = humTrack(y, 11025); const on = bbOnsets(x, sr).map((o) => o.t); const raw = humNotes(tr, on);
     const steps = Math.max(4, Math.round(bars * dwBarLen() * 4)); const notes = humQuantize(raw, bpm, t0, steps); if (!notes.length) return null; const split = humSplit(notes); const feel = notes.feel;
     return { title: 'Hummed melody', bpm, steps, notes: [...notes], key: 'auto', det: humKey(notes), split, splitOn: true, feel, take: { x, sr, t0 },
-      parts: { mel: { on: true, inst: HUM.inst, oct: 0 }, chd: { on: false, inst: HUM.inst === 'piano' ? 'strings' : 'piano', oct: 0, every: Math.round(dwBarLen() * 4), color: 'tri', pat: 'block' }, bas: { on: split != null, inst: 'bass', oct: 0 }, drm: { on: false, style: 'auto' }, voc: { on: false } } };
+      parts: { mel: { on: true, inst: HUM.inst, oct: 0 }, chd: { on: false, inst: HUM.inst === 'piano' ? 'strings' : 'piano', oct: 0, every: Math.round(dwBarLen() * 4), color: 'tri', pat: 'block' }, bas: { on: split != null, inst: 'bass', oct: 0 }, drm: { on: false, style: 'auto' }, voc: { on: false, tune: 'off', harm: 'off', dbl: false } } };
   }
   function humMsg(msg) { HUM.msg = msg; const n = $('#hum-status'); if (n) n.textContent = msg; }
   function humStopHear() { if (HUM.src) { try { HUM.src.stop(); } catch {} HUM.src = null; const b = $('[data-dw="humhear"]'); if (b) b.textContent = '▶ Hear it'; } }
@@ -4263,7 +4264,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     if (HUM.src) { humStopHear(); return; } const parts = humParts(d); const P = d.parts; const bp = P.drm.on ? humGroove(d, P.drm.style) : null; const voc = P.voc.on && d.take;
     if (!parts.length && !bp && !voc) { toast('Turn on at least one part first.'); return; } if (DW.playing) dwPause(); pvStop(); const bufs = await Promise.all(parts.map(humRender)); if (bp) bufs.push(await humBeatAudio(bp));
     const x = ac(); const n = Math.round(d.steps * 15 / d.bpm * 44100); const buf = x.createBuffer(2, n, 44100);
-    if (voc) { const { out, pre, sr } = humVoiceCut(d); const vb = x.createBuffer(1, out.length - Math.round(pre * sr), sr); vb.copyToChannel(out.subarray(Math.round(pre * sr)), 0); bufs.push(vb); }
+    if (voc) { const { out, pre, sr } = humVoiceCut(d); let vb = x.createBuffer(1, out.length - Math.round(pre * sr), sr); vb.copyToChannel(out.subarray(Math.round(pre * sr)), 0); const fx = humFxClean({ tune: P.voc.tune, harm: P.voc.harm, dbl: P.voc.dbl, key: humFxKeyStr(d) }); if (humFxActive(fx)) vb = await humVoiceFx(vb, fx); bufs.push(vb); }
     for (let c = 0; c < 2; c++) { const dd = new Float32Array(n); for (const b of bufs) { const s0 = b.getChannelData(Math.min(c, b.numberOfChannels - 1)); const k = b.sampleRate / 44100; for (let i = 0; i < n; i++) { const j = Math.floor(i * k) % s0.length; dd[i] += s0[j]; } } buf.copyToChannel(dd, c); } const pk = peakOf(buf); if (pk > 0.95) scaleBuf(buf, 0.95 / pk);
     const s0 = x.createBufferSource(); s0.buffer = buf; s0.loop = true; s0.connect(x.destination); s0.start(); HUM.src = s0;
     const b = $('[data-dw="humhear"]'); if (b) b.textContent = '■ Stop'; s0.stop(x.currentTime + Math.min(30, buf.duration * 4)); s0.onended = () => { if (HUM.src === s0) humStopHear(); };
@@ -4276,61 +4277,173 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const humGrooveOk = () => [8, 16].includes(Math.round(dwBarLen() * 4));
   const humAutoDrums = (d) => { const F = d.feel || {}; return F.shuffle || (F.swing || 0) > 15 ? 'lofi' : d.bpm < 80 ? 'halftime' : d.bpm >= 118 && (F.sync || 0) < 0.35 ? 'dance' : (F.dens || 0) > 6 && (F.sync || 0) > 0.4 ? 'rock' : 'pop'; };
   function humFeelText(d) { const F = d.feel; if (!F) return ''; const bits = [F.shuffle ? 'a shuffle' : F.swing > 15 ? `swung (${F.swing}%)` : 'straight', F.dens > 6 ? 'busy' : F.dens < 3 ? 'sparse' : 'steady', F.sync > 0.45 ? 'syncopated' : 'on the beat']; return `Your feel: ${bits.join(', ')}.`; }
-  /** A two-bar Sequencer beat: the style's backbeat, hats as busy as your melody, extra kicks where your melody leans, a shuffle or swing if you sang one, and a small fill. */
-  function humGroove(d, style) {
-    if (!humGrooveOk()) return null; const F = d.feel || { swing: 0, dens: 4, sync: 0, acc: Array(16).fill(0) }; if (style === 'auto') style = humAutoDrums(d); const N = 32;
+
+  // ---- a chorus: chords that lift away from the verse, and the melody moved up to fit them ----
+  const HUM_LIFT = { maj: [[3, 4, 0, 5], [0, 4, 5, 3], [5, 3, 0, 4], [3, 0, 4, 5]], min: [[5, 2, 6, 0], [5, 6, 0, 0], [2, 6, 3, 5], [3, 5, 6, 0]] };
+  /** Scale degrees for the chorus: the common progression that differs most from the verse's chords, preferring one that doesn't open on the verse's first chord. */
+  function humChorusProg(verse) {
+    const k = humKeyOf(verse) || verse.det; const sc = humScale(k); const vd = humProg(verse).map((ch) => sc.indexOf(ch.root)); let best = null, bv = -Infinity;
+    for (const c of HUM_LIFT[k[1] ? 'min' : 'maj']) { const pr = vd.map((_, j) => c[j % c.length]); const v = pr.reduce((a, x, j) => a + (x !== vd[j]), 0) + (pr[0] !== vd[0] ? 1.5 : 0); if (v > bv) { bv = v; best = pr; } }
+    return best;
+  }
+  /** The melody a third higher in the key, with the notes that land on strong beats (or ring long) moved to the nearest note of the chorus chord. */
+  function humLift(mel, prog) {
+    const k = humKeyOf(mel) || mel.det; const sc = humScale(k); const snap = humSnapper({ ...mel, key: mel.key === 'chrom' ? 'auto' : mel.key }); const pcOf = (x) => ((x % 12) + 12) % 12;
+    return mel.notes.map((q) => { const n = snap(q); let n2 = n; let c = 0; if (sc.includes(pcOf(n))) while (c < 2) { n2++; if (sc.includes(pcOf(n2))) c++; }
+      const ch = prog.find((x) => q.s >= x.s && q.s < x.s + x.l); if (ch && (q.s % 8 === 0 || q.l >= 4)) { const tones = ch.ivs.slice(0, 3).map((x) => (ch.root + x) % 12); let b = n2, bd = Infinity;
+        for (let x = n2 - 4; x <= n2 + 4; x++) { if (!tones.includes(pcOf(x))) continue; const dd = Math.abs(x - n2) + (x < n2 ? 0.1 : 0); if (dd < bd) { bd = dd; b = x; } } n2 = b; }
+      return { s: q.s, l: q.l, v: Math.min(1, q.v * 1.05), f: n2, fix: true }; });
+  }
+  const humDropOn = () => (HUM.drop == null ? HUM.songStyle === 'dance' : HUM.drop);
+  /** A two-bar Sequencer beat: the style's backbeat, hats as busy as your melody, extra kicks where your melody leans, a shuffle or swing if you sang one.
+   *  For a song section `sec` beats long it becomes a chain: a crash on the way in, the groove, and a fill at the end (or, with `build`, a snare build
+   *  that leaves the last beat empty for a drop). A chorus groove is busier, with open hats. */
+  function humGroove(d, style, o = {}) {
+    if (!humGrooveOk()) return null; const F0 = d.feel || { swing: 0, dens: 4, sync: 0, acc: Array(16).fill(0) }; if (style === 'auto') style = humAutoDrums(d); const N = 32;
+    const F = o.chorus ? { ...F0, dens: F0.dens * 1.6 + 3 } : F0;
     const kit = (HUM_KITS[style] || HUM_KITS.pop).map((sl, i) => (bySlug[sl] ? sl : HUM_KITS.pop[i]));
-    const L = () => ({ s: Array(N).fill('.'), p: {} }); const K = L(), S = L(), Hh = L(), O = L(); const put = (l, i, ch, vel) => { l.s[i] = ch; if (vel) l.p[i] = { vel }; };
+    const L = () => ({ s: Array(N).fill('.'), p: {} }); const K = L(), S = L(), Hh = L(), O = L(); const put = (l, i, ch, vel) => { l.s[i] = ch; if (vel) l.p[i] = { vel }; else delete l.p[i]; };
     const acc = F.acc || Array(16).fill(0); const am = Math.max(...acc, 1e-6); const lean = [3, 6, 7, 10, 11, 14].filter((i) => acc[i] / am >= 0.55).sort((a, b) => acc[b] - acc[a]).slice(0, 2);
-    for (let bar = 0; bar < 2; bar++) { const o = bar * 16;
-      if (style === 'dance') { [0, 4, 8, 12].forEach((i) => put(K, o + i, 'X')); [4, 12].forEach((i) => put(S, o + i, 'X')); [2, 6, 10, 14].forEach((i) => put(O, o + i, 'x', 70)); for (let i = 0; i < 16; i += 4) put(Hh, o + i, 'x', 45); }
-      else if (style === 'halftime') { put(K, o, 'X'); if (lean[0] != null) put(K, o + lean[0], 'x', 75); put(S, o + 8, 'X'); for (let i = 0; i < 16; i += F.dens > 5 ? 1 : 2) put(Hh, o + i, 'x', i % 4 === 0 ? 70 : i % 2 ? 35 : 50); }
-      else { put(K, o, 'X'); put(K, o + 8, style === 'ballad' ? 'x' : 'X', style === 'ballad' ? 60 : 0); if (style !== 'ballad') for (const i of lean) if (i !== 8) put(K, o + i, 'x', 72);
-        [4, 12].forEach((i) => put(S, o + i, 'X', style === 'ballad' ? 60 : 0)); if ((style === 'pop' || style === 'lofi') && F.sync > 0.35) put(S, o + (bar ? 15 : 7), 'x', 32);
-        if (F.shuffle) for (let i = 0; i < 16; i += 4) { put(Hh, o + i, 'x', 70); put(Hh, o + i + 3, 'x', 45); }
-        else { const st16 = style !== 'ballad' && style !== 'lofi' && F.dens > 6; for (let i = 0; i < 16; i += st16 ? 1 : 2) put(Hh, o + i, 'x', style === 'ballad' ? (i % 4 ? 28 : 45) : i % 4 === 0 ? 75 : i % 2 ? 38 : 50); }
-        if (bar === 1 && (style === 'pop' || style === 'rock')) { put(S, o + 13, 'x', 50); put(S, o + 15, 'x', 70); } }
+    const soft = style === 'ballad' && !o.chorus;
+    for (let bar = 0; bar < 2; bar++) { const o2 = bar * 16;
+      if (style === 'dance') { [0, 4, 8, 12].forEach((i) => put(K, o2 + i, 'X')); [4, 12].forEach((i) => put(S, o2 + i, 'X')); [2, 6, 10, 14].forEach((i) => put(O, o2 + i, 'x', 70)); for (let i = 0; i < 16; i += o.chorus ? 1 : 4) if (O.s[o2 + i] === '.') put(Hh, o2 + i, 'x', i % 4 ? 30 : 45); }
+      else if (style === 'halftime') { put(K, o2, 'X'); if (lean[0] != null) put(K, o2 + lean[0], 'x', 75); put(S, o2 + 8, 'X'); for (let i = 0; i < 16; i += F.dens > 5 ? 1 : 2) put(Hh, o2 + i, 'x', i % 4 === 0 ? 70 : i % 2 ? 35 : 50); }
+      else { put(K, o2, 'X'); put(K, o2 + 8, soft ? 'x' : 'X', soft ? 60 : 0); if (style !== 'ballad') for (const i of lean) if (i !== 8) put(K, o2 + i, 'x', 72);
+        [4, 12].forEach((i) => put(S, o2 + i, 'X', soft ? 60 : 0)); if ((style === 'pop' || style === 'lofi') && F.sync > 0.35) put(S, o2 + (bar ? 15 : 7), 'x', 32);
+        if (F.shuffle) for (let i = 0; i < 16; i += 4) { put(Hh, o2 + i, 'x', 70); put(Hh, o2 + i + 3, 'x', 45); }
+        else { const st16 = style !== 'ballad' && style !== 'lofi' && F.dens > 6; for (let i = 0; i < 16; i += st16 ? 1 : 2) put(Hh, o2 + i, 'x', soft ? (i % 4 ? 28 : 45) : i % 4 === 0 ? 75 : i % 2 ? 38 : 50); }
+        if (o.chorus) { put(O, o2 + 14, 'x', 60); Hh.s[o2 + 14] = '.'; delete Hh.p[o2 + 14]; } }
     }
-    for (const l of [K, S, Hh, O]) l.s = l.s.join('');
-    const tracks = [{ slug: kit[0], pats: { A: K }, vol: 0.9 }, { slug: kit[1], pats: { A: S }, vol: 0.8, send: 12 }, { slug: kit[2], pats: { A: Hh }, vol: style === 'ballad' ? 0.45 : 0.55, choke: 1 }];
-    if (O.s.includes('x')) tracks.push({ slug: bySlug['drumhit-hat-1-0'] ? 'drumhit-hat-1-0' : kit[2], pats: { A: O }, vol: 0.5, choke: 1 });
-    return cleanPattern({ title: `${HUM_DRUMS[style].replace(/ \(.*/, '')} groove`, bpm: Math.max(60, Math.min(200, Math.round(d.bpm))), swing: F.shuffle ? 0 : style === 'lofi' ? Math.max(25, F.swing) : Math.min(30, F.swing), steps: N, tracks });
+    const A = { K, S, Hh, O, C: L(), T1: L(), T2: L() };
+    const copy = (b) => Object.fromEntries(Object.entries(b).map(([k, l]) => [k, { s: [...l.s], p: JSON.parse(JSON.stringify(l.p)) }]));
+    const clr = (b, a, z) => { for (const k of ['K', 'S', 'Hh', 'O']) for (let i = a; i < z; i++) { b[k].s[i] = '.'; delete b[k].p[i]; } };
+    const nb = o.sec && Math.round(o.sec) % 8 === 0 ? Math.min(16, Math.round(o.sec) / 8) : 0; let banks = { A }, chain = 'A';
+    if (nb) {
+      const B = copy(A);
+      if (o.build) { clr(B, 0, 32); for (let i = 0; i < 28; i += 4) put(B.K, i, 'X'); for (let i = 0; i < 16; i += 2) put(B.Hh, i, 'x', 40);
+        for (let i = 0; i < 16; i += 4) put(B.S, i, 'x', 45 + i); for (let i = 16; i < 24; i += 2) put(B.S, i, 'x', 60 + (i - 16) * 2); for (let i = 24; i < 28; i++) put(B.S, i, 'x', 82 + (i - 24) * 6); }
+      else if (style === 'ballad') { clr(B, 28, 32); put(B.T1, 28, 'x', 55); put(B.T2, 30, 'x', 62); }
+      else { clr(B, 24, 32); [55, 60, 66, 72].forEach((v, j) => put(B.S, 24 + j, 'x', v)); put(B.K, 24, 'X'); put(B.T1, 28, 'x', 80); put(B.T1, 29, 'x', 82); put(B.T2, 30, 'x', 90); put(B.T2, 31, 'x', 96); }
+      if (nb === 1) { put(B.C, 0, 'X'); banks = { A: B }; } else { const Cb = copy(A); put(Cb.C, 0, 'X'); banks = { A, B, C: Cb }; chain = 'C' + 'A'.repeat(nb - 2) + 'B'; }
+    }
+    const lanes = { K: [kit[0], { vol: 0.9 }], S: [kit[1], { vol: 0.8, send: 12 }], Hh: [kit[2], { vol: style === 'ballad' ? 0.45 : 0.55, choke: 1 }], O: ['drumhit-hat-1-0', { vol: 0.5, choke: 1 }],
+      C: ['drumhit-cymbal-0-1', { vol: 0.5, send: 15 }], T1: ['drumhit-tom-1-1', { vol: 0.75, send: 10 }], T2: ['drumhit-tom-3-2', { vol: 0.8, send: 10 }] };
+    const tracks = []; for (const [k, [slug, opt]] of Object.entries(lanes)) { if (!bySlug[slug]) continue; const pats = {}; let any = false;
+      for (const [bn, b] of Object.entries(banks)) { pats[bn] = { s: b[k].s.join(''), p: b[k].p }; if (/[xX]/.test(pats[bn].s)) any = true; } if (any) tracks.push({ slug, pats, ...opt }); }
+    const nm = HUM_DRUMS[style].replace(/ \(.*/, '');
+    return cleanPattern({ title: `${nm} ${o.chorus ? 'chorus' : nb ? 'verse' : 'groove'}`, bpm: Math.max(60, Math.min(200, Math.round(d.bpm))), swing: F.shuffle ? 0 : style === 'lofi' ? Math.max(25, F.swing) : Math.min(30, F.swing), steps: N, tracks, chain, song: !!nb && nb > 1, cur: 'A' });
   }
   async function humBeatAudio(bp) { const saved = pat; let total; try { pat = bp; total = seqEvents(1).total; } finally { pat = saved; } return dwBeatBuf({ pat: bp, n: Math.round(total * 44100) }); }
+  // ---- voice effects: tune toward the key, add harmonies, double. The recording stays as it was; the effects are applied when it loads. ----
+  const HUM_TUNE = { off: 'No tuning', soft: 'Natural tuning', hard: 'Hard tuning (robotic)' };
+  const HUM_HARM = { off: 'No harmony', up3: 'Harmony a third above', down3: 'Harmony a third below', down5: 'Harmony a fifth below', choir: 'Third above and fifth below' };
+  function humFxClean(fx) {
+    if (!fx || typeof fx !== 'object') return null; const key = /^\d{1,2}[Mm]$/.test(fx.key) && +fx.key.slice(0, -1) < 12 ? fx.key : 'auto';
+    const o = { tune: HUM_TUNE[fx.tune] ? fx.tune : 'off', harm: HUM_HARM[fx.harm] ? fx.harm : 'off', dbl: !!fx.dbl, key }; return o.tune === 'off' && o.harm === 'off' && !o.dbl && key === 'auto' ? null : o;
+  }
+  const humFxActive = (fx) => !!fx && (fx.tune !== 'off' || fx.harm !== 'off' || fx.dbl);
+  /** The pitch of a voice, frame by frame (MIDI note numbers, NaN where it isn't singing), median-smoothed. */
+  async function humPitchFrames(x, sr) {
+    const R = 11025; const T = humTrack(await humResample(x, sr), R); const n = T.f.length; let pk = 0; for (const r of T.rms) pk = Math.max(pk, r);
+    const raw = new Float32Array(n).fill(NaN); for (let k = 0; k < n; k++) if (T.ap[k] < 0.2 && T.rms[k] > pk * 0.06 && T.f[k] > 65 && T.f[k] < 1050) raw[k] = 69 + 12 * Math.log2(T.f[k] / 440);
+    const mid = new Float32Array(n).fill(NaN); for (let k = 0; k < n; k++) { if (Number.isNaN(raw[k])) continue; const w = []; for (let j = k - 2; j <= k + 2; j++) if (j >= 0 && j < n && !Number.isNaN(raw[j])) w.push(raw[j]); mid[k] = humMed(w); }
+    return { mid, hop: T.hop, lag: T.lag };
+  }
+  /** How far to move each frame, in semitones: to the nearest note of the key (natural keeps your vibrato and slides, hard flattens them),
+   *  then `steps` notes of the scale up or down for a harmony. Natural compares a ~210 ms average with the note, longer than a vibrato cycle, so the vibrato stays. With tuning off, a harmony keeps your own intonation. */
+  function humTuneCurve(pf, k, mode, steps) {
+    const sc = humScale(k); const pcIn = (x) => sc.includes(((x % 12) + 12) % 12); const n = pf.mid.length; const out = new Float32Array(n).fill(NaN); const avg = new Float32Array(n).fill(NaN);
+    for (let i = 0; i < n; i++) { if (Number.isNaN(pf.mid[i])) continue; let a = 0, c = 0; for (let j = Math.max(0, i - 18); j <= Math.min(n - 1, i + 18); j++) if (!Number.isNaN(pf.mid[j])) { a += pf.mid[j]; c++; } avg[i] = a / c; }
+    const near = (m) => { let b = Math.round(m), bd = Infinity; for (let x = Math.round(m) - 2; x <= Math.round(m) + 2; x++) if (pcIn(x) && Math.abs(x - m) < bd) { bd = Math.abs(x - m); b = x; } return b; };
+    const step = (t, s) => { let x = t, c = 0; const d = Math.sign(s); while (c < Math.abs(s)) { x += d; if (pcIn(x)) c++; } return x; };
+    let cur = null, sm = null;
+    for (let i = 0; i < n; i++) { const m = pf.mid[i]; if (Number.isNaN(m)) { cur = null; sm = null; continue; } const ref = mode === 'hard' ? m : avg[i]; if (cur == null || Math.abs(ref - cur) > 0.62) cur = near(ref);
+      const tgt = step(cur, steps); const v = mode === 'off' ? tgt - cur : tgt - ref; sm = sm == null || mode === 'hard' ? v : sm + (v - sm) * 0.35; out[i] = sm; }
+    return out;
+  }
+  /** Pitch shifting that keeps the timing and the voice's character: grains two periods long, cut at each period of the voice and laid down closer
+   *  together (higher) or further apart (lower). Where the voice isn't singing the grains pass through unchanged (or, for a harmony, are left out). */
+  function humPsola(x, sr, pf, shift, o = {}) {
+    const N = x.length; const fr = (i) => Math.max(0, Math.min(pf.mid.length - 1, Math.round((i / sr - pf.lag) / pf.hop))); const hz = (i) => { const m = pf.mid[fr(i)]; return Number.isNaN(m) ? 0 : 440 * 2 ** ((m - 69) / 12); };
+    const marks = [], per = [], vo = []; let i = 0;
+    while (i < N) { const f = hz(i); const P = f ? sr / f : sr / 140; let m = Math.round(i);
+      if (f) { let bv = -Infinity; const r = Math.round(P * 0.2); for (let k = Math.max(0, m - r); k <= Math.min(N - 1, m + r); k++) if (x[k] > bv) { bv = x[k]; m = k; } }
+      if (marks.length && m <= marks[marks.length - 1]) m = marks[marks.length - 1] + 1; marks.push(m); per.push(P); vo.push(!!f); i = m + P; }
+    const y = new Float32Array(N), w = new Float32Array(N); let ts = marks[0] || 0, j = 0; const det = o.det || 0;
+    while (ts < N && marks.length) { while (j + 1 < marks.length && Math.abs(marks[j + 1] - ts) <= Math.abs(marks[j] - ts)) j++;
+      const P = per[j]; const sh = vo[j] ? shift[fr(ts)] : NaN; const r = vo[j] ? 2 ** (((Number.isNaN(sh) ? 0 : sh) + det) / 12) : 1; const L = Math.max(8, Math.round(P)); const c = marks[j]; const t0 = Math.round(ts); const g = vo[j] || !o.voicedOnly ? 1 : 0;
+      for (let k = -L; k <= L; k++) { const a = c + k, b = t0 + k; if (a < 0 || a >= N || b < 0 || b >= N) continue; const h = 0.5 + 0.5 * Math.cos(Math.PI * k / L); y[b] += g * x[a] * h; w[b] += h; }
+      ts += P / r; }
+    for (let k = 0; k < N; k++) y[k] /= Math.max(w[k], 0.6); return y;
+  }
+  /** A recording with its voice effects: tuned lead in the middle, harmonies to the sides, doubles wide. Comes back at the recording's own peak level. */
+  async function humVoiceFx(buf, fx, s) {
+    const sr = buf.sampleRate; const x = buf.getChannelData(0); const pf = await humPitchFrames(x, sr);
+    let k = fx.key === 'auto' ? null : [+fx.key.slice(0, -1), fx.key.endsWith('m')]; if (!k) { const ns = []; for (const m of pf.mid) if (!Number.isNaN(m)) ns.push({ f: m, l: 1 }); k = ns.length ? humKey(ns) : [0, false]; } if (s) s.fxDet = k;
+    const main = fx.tune === 'off' ? null : humTuneCurve(pf, k, fx.tune, 0); const voices = [[main ? humPsola(x, sr, pf, main) : x, 0, 1]];
+    for (const [st, pan] of { up3: [[2, -0.45]], down3: [[-2, 0.45]], down5: [[-4, 0.45]], choir: [[2, -0.5], [-4, 0.5]] }[fx.harm] || []) voices.push([humPsola(x, sr, pf, humTuneCurve(pf, k, fx.tune, st), { voicedOnly: true }), pan, 0.5]);
+    if (fx.dbl) { const base = main || new Float32Array(pf.mid.length).fill(0); for (const [det, pan, ms] of [[0.1, -0.75, 0.017], [-0.1, 0.75, 0.029]]) { const z = humPsola(x, sr, pf, base, { det }); const dl = Math.round(ms * sr); const zz = new Float32Array(z.length); zz.set(z.subarray(0, z.length - dl), dl); voices.push([zz, pan, 0.42]); } }
+    const n = x.length; const Lc = new Float32Array(n), Rc = new Float32Array(n);
+    for (const [v, pan, g] of voices) { const gl = g * Math.cos((pan + 1) * Math.PI / 4) * Math.SQRT2, gr = g * Math.sin((pan + 1) * Math.PI / 4) * Math.SQRT2; for (let i = 0; i < n; i++) { Lc[i] += v[i] * gl; Rc[i] += v[i] * gr; } }
+    let pin = 0, po = 0; for (let i = 0; i < n; i++) { pin = Math.max(pin, Math.abs(x[i])); po = Math.max(po, Math.abs(Lc[i]), Math.abs(Rc[i])); } const g = po > 1e-6 ? pin / po : 1;
+    const out = ac().createBuffer(2, n, sr); for (const [c, d] of [[0, Lc], [1, Rc]]) { for (let i = 0; i < n; i++) d[i] *= g; out.copyToChannel(d, c); } return out;
+  }
+  const humFxKeyStr = (d) => { const k = humKeyOf(d) || d.det; return `${k[0]}${k[1] ? 'm' : 'M'}`; };
+  function humFxCtl(s) {
+    const fx = s.fx || { tune: 'off', harm: 'off', dbl: false, key: 'auto' }; const at = `data-id="${s.rec}"`; const opt = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}"${v === k ? ' selected' : ''}>${n}</option>`).join('');
+    const keys = []; for (let r = 0; r < 12; r++) for (const mi of [false, true]) keys.push([`${r}${mi ? 'm' : 'M'}`, humKeyName([r, mi])]);
+    return `<label class="hint">Voice <select data-dwvfx="tune" ${at} aria-label="Tuning">${opt(HUM_TUNE, fx.tune)}</select></label><select data-dwvfx="key" ${at} aria-label="Key for tuning and harmony"><option value="auto">Key: ${s.fxDet && fx.key === 'auto' ? `found ${humKeyName(s.fxDet)}` : 'find it'}</option>${keys.map(([k, n]) => `<option value="${k}"${fx.key === k ? ' selected' : ''}>In ${n}</option>`).join('')}</select>
+      <select data-dwvfx="harm" ${at} aria-label="Harmony">${opt(HUM_HARM, fx.harm)}</select><label class="hint"><input type="checkbox" data-dwvfx="dbl" ${at}${fx.dbl ? ' checked' : ''}> Double</label>`;
+  }
   // ---- your own voice, kept as a recording on its own track ----
   function humVoiceCut(d) { const T = d.take; const pre = Math.min(0.25, Math.max(0, T.t0)); const a = Math.round((T.t0 - pre) * T.sr); const n = Math.round((pre + d.steps * 15 / d.bpm) * T.sr); const out = new Float32Array(n); out.set(T.x.subarray(Math.max(0, a), Math.min(T.x.length, a + n))); return { out, pre, sr: T.sr }; }
   async function humVoiceSound(d) {
-    const { out, pre, sr } = humVoiceCut(d); const id = dwUid(); const meta = { title: 'Your voice', dur: out.length / sr };
+    const { out, pre, sr } = humVoiceCut(d); const id = dwUid(); const V = d.parts.voc; const fx = humFxClean({ tune: V.tune, harm: V.harm, dbl: V.dbl, key: humFxKeyStr(d) }); const meta = { title: 'Your voice', dur: out.length / sr, ...(fx ? { fx } : {}) };
     try { await dwRecPut(id, { sr, ch: [out] }); } catch { toast('Couldn’t keep your voice in this browser. Export the song now so you don’t lose it.'); }
-    DW.p.recs[id] = meta; const slug = dwRecSound(id, meta); const b = ac().createBuffer(1, out.length, sr); b.copyToChannel(out, 0); dwBufs.set(slug, b); return { slug, pre };
+    DW.p.recs[id] = meta; const slug = dwRecSound(id, meta); const b = ac().createBuffer(1, out.length, sr); b.copyToChannel(out, 0); dwBufs.set(slug, humFxActive(fx) ? await humVoiceFx(b, fx, bySlug[slug]) : b); return { slug, pre };
   }
   const HUM_STYLES = { pop: { name: 'Pop', chd: ['piano', 'tri', 'pulse'], bas: 'synbass', drm: 'pop', mel: 'lead' }, lofi: { name: 'Lo-fi', chd: ['epiano', 'lush', 'block'], bas: 'bass', drm: 'lofi', mel: 'bell' },
     rock: { name: 'Rock', chd: ['guitar', 'tri', 'strum'], bas: 'bass', drm: 'rock', mel: 'lead' }, ballad: { name: 'Ballad', chd: ['strings', '7th', 'block'], bas: 'bass', drm: 'ballad', mel: 'piano' },
     dance: { name: 'Dance', chd: ['pad', 'lush', 'pulse'], bas: 'synbass', drm: 'dance', mel: 'lead' } };
-  /** Puts a draft into the song. With `song`, as an arrangement: an intro of chords, a verse with everything, and an outro that fades. */
+  /** Puts a draft into the song. As a song: an intro of chords, a verse, a chorus with its own chords (melody lifted, drums busier) and a fading outro,
+   *  with a crash and a fill at each change, and optionally a snare build and a beat of silence before the chorus. */
   async function humCommit(d, song) {
-    const P = d.parts; const items = humParts(d).map((m) => ({ kind: m.mode === 'chords' ? 'chords' : m.mode === 'roots' || m.title === 'Hummed bass' ? 'bass' : 'melody', m }));
-    if (P.drm.on) { const bp = humGroove(d, P.drm.style); if (bp) items.push({ kind: 'drums', bp }); } if (P.voc.on && d.take) items.push({ kind: 'voice' });
+    const P = d.parts; const parts = humParts(d); const kindOf = (m) => (m.mode === 'chords' ? 'chords' : m.mode === 'roots' || m.title === 'Hummed bass' ? 'bass' : 'melody');
+    const items = parts.map((m) => ({ kind: kindOf(m), m })); if (P.drm.on && humGrooveOk()) items.push({ kind: 'drums' }); if (P.voc.on && d.take) items.push({ kind: 'voice' });
     if (!items.length) { toast('Turn on at least one part first.'); return; } humStopHear();
     const BL = dwBarLen(); const at = d.at != null ? d.at : Math.floor(DW.pos / BL + 1e-6) * BL; const Lb = d.steps / 4; const U = Lb < 4 * BL ? Math.ceil(4 * BL / Lb) * Lb : Lb;
-    const plan = song ? { chords: [0, 4 * U], drums: [U, 2 * U], bass: [U, 2 * U], melody: [U, 3 * U], voice: [U, 2 * U] } : null; const done = []; let sel = null; let full = false;
+    const chorus = !!(song && HUM.chorus); const drop = chorus && humDropOn();
+    const S = !song ? { main: [0, U] } : chorus ? { intro: [0, U], verse: [U, 2 * U], chorus: [3 * U, 2 * U], outro: [5 * U, U] } : { intro: [0, U], verse: [U, 2 * U], outro: [3 * U, U] };
+    const PLAYS = { chords: ['intro', 'verse', 'chorus', 'outro'], melody: ['verse', 'chorus', 'outro'], bass: ['verse', 'chorus'], drums: ['verse', 'chorus'], voice: ['verse'] };
+    const NAMES = { intro: 'Intro', verse: 'Verse', chorus: 'Chorus', outro: 'Outro' };
+    const base = { bpm: d.bpm, steps: d.steps, key: d.key, det: d.det, notes: d.notes, mode: 'chords', every: P.chd.every || 16, color: P.chd.color || 'tri', inst: P.chd.inst, oct: 0, pat: 'block' };
+    const cprog = chorus ? humChorusProg(base) : null; const cchords = cprog ? humProg({ ...base, prog: cprog }) : null; const LIFT_PAT = { block: 'pulse', broken: 'arp', arp: 'updown' };
+    const variant = (m, sk) => { if (sk !== 'chorus' || !cprog) return m; if (m.mode === 'chords') return { ...m, title: 'Chorus chords', prog: cprog, pat: LIFT_PAT[m.pat] || m.pat };
+      if (m.mode === 'roots' || m.title === 'Hummed bass') return { ...base, title: 'Chorus bass', mode: 'roots', inst: m.inst, oct: m.oct, prog: cprog };
+      return { ...m, title: 'Chorus melody', notes: humLift(m, cchords), sh: m.sh }; };
+    const done = []; let sel = null, full = false; const cache = new Map(); let voice = null;
     dwSnap(); DW.batch = true;
     try { for (const it of items) {
       let t = DW.p.tracks.find((x) => !DW.p.clips.some((c) => c.tr === x.id)); if (!t) { if (DW.p.tracks.length >= DW_MAX_TRACKS) { full = true; break; } t = dwTrack(DW.p.tracks.length); DW.p.tracks.push(t); DW.g = null; }
-      let slug, name, pre = 0;
-      if (it.m) { const id = dwUid(); DW.p.mels[id] = humClean(it.m); slug = dwMelSound(id, DW.p.mels[id]); name = HUM_INST[it.m.inst].name; }
-      else if (it.kind === 'drums') { const id = dwUid(); slug = dwBeatSound(id, it.bp); if (slug) DW.p.beats[id] = { pat: bySlug[slug].pat }; name = 'Drums'; }
-      else { const v = await humVoiceSound(d); slug = v.slug; pre = v.pre; name = 'Your voice'; }
-      if (!slug) continue; if (/^Track \d+$/.test(t.name)) t.name = name; t.rev = { chords: 0.25, melody: 0.18, voice: 0.15, drums: 0.06, bass: 0 }[it.kind];
-      const [a, len] = plan ? plan[it.kind] : [0, U];
-      if (it.kind === 'voice') { for (let x = a; x < a + len - 1e-6; x += Lb) { const c = dwAddClip(slug, t.id, at + x, true); if (c) { c.fit = false; c.off = pre; c.len = Lb; sel = sel || c.id; } } }
-      else { const c = dwAddClip(slug, t.id, at + a, true); if (c) { c.len = len; if (plan && a + len >= 4 * U - 1e-6) c.fo = Math.min(len, U); sel = sel || c.id; } }
-      done.push(`${it.kind}${it.m ? ' on ' + HUM_INST[it.m.inst].name : ''}`);
+      let name = '';
+      for (const sk of song ? PLAYS[it.kind].filter((k) => S[k]) : ['main']) {
+        const [a, len] = S[sk]; const L = drop && sk === 'verse' && it.kind !== 'drums' ? len - 1 : len; let slug = null, pre = 0;
+        if (it.kind === 'voice') { if (!voice) voice = await humVoiceSound(d); slug = voice.slug; pre = voice.pre; name = 'Your voice'; }
+        else if (it.kind === 'drums') { const o = song ? { sec: len, chorus: sk === 'chorus', build: drop && sk === 'verse' } : {}; const ck = 'drums' + JSON.stringify(o); slug = cache.get(ck);
+          if (!slug) { const bp = humGroove(d, P.drm.style, o); const id = dwUid(); slug = bp && dwBeatSound(id, bp); if (slug) { DW.p.beats[id] = { pat: bySlug[slug].pat }; cache.set(ck, slug); } } name = 'Drums'; }
+        else { const m = variant(it.m, sk); const ck = it.kind + (m === it.m ? '' : ':chorus'); slug = cache.get(ck); if (!slug) { const id = dwUid(); DW.p.mels[id] = humClean(m); slug = dwMelSound(id, DW.p.mels[id]); cache.set(ck, slug); } name = HUM_INST[it.m.inst].name; }
+        if (!slug) continue;
+        if (it.kind === 'voice') { for (let x = a; x < a + L - 1e-6; x += Lb) { const c = dwAddClip(slug, t.id, at + x, true); if (c) { c.fit = false; c.off = pre; c.len = Math.min(Lb, a + L - x); sel = sel || c.id; } } }
+        else { const c = dwAddClip(slug, t.id, at + a, true); if (c) { c.len = L; if (sk === 'outro') c.fo = L; sel = sel || c.id; } }
+      }
+      if (!name) continue; if (/^Track \d+$/.test(t.name)) t.name = name; t.rev = { chords: 0.25, melody: 0.18, voice: 0.15, drums: 0.06, bass: 0 }[it.kind]; done.push(`${it.kind}${it.m ? ' on ' + HUM_INST[it.m.inst].name : ''}`);
     } } finally { DW.batch = false; }
     if (!done.length) { toast('The Studio holds 16 tracks. Clear one first.'); return; }
-    if (song) { for (const [b, n] of [[at, 'Intro'], [at + U, 'Verse'], [at + 3 * U, 'Outro']]) if (!DW.p.marks.some(([x]) => Math.abs(x - b) < 1e-6)) DW.p.marks.push([b, n]); DW.p.marks.sort((x, y) => x[0] - y[0]); }
+    if (song) { for (const [k, [a]] of Object.entries(S)) { const b = at + a; if (!DW.p.marks.some(([x]) => Math.abs(x - b) < 1e-6)) DW.p.marks.push([b, NAMES[k]]); } DW.p.marks.sort((x, y) => x[0] - y[0]); }
+    const total = Object.values(S).reduce((mx, [a, l]) => Math.max(mx, a + l), 0);
     DW.sel = sel; HUM.open = false; HUM.res = null; HUM.msg = ''; dwSave(); renderDaw(); DW.pos = at; dwTick();
-    toast(`${song ? `Made a ${Math.round(4 * U / BL)}-bar song: ` : 'Added '}${done.join(', ')}${full ? ' (no room for the rest: the Studio holds 16 tracks)' : ''}.${song ? ' Press play!' : ' Change instruments or edit notes from each clip.'}`);
+    toast(song ? `Made a ${Math.round(total / BL)}-bar song: ${Object.keys(S).map((k) => NAMES[k]).join(', ')}${cprog ? `, with ${humProg({ ...base, prog: cprog }).map(humChordName).join(' · ')} in the chorus` : ''}${drop ? ' and a drop into it' : ''}.${full ? ' (No room for every part: the Studio holds 16 tracks.)' : ''} Press play!`
+      : `Added ${done.join(', ')}${full ? ' (no room for the rest: the Studio holds 16 tracks)' : ''}. Change instruments or edit notes from each clip.`);
   }
   function humRefreshDraft() { const was = !!HUM.src; humStopHear(); dwPart('dw-hum', dwHumHtml()); if (was && HUM.res) humHear(HUM.res); }
   function humDone(d, how) {
@@ -4430,8 +4543,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
           ${row('bas', 'Bass', '', sp != null ? 'your low notes' : 'plays the root of each chord')}
           ${d.split != null ? `<label class="hint"><input type="checkbox" data-dwhum="split"${d.splitOn ? ' checked' : ''}> Low notes are the bass, high notes the melody (split near ${HUM_NOTE[((Math.round(d.split) % 12) + 12) % 12]}${Math.floor(Math.round(d.split) / 12) - 1})</label>` : ''}</div>
           ${row('drm', 'Drums', humGrooveOk() ? `<select data-dwhum="style" data-p="drm" aria-label="Drum style">${Object.entries(HUM_DRUMS).map(([k, n]) => `<option value="${k}"${P.drm.style === k ? ' selected' : ''}>${k === 'auto' ? `${n}: ${HUM_DRUMS[humAutoDrums(d)].replace(/ \(.*/, '')}` : n}</option>`).join('')}</select>` : '', humGrooveOk() ? humFeelText(d) : 'Drum grooves need 4/4 or 2/4 for now.')}
-          <div class="humpart${P.voc.on ? '' : ' off'}"><label class="humon"><input type="checkbox" data-dwhum="on" data-p="voc"${P.voc.on ? ' checked' : ''}${d.take ? '' : ' disabled'}> <b>Your voice</b></label><span class="hint">${d.take ? 'Keeps your own recording on its own track, so sung words stay in the song.' : 'Only for takes recorded or uploaded here.'}</span></div>
-        <div class="seqtools humsong"><label class="hint">Style <select data-dwhum="song">${Object.entries(HUM_STYLES).map(([k, v]) => `<option value="${k}"${HUM.songStyle === k ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label><button class="btn primary" type="button" data-dw="humsong" title="Melody, chords, bass and drums, arranged with an intro, a verse and an outro">✨ Make a song</button><span class="hint">One tap: chords, bass and drums around your melody, arranged with an intro and an outro.</span></div>
+          <div class="humpart${P.voc.on ? '' : ' off'}"><label class="humon"><input type="checkbox" data-dwhum="on" data-p="voc"${P.voc.on ? ' checked' : ''}${d.take ? '' : ' disabled'}> <b>Your voice</b></label>${d.take ? `<select data-dwhum="vtune" data-p="voc" aria-label="Tuning">${Object.entries(HUM_TUNE).map(([k, n]) => `<option value="${k}"${P.voc.tune === k ? ' selected' : ''}>${n}</option>`).join('')}</select><select data-dwhum="vharm" data-p="voc" aria-label="Harmony">${Object.entries(HUM_HARM).map(([k, n]) => `<option value="${k}"${P.voc.harm === k ? ' selected' : ''}>${n}</option>`).join('')}</select><label class="hint"><input type="checkbox" data-dwhum="vdbl" data-p="voc"${P.voc.dbl ? ' checked' : ''}> Double</label>` : ''}<span class="hint">${d.take ? 'Keeps your own recording on its own track, so sung words stay in the song. Tuning and harmonies follow the key under Notes.' : 'Only for takes recorded or uploaded here.'}</span></div>
+        <div class="seqtools humsong"><label class="hint">Style <select data-dwhum="song">${Object.entries(HUM_STYLES).map(([k, v]) => `<option value="${k}"${HUM.songStyle === k ? ' selected' : ''}>${v.name}</option>`).join('')}</select></label><label class="hint"><input type="checkbox" data-dwhum="chorus"${HUM.chorus ? ' checked' : ''}> With a chorus</label><label class="hint"><input type="checkbox" data-dwhum="drop"${humDropOn() ? ' checked' : ''}${HUM.chorus ? '' : ' disabled'}> Build and drop</label><button class="btn primary" type="button" data-dw="humsong" title="Melody, chords, bass and drums, arranged into sections">✨ Make a song</button><span class="hint">One tap: chords, bass and drums around your melody, arranged as an intro, a verse${HUM.chorus ? ', a chorus with new chords' : ''} and an outro, with drum fills between them.</span></div>
         <div class="seqtools"><label class="hint">Notes ${humKeySel(d, 'data-dwhum="key"')}</label><button class="btn" type="button" data-dw="humhear">▶ Hear it</button><button class="btn" type="button" data-dw="humadd">Add these parts</button><button class="btn" type="button" data-dw="hummidi">MIDI file</button></div></div>`; }
     return `<div class="seqbar humbox" role="region" aria-label="Hum a loop"><div class="humhead"><span class="lbl">🎤 Hum a loop</span><span class="hint">Hum, sing or whistle at ${Math.round(dwBpmAt(DW.pos))} BPM after one bar of clicks. SoundWell finds the notes and plays them on any instrument, with chords and a bass if you like. Sing “da da da” to repeat a note; sing low and high notes in one take for a bass and a melody.</span></div>
       <div class="seqtools"><label class="hint">Length <select data-dwhum="bars">${[1, 2, 4].map((b) => `<option value="${b}"${HUM.bars === b ? ' selected' : ''}>${b} bar${b > 1 ? 's' : ''}</option>`).join('')}</select></label>
@@ -4449,7 +4562,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   async function dwRecGet(id) { const db = await dwDB(); return new Promise((res, rej) => { const q = db.transaction('recs').objectStore('recs').get(id); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
   async function dwRecBuf(s) {
     const v = await dwRecGet(s.rec); if (!v || !v.ch || !v.ch.length) throw new Error('missing');
-    const b = ac().createBuffer(v.ch.length, v.ch[0].length, v.sr); v.ch.forEach((d, i) => b.copyToChannel(d, i)); return b;
+    const b = ac().createBuffer(v.ch.length, v.ch[0].length, v.sr); v.ch.forEach((d, i) => b.copyToChannel(d, i)); return humFxActive(s.fx) ? humVoiceFx(b, s.fx, s) : b;
   }
   const dwB64 = (u8) => { let out = ''; for (let i = 0; i < u8.length; i += 0x8000) out += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(out); };
   const dwUnB64 = (str) => { const bin = atob(str); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
@@ -4484,8 +4597,9 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     out.fx = { rev: { size: dwNum(r.size, 0.3, 8, 1.8), level: dwNum(r.level, 0, 1.5, 0.8) }, dly: { div: dwNum(d.div, 0.125, 4, 0.75), fb: dwNum(d.fb, 0, 0.9, 0.35), tone: dwNum(d.tone, 500, 16000, 4500), level: dwNum(d.level, 0, 1.5, 0.7) } };
     // beats sent from the Sequencer travel with the song as patterns and are rendered again when the song opens
     if (p.beats && typeof p.beats === 'object') for (const [id, b] of Object.entries(p.beats).slice(0, 40)) { const sl = dwBeatSound(id, b && b.pat); if (sl) out.beats[id] = { pat: bySlug[sl].pat }; }
-    if (p.mels && typeof p.mels === 'object') for (const [id, m] of Object.entries(p.mels).slice(0, 60)) { const sl = dwMelSound(id, m); if (sl) out.mels[id] = humClean(m); }
-    if (p.recs && typeof p.recs === 'object') for (const [id, r] of Object.entries(p.recs).slice(0, 200)) { const sl = dwRecSound(id, r); if (sl) out.recs[id] = { title: bySlug[sl].title, dur: bySlug[sl].dur }; }
+    if (p.mels && typeof p.mels === 'object') for (const [id, m] of Object.entries(p.mels).slice(0, 60)) { let sl = dwMelSound(id, m); if (!sl) continue; const mc = humClean(m); if (JSON.stringify(bySlug[sl].m) !== JSON.stringify(mc)) { delete bySlug[sl]; dwBufs.delete(sl); dwPeaks.delete(sl); sl = dwMelSound(id, mc); } if (sl) out.mels[id] = mc; }
+    if (p.recs && typeof p.recs === 'object') for (const [id, r] of Object.entries(p.recs).slice(0, 200)) { const sl = dwRecSound(id, r); if (!sl) continue; const s0 = bySlug[sl]; const fx = humFxClean(r && r.fx);
+      if (JSON.stringify(s0.fx || null) !== JSON.stringify(fx)) { if (fx) s0.fx = fx; else delete s0.fx; delete s0.fxDet; dwBufs.delete(sl); dwPeaks.delete(sl); } out.recs[id] = { title: s0.title, dur: s0.dur, ...(fx ? { fx } : {}) }; }
     out.clips = (Array.isArray(p.clips) ? p.clips : []).map((c) => (c && c.slug ? { ...c, slug: canon(c.slug) } : c)).filter((c) => c && bySlug[c.slug] && ids.has(c.tr)).slice(0, 600)
       .map((c) => ({ id: String(c.id || 'c' + dwUid()), slug: c.slug, tr: c.tr, at: dwNum(c.at, 0, 4096, 0), len: dwNum(c.len, 0.0625, 4096, 4), off: dwNum(c.off, 0, 3600, 0), gain: dwNum(c.gain, 0, 2, 1), fit: c.fit !== false, fi: dwNum(c.fi, 0, 4096, 0), fo: dwNum(c.fo, 0, 4096, 0), ...(Array.isArray(c.takes) && c.takes.length > 1 ? { takes: c.takes.map(String).filter((x) => bySlug[x]).slice(0, 32) } : {}) }));
     for (const c of out.clips) { if (c.fi + c.fo > c.len) { const k = c.len / (c.fi + c.fo); c.fi *= k; c.fo *= k; } }
@@ -4789,7 +4903,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       <label class="hint">Fade in <input type="range" min="0" max="${Math.min(c.len, 32)}" step="0.0625" value="${c.fi || 0}" data-dw="cfi"><output>${+(c.fi || 0).toFixed(2)} beats</output></label>
       <label class="hint">Fade out <input type="range" min="0" max="${Math.min(c.len, 32)}" step="0.0625" value="${c.fo || 0}" data-dw="cfo"><output>${+(c.fo || 0).toFixed(2)} beats</output></label>
       ${s.beat ? '<button class="btn" type="button" data-dw="editbeat">Edit in Sequencer</button>' : ''}
-      ${s.mel && DW.p.mels[s.mel] ? `<span class="humctl">${humCtl(DW.p.mels[s.mel], s.mel)}</span>` : ''}
+      ${s.mel && DW.p.mels[s.mel] ? `<span class="humctl">${humCtl(DW.p.mels[s.mel], s.mel)}</span>` : ''}${s.rec ? `<span class="humctl">${humFxCtl(s)}</span>` : ''}
       ${c.takes ? `<span class="hint">Comp: play and press 1–${Math.min(9, c.takes.length)} to switch takes from the playhead.</span><span class="dtakes" role="group" aria-label="Takes"><span class="hint">Take</span>${c.takes.map((sl, i) => `<button type="button" class="dms" data-dw="take" data-k="${i}" aria-pressed="${sl === c.slug}">${i + 1}</button>`).join('')}</span>` : ''}
       <button class="btn" type="button" data-dw="hear">▶ Hear it</button><button class="btn" type="button" data-dw="split" title="S">Split at playhead</button><button class="btn" type="button" data-dw="dup" title="D">Duplicate</button><button class="btn" type="button" data-dw="del" title="Delete">Delete</button></div>`;
   }
@@ -5157,10 +5271,13 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (el.dataset.dweq === 'cut' || el.dataset.dweq === 'preset') { const t2 = dwTrackOf(DW.eqTr); if (!t2) return; dwSnap(); if (el.dataset.dweq === 'cut') t2.eq.cut = el.checked; else if (DW_EQ_PRESETS[el.value]) t2.eq = { ...DW_EQ_PRESETS[el.value] }; dwApplyMix(); dwSave(); dwRefreshHeads(); dwPart('dw-eq', dwEqHtml()); }
     else if (el.dataset.dwap) { const t2 = dwTrackOf(el.dataset.dwap); if (t2) { t2.autoP = el.value; dwSave(); dwAutoRedraw(t2); } }
     else if (el.dataset.dwmk === 'bpm' && DW.mkSel) { const q = DW.p.tempo[DW.mkSel.i]; if (!q) return; const v = Math.round(dwNum(el.value, 40, 240, q[1])); el.value = v; if (v === q[1]) return; dwSnap(); const pos = DW.playing ? dwPos() : DW.pos; dwRetempo(() => { q[1] = v; }); DW.pos = pos; dwSave(); dwApplyMix(); dwMkRefresh(); dwRefreshLanes(); if (DW.playing) dwResched(); }
+    else if (el.dataset.dwvfx) { const id = el.dataset.id; const r = DW.p.recs[id]; const sv = bySlug['mic-' + id]; if (!r || !sv) return; const k = el.dataset.dwvfx; dwSnap();
+      const cur = { tune: 'off', harm: 'off', dbl: false, key: 'auto', ...(r.fx || {}) }; cur[k] = k === 'dbl' ? el.checked : el.value; const fx = humFxClean(cur); if (fx) { r.fx = fx; sv.fx = fx; } else { delete r.fx; delete sv.fx; } delete sv.fxDet;
+      dwBufs.delete(sv.slug); dwPeaks.delete(sv.slug); dwSave(); if (humFxActive(fx)) toast('Applying the voice effects…'); dwLoad(sv.slug).then(() => { dwRefreshLanes(); if (DW.playing) dwResched(); }); }
     else if (el.dataset.dwhum) { const k = el.dataset.dwhum; const val = el.type === 'checkbox' ? el.checked : el.value;
-      if (k === 'bars') HUM.bars = +val; else if (k === 'click') HUM.click = val; else if (k === 'along') { HUM.along = val; dwPart('dw-hum', dwHumHtml()); } else if (k === 'song') HUM.songStyle = val; else if (k === 'inst0') HUM.inst = val;
+      if (k === 'bars') HUM.bars = +val; else if (k === 'click') HUM.click = val; else if (k === 'along') { HUM.along = val; dwPart('dw-hum', dwHumHtml()); } else if (k === 'song') { HUM.songStyle = val; if (HUM.drop == null) dwPart('dw-hum', dwHumHtml()); } else if (k === 'chorus') { HUM.chorus = val; dwPart('dw-hum', dwHumHtml()); } else if (k === 'drop') HUM.drop = val; else if (k === 'inst0') HUM.inst = val;
       else if (el.dataset.id) dwMelUpdate(el.dataset.id, (m) => { if (k === 'inst') { m.inst = val; if (m.mode === 'notes') m.sh = humShift(m.notes, m.inst, humSnapper(m)); } else if (k === 'oct') m.oct = +val; else if (k === 'key') m.key = val; else if (k === 'every') m.every = +val; else if (k === 'color') m.color = val; else if (k === 'pat') m.pat = val; });
-      else if (HUM.res) { const d = HUM.res; const P = el.dataset.p && d.parts[el.dataset.p]; if (P) { if (k === 'on') P.on = val; else if (k === 'inst') { P.inst = val; if (el.dataset.p === 'mel') HUM.inst = val; } else if (k === 'oct') P.oct = +val; else if (k === 'every') P.every = +val; else if (k === 'color') P.color = val; else if (k === 'pat') P.pat = val; else if (k === 'style') P.style = val; } else if (k === 'key') d.key = val; else if (k === 'split') d.splitOn = val; humRefreshDraft(); }
+      else if (HUM.res) { const d = HUM.res; const P = el.dataset.p && d.parts[el.dataset.p]; if (P) { if (k === 'on') P.on = val; else if (k === 'inst') { P.inst = val; if (el.dataset.p === 'mel') HUM.inst = val; } else if (k === 'oct') P.oct = +val; else if (k === 'every') P.every = +val; else if (k === 'color') P.color = val; else if (k === 'pat') P.pat = val; else if (k === 'style') P.style = val; else if (k === 'vtune') P.tune = val; else if (k === 'vharm') P.harm = val; else if (k === 'vdbl') P.dbl = val; } else if (k === 'key') d.key = val; else if (k === 'split') d.splitOn = val; humRefreshDraft(); }
       if (el.id === 'hum-file' && el.files && el.files[0]) { humFromFile(el.files[0]); el.value = ''; } }
     else if (el.id === 'hum-file' && el.files && el.files[0]) { humFromFile(el.files[0]); el.value = ''; }
     else if (el.dataset.dwmk === 'ramp' && DW.mkSel) { const q = DW.p.tempo[DW.mkSel.i]; if (!q) return; dwSnap(); const pos = DW.playing ? dwPos() : DW.pos; dwRetempo(() => { q[2] = +el.value || 0; }); DW.pos = pos; dwSave(); dwApplyMix(); renderDaw(); if (DW.playing) dwResched(); }
