@@ -155,7 +155,13 @@ sang (one per bar, half bar or two bars) from the chords of the key, voiced clos
 a progression, sing one long note per chord. If a take has clearly low and clearly high notes, the low ones become the
 bass and the high ones the melody, so one take gives you both; otherwise the bass plays the chord roots. Fix any note in
 the note editor (in the panel, or Edit notes on a Studio clip): drag a note to move it, drag its right edge to stretch
-it, click an empty spot to add one, click a note twice to remove it. Changing the key re-fits the chords. Every track has a level meter, and the master has one next to its slider (red when it clips).
+it, click an empty spot to add one, click a note twice to remove it. Changing the key re-fits the chords.
+
+Chords come as triads, sevenths (Am7, Fmaj7, G7, Bm7♭5) or lush 7ths and 9ths (Am9, Fmaj9, G9; 9ths are left out where
+they would clash), and can be played held, pulsing in 8ths, strummed (down and up, each string a moment after the last),
+as an arpeggio (up, up and down, or fast 16ths) or as a broken chord. To layer parts, leave "Play the song while I hum"
+on: the song plays from the bar at the playhead after a bar of count-in, and the new part lands on exactly those bars.
+Use headphones so the microphone only hears you. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
 ## Audio hosting on Cloudflare R2
