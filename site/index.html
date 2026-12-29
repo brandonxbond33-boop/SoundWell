@@ -562,6 +562,28 @@ svg.humed rect.hn { fill: #e0457b; cursor: grab; } svg.humed rect.hn.lo { fill: 
 .vchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .vchips .chip { cursor: pointer; }
 body.vidmode .seq { padding-bottom: 20px; }
+.write .swgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.write .swmain, .write .swside { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .write .swside { position: sticky; top: 12px; }
+.swcard { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.swrow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .swrow select, .swrow input[type=number] { max-width: 100%; }
+.swabout { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); resize: vertical; }
+.swmap { display: flex; flex-wrap: wrap; gap: 6px; } .swchip { display: inline-flex; gap: 6px; align-items: baseline; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-weight: 600; font-size: .85rem; }
+.swchip small { color: var(--muted); font-weight: 500; } .t-chorus.swchip, .swsec.t-chorus { border-color: color-mix(in srgb, #e0457b 45%, var(--line)); } .t-verse.swchip, .swsec.t-verse { border-color: color-mix(in srgb, #2f80ed 40%, var(--line)); }
+.t-bridge.swchip, .swsec.t-bridge { border-color: color-mix(in srgb, #9b51e0 45%, var(--line)); } .t-pre.swchip, .swsec.t-pre { border-color: color-mix(in srgb, #f2994a 50%, var(--line)); }
+.swsec { scroll-margin-top: 12px; } .swname { flex: 1 1 140px; min-width: 0; font: 700 1rem var(--f-display); padding: 5px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink); } .swname:focus { border-color: var(--line); }
+.swmv { display: inline-flex; gap: 2px; margin-left: auto; } .swchd { flex: 1 1 260px; display: flex; gap: 8px; align-items: center; } .swchd input { flex: 1; min-width: 0; font: 600 .95rem ui-monospace, Menlo, monospace; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.swbad { color: #c0392b; } .swlyr { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-width: 0; }
+.swlyr textarea { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 1rem/1.7 var(--f-body, inherit); padding: 8px 10px; resize: none; white-space: pre; overflow-x: auto; overflow-y: hidden; }
+.swlyr textarea:focus { outline: none; } .swlyr:focus-within { border-color: var(--accent, #2f80ed); } .swlyr textarea[readonly] { color: var(--muted); }
+.swgut { flex: 0 0 74px; padding: 8px 8px 8px 0; font: 600 .8rem/1.7rem ui-monospace, Menlo, monospace; color: var(--muted); text-align: right; } .swgut div { height: 1.7rem; line-height: 1.7rem; white-space: nowrap; }
+.swgut .ok { color: #27ae60; } .swgut .near { color: #e67e22; } .swgut .off { color: #c0392b; } .swgut small { margin-left: 3px; font-size: .7rem; } .swgut b { display: inline-block; width: 1.4em; margin-left: 6px; text-align: center; border-radius: 4px; color: var(--muted); } .swgut b.rh { background: color-mix(in srgb, #2f80ed 16%, transparent); color: var(--ink); }
+.swnote:empty { display: none; } .swspark { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #f2c94c 14%, var(--panel)); line-height: 2; } .swspark p { margin: 0 0 4px; font-style: italic; line-height: 1.4; }
+.swpill { display: inline-block; margin: 2px 2px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font: 500 .88rem/1.3 inherit; cursor: pointer; } .swpill:hover { border-color: var(--accent, #2f80ed); } .swspark .swpill { background: var(--panel); }
+.swcst:empty { display: none; } .swfind input { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; } .swfind h4 { margin: 8px 0 2px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+#sw-finds { max-height: 52vh; overflow: auto; } .swfg { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 2px 0; } .swfg small { flex: 0 0 100%; color: var(--muted); font-size: .7rem; } .swfg .nr { opacity: .8; } .swtips { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.5; font-size: .9rem; }
+.dlyr { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 10px 0; background: var(--panel); } .dlyr.off .dlyrnow { display: none; } .dlyrnow { text-align: center; padding: 6px 0 2px; } .dlyrnow small { display: block; color: var(--muted); }
+.dlyrnow p { margin: 2px 0; font-size: 1.05rem; color: var(--muted); transition: color .15s; } .dlyrnow p.now { font-size: 1.35rem; font-weight: 700; color: var(--ink); } .dlyrnow p.past { opacity: .55; }
+@media (max-width: 900px) { .write .swgrid { grid-template-columns: minmax(0, 1fr); } .write .swside { position: static; } .swgut { flex-basis: 58px; } }
 .gintro { margin: 0; max-width: 820px; color: var(--muted); line-height: 1.55; } .gintro b { color: var(--ink); }
 #game-name { padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); font: 600 .9rem var(--f-mono); width: 220px; max-width: 100%; }
 .gtable { display: grid; gap: 6px; }
@@ -707,6 +729,7 @@ body.seqmode .seq { padding-bottom: 84px; }
   <symbol id="i-drum" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-score" viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h18M3 18h18" stroke="currentColor" stroke-width="1.4" opacity=".55"/><ellipse cx="9" cy="16" rx="2.6" ry="2" fill="currentColor"/><path d="M11.5 16V5l5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M5 20V10a7 7 0 0 1 14 0v10l-2.3-1.6L14.3 20 12 18.4 9.7 20l-2.4-1.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="10.5" r="1.3" fill="currentColor"/><circle cx="14.5" cy="10.5" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></g></symbol>
   <symbol id="i-game" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 4.6 7l-.7 1.6a2.4 2.4 0 0 1-4 .6L15 15H9l-1.9 2.2a2.4 2.4 0 0 1-4-.6L2.4 15A5 5 0 0 1 7 8z"/><path d="M7.5 10.5v3M6 12h3"/></g><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-daw" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="4" width="9" height="4" rx="1.2"/><rect x="9" y="10" width="12" height="4" rx="1.2" opacity=".55"/><rect x="5" y="16" width="7" height="4" rx="1.2"/><rect x="14" y="16" width="5" height="4" rx="1.2" opacity=".55"/></g></symbol>
@@ -720,6 +743,7 @@ body.seqmode .seq { padding-bottom: 84px; }
   <ul class="navlist">
       <li><button type="button" data-nav="discover"><svg aria-hidden="true"><use href="#i-home"/></svg>Discover</button></li>
       <li><button type="button" data-nav="daw"><svg aria-hidden="true"><use href="#i-daw"/></svg>Studio</button></li>
+      <li><button type="button" data-nav="write"><svg aria-hidden="true"><use href="#i-pen"/></svg>Songwriter</button></li>
       <li><button type="button" data-nav="seq"><svg aria-hidden="true"><use href="#i-seq"/></svg>Sequencer</button></li>
       <li><button type="button" data-nav="video"><svg aria-hidden="true"><use href="#i-film"/></svg>Video</button></li>
       <li><button type="button" data-nav="game"><svg aria-hidden="true"><use href="#i-game"/></svg>Game audio</button></li>
@@ -741,6 +765,7 @@ body.seqmode .seq { padding-bottom: 84px; }
   <nav class="mobilenav" aria-label="Library"><ul class="navlist">
       <li><button type="button" data-nav="discover"><svg aria-hidden="true"><use href="#i-home"/></svg>Discover</button></li>
       <li><button type="button" data-nav="daw"><svg aria-hidden="true"><use href="#i-daw"/></svg>Studio</button></li>
+      <li><button type="button" data-nav="write"><svg aria-hidden="true"><use href="#i-pen"/></svg>Songwriter</button></li>
       <li><button type="button" data-nav="seq"><svg aria-hidden="true"><use href="#i-seq"/></svg>Sequencer</button></li>
       <li><button type="button" data-nav="video"><svg aria-hidden="true"><use href="#i-film"/></svg>Video</button></li>
       <li><button type="button" data-nav="game"><svg aria-hidden="true"><use href="#i-game"/></svg>Game audio</button></li>
@@ -798,6 +823,7 @@ body.seqmode .seq { padding-bottom: 84px; }
   <section class="seq vid" id="vidview" hidden aria-label="Sound for video"></section>
   <section class="seq game" id="gameview" hidden aria-label="Game audio"></section>
   <section class="seq daw" id="dawview" hidden aria-label="Studio"></section>
+  <section class="seq write" id="writeview" hidden aria-label="Songwriter"></section>
   <div id="packhead"></div>
   <section class="packgrid" id="packs" hidden aria-label="All packs"></section>
   <div class="reshead"><h2 id="reshead">All sounds</h2><button class="clear" id="clear" type="button" hidden>Clear filters</button></div>
@@ -2260,14 +2286,14 @@ return { enumerate, renderEntry, peaks, SR };
   }
   const isDiscover = () => !state.q && !state.cats.size && !state.loops && !state.saved && state.kind === 'all' && !state.pack && !state.browse && state.view === 'list' && !state.key && !state.bpm;
   function navKey() {
-    if (state.view === 'packs') return 'packs'; if (state.view === 'seq') return 'seq'; if (state.view === 'video') return 'video'; if (state.view === 'game') return 'game'; if (state.view === 'daw') return 'daw'; if (state.saved) return 'saved'; if (state.cats.has('Your Creations')) return 'mine'; if (state.cats.has('Stem Kits') && state.cats.size === 1) return 'kits';
+    if (state.view === 'packs') return 'packs'; if (state.view === 'seq') return 'seq'; if (state.view === 'video') return 'video'; if (state.view === 'game') return 'game'; if (state.view === 'daw') return 'daw'; if (state.view === 'write') return 'write'; if (state.saved) return 'saved'; if (state.cats.has('Your Creations')) return 'mine'; if (state.cats.has('Stem Kits') && state.cats.size === 1) return 'kits';
     if (state.cats.has('Drum Hits') && state.cats.has('Musical FX')) return 'oneshots'; if (state.cats.has('Orchestral') && state.cats.has('Drum Loops') && state.cats.size === MUSIC_CATS.size + 1) return 'score'; if (state.cats.has('Horror') && state.cats.size === 1) return 'spooky'; if (state.kind === 'music' && state.loops) return 'loops'; if (isDiscover()) return 'discover'; if (state.browse && !state.q && !state.cats.size && !state.pack) return 'all'; return '';
   }
   function resetFilters() { state.q = ''; $('#q').value = ''; state.cats.clear(); state.kind = 'all'; state.loops = false; state.saved = false; state.key = ''; state.bpm = 0; state.pack = ''; state.browse = false; state.view = 'list'; state.open = null; syncSeg(); }
   function nav(key) {
     if (key === 'mixer') { $('#mixbtn').click(); return; }
     resetFilters();
-    if (key === 'all') state.browse = true; else if (key === 'packs') state.view = 'packs'; else if (key === 'seq') state.view = 'seq'; else if (key === 'video') state.view = 'video'; else if (key === 'game') state.view = 'game'; else if (key === 'daw') state.view = 'daw'; else if (key === 'kits') state.cats.add('Stem Kits');
+    if (key === 'all') state.browse = true; else if (key === 'packs') state.view = 'packs'; else if (key === 'seq') state.view = 'seq'; else if (key === 'video') state.view = 'video'; else if (key === 'game') state.view = 'game'; else if (key === 'daw') state.view = 'daw'; else if (key === 'write') state.view = 'write'; else if (key === 'kits') state.cats.add('Stem Kits');
     else if (key === 'loops') { state.kind = 'music'; state.loops = true; syncSeg(); } else if (key === 'oneshots') { state.cats.add('Drum Hits'); state.cats.add('Musical FX'); }
     else if (key === 'mine') state.cats.add('Your Creations'); else if (key === 'score') { for (const c of MUSIC_CATS) state.cats.add(c); state.cats.add('Instruments'); } else if (key === 'spooky') state.cats.add('Horror'); else if (key === 'saved') state.saved = true;
     render(); window.scrollTo({ top: 0 });
@@ -2275,10 +2301,10 @@ return { enumerate, renderEntry, peaks, SR };
   function openPack(id) { resetFilters(); state.pack = id; render(); window.scrollTo({ top: 0 }); }
   function render() {
     compute(); chips(); header(); renderHome(); musicFilters(); $('#keyf').value = state.key; $('#bpmf').value = state.bpm || '';
-    const seqView = state.view === 'seq'; const vidView = state.view === 'video'; const gameView = state.view === 'game'; const dawView = state.view === 'daw'; const tool = seqView || vidView || gameView || dawView;
-    $('#seqview').hidden = !seqView; $('#vidview').hidden = !vidView; $('#gameview').hidden = !gameView; $('#dawview').hidden = !dawView; document.body.classList.toggle('dawmode', dawView); document.body.classList.toggle('seqmode', seqView); document.body.classList.toggle('vidmode', vidView); list.hidden = tool; document.querySelector('.chips').hidden = tool;
+    const seqView = state.view === 'seq'; const vidView = state.view === 'video'; const gameView = state.view === 'game'; const dawView = state.view === 'daw'; const writeView = state.view === 'write'; const tool = seqView || vidView || gameView || dawView || writeView;
+    $('#seqview').hidden = !seqView; $('#vidview').hidden = !vidView; $('#gameview').hidden = !gameView; $('#dawview').hidden = !dawView; $('#writeview').hidden = !writeView; document.body.classList.toggle('dawmode', dawView); document.body.classList.toggle('seqmode', seqView); document.body.classList.toggle('vidmode', vidView); list.hidden = tool; document.querySelector('.chips').hidden = tool;
     if (!vidView && VID.playing) vidPause(); if (!dawView && DW.playing) dwPause();
-    if (tool) { $('#packs').hidden = true; $('#colhead').hidden = true; document.querySelector('.reshead').hidden = true; if (seqView) renderSeq(); else if (vidView) renderVid(); else if (dawView) renderDaw(); else renderGame(); return; }
+    if (tool) { $('#packs').hidden = true; $('#colhead').hidden = true; document.querySelector('.reshead').hidden = true; if (seqView) renderSeq(); else if (vidView) renderVid(); else if (dawView) renderDaw(); else if (writeView) renderWrite(); else renderGame(); return; }
     const packsView = state.view === 'packs'; $('#packs').hidden = !packsView; $('#colhead').hidden = packsView; document.querySelector('.reshead').hidden = packsView;
     if (packsView) { list.innerHTML = ''; const all = [...PACKS.values()].sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name)); $('#packs').innerHTML = `<div class="secth"><h2>All packs</h2><span class="pmeta" style="font:500 .8rem var(--f-mono);color:var(--muted)">${all.length} packs</span></div>` + all.map(pcardHtml).join(''); return; }
     if (!results.length) {
@@ -3990,7 +4016,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   const dwEqFlat = () => ({ lo: 0, mid: 0, mf: 1000, hi: 0, cut: false, comp: 0 });
   const dwTrack = (i) => ({ id: 't' + dwUid(), name: `Track ${i + 1}`, vol: 0.8, pan: 0, rev: 0, dly: 0, eq: dwEqFlat(), auto: [], ap: { pan: [], rev: [], dly: [] }, autoP: 'vol', showAuto: false, mute: false, solo: false, color: DW_COLORS[i % DW_COLORS.length] });
   const dwFx = () => ({ rev: { size: 1.8, level: 0.8 }, dly: { div: 0.75, fb: 0.35, tone: 4500, level: 0.7 } });
-  const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {}, recs: {}, mels: {}, tempo: [], marks: [], mst: 'off', sig: [4, 4] });
+  const dwBlank = () => ({ name: 'Untitled song', bpm: 100, tracks: [0, 1, 2, 3].map(dwTrack), clips: [], loop: { on: false, a: 0, b: 16 }, master: 0.9, fx: dwFx(), beats: {}, recs: {}, mels: {}, tempo: [], marks: [], mst: 'off', sig: [4, 4], lyr: [] });
   /** A Sequencer pattern as a sound the Studio can place: a seamless loop of one pass (or one run of the song chain). */
   function dwBeatSound(id, raw) {
     id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'beat-' + id; if (!id) return null; if (bySlug[slug]) return slug;
@@ -4110,7 +4136,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       if (color === 'lush' && ch.q !== 'dim' && up(1) === 2) { ivs.push(14); name = name === 'maj7' ? 'maj9' : name === 'm7' ? 'm9' : '9'; } }
     return { ivs, name };
   }
-  const humChordName = (ch) => `${HUM_NOTE[ch.root]}${ch.name != null ? ch.name : ch.q === 'min' ? 'm' : ch.q === 'dim' ? '°' : ''}`;
+  const humChordName = (ch) => (ch.full ? ch.full : `${HUM_NOTE[ch.root]}${ch.name != null ? ch.name : ch.q === 'min' ? 'm' : ch.q === 'dim' ? '°' : ''}`);
   const HUM_PATS = { block: 'Held', pulse: 'Pulse (8ths)', strum: 'Strum', arp: 'Arpeggio up', updown: 'Arpeggio up and down', arp16: 'Fast arpeggio (16ths)', broken: 'Broken chord' };
   /** How a chord is played over its slot: held, re-struck, strummed (down and up, each string a moment after the last) or broken into an arpeggio. */
   function humPattern(pat, s0, L, v, out) {
@@ -4127,6 +4153,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function humProg(m) {
     const k = humKeyOf(m) || m.det; const sc = humScale(k); const snap = humSnapper(m); const ev = Math.max(2, m.every || 16);
     const tri = sc.map((r, i) => { const th = sc[(i + 2) % 7], fi = sc[(i + 4) % 7]; const i3 = (th - r + 12) % 12, i5 = (fi - r + 12) % 12; return { root: r, q: i5 === 6 ? 'dim' : i3 === 3 ? 'min' : 'maj', pcs: [r, th, fi], deg: i }; });
+    if (Array.isArray(m.chs) && m.chs.length) return m.chs.map((c) => ({ ...c }));
     if (Array.isArray(m.prog) && m.prog.length) { const out = []; for (let a = 0, j = 0; a < m.steps; a += ev, j++) { const ch = tri[m.prog[j % m.prog.length]] || tri[0]; out.push({ s: a, l: Math.min(m.steps, a + ev) - a, root: ch.root, q: ch.q, ...humColor(sc, ch, m.color) }); } return out; }
     const prior = k[1] ? [0.3, -0.3, 0.1, 0.2, 0.15, 0.2, 0.15] : [0.3, 0.1, 0.0, 0.25, 0.25, 0.2, -0.3]; const out = []; let prev = null;
     for (let a = 0; a < m.steps; a += ev) {
@@ -4151,7 +4178,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function humPlayed(m) {
     const c = (HUM_INST[m.inst] || HUM_INST.piano).c + 12 * m.oct;
     if (m.mode === 'chords') { const pr = humProg(m); const vs = humVoicing(pr, c); const out = []; pr.forEach((ch, i) => humPattern(m.pat, ch.s, ch.l, vs[i].map(humClamp), out)); return out; }
-    if (m.mode === 'roots') return humProg(m).map((ch) => ({ s: ch.s, l: ch.l, n: humClamp(ch.root + 12 * Math.round((c - ch.root) / 12)), v: 0.85 }));
+    if (m.mode === 'roots') return humProg(m).map((ch) => { const r = Number.isFinite(ch.bass) ? ch.bass : ch.root; return { s: ch.s, l: ch.l, n: humClamp(r + 12 * Math.round((c - r) / 12)), v: 0.85 }; });
     const snap = humSnapper(m); const sh = Number.isFinite(m.sh) ? m.sh : humShift(m.notes, m.inst, snap);
     return m.notes.map((q) => ({ ...q, n: humClamp(snap(q) + sh + 12 * m.oct) }));
   }
@@ -4230,10 +4257,10 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const notes = (Array.isArray(m.notes) ? m.notes : []).slice(0, 512).map((q) => { const s0 = Math.round(dwNum(q && q.s, 0, steps - 1, 0)); return { s: s0, l: Math.round(dwNum(q && q.l, 1, steps - s0, 1)), f: dwNum(q && q.f, 20, 110, 60), v: dwNum(q && q.v, 0.1, 1, 0.8), ...(q && q.fix ? { fix: true } : {}) }; });
     const det = Array.isArray(m.det) ? [Math.round(dwNum(m.det[0], 0, 11, 0)), !!m.det[1]] : humKey(notes); const mode = ['notes', 'chords', 'roots'].includes(m.mode) ? m.mode : 'notes';
     return { title: String(m.title || 'Hummed melody').slice(0, 40), bpm: dwNum(m.bpm, 40, 240, 100), steps, notes, inst, oct: Math.round(dwNum(m.oct, -3, 3, 0)), key: /^(auto|chrom|\d{1,2}[Mm])$/.test(m.key) ? m.key : 'auto', det, mode,
-      every: Math.round(dwNum(m.every, 2, 64, 16)), color: ['tri', '7th', 'lush'].includes(m.color) ? m.color : 'tri', pat: HUM_PATS[m.pat] ? m.pat : 'block', ...(Array.isArray(m.prog) && m.prog.length ? { prog: m.prog.slice(0, 64).map((x) => Math.round(dwNum(x, 0, 6, 0))) } : {}), ...(Number.isFinite(m.sh) ? { sh: Math.round(dwNum(m.sh, -48, 48, 0)) } : {}) };
+      every: Math.round(dwNum(m.every, 2, 64, 16)), color: ['tri', '7th', 'lush'].includes(m.color) ? m.color : 'tri', pat: HUM_PATS[m.pat] ? m.pat : 'block', ...(Array.isArray(m.chs) && m.chs.length ? { chs: m.chs.slice(0, 256).map((c) => { const st0 = Math.round(dwNum(c && c.s, 0, steps - 1, 0)); return { s: st0, l: Math.round(dwNum(c && c.l, 1, steps - st0, 16)), root: Math.round(dwNum(c && c.root, 0, 11, 0)), q: ['maj', 'min', 'dim'].includes(c && c.q) ? c.q : 'maj', ivs: (Array.isArray(c && c.ivs) ? c.ivs : [0, 4, 7]).slice(0, 6).map((x) => Math.round(dwNum(x, 0, 24, 0))), name: String((c && c.name) || '').slice(0, 8), ...(c && c.full ? { full: String(c.full).slice(0, 12) } : {}), ...(c && Number.isFinite(c.bass) ? { bass: Math.round(dwNum(c.bass, 0, 11, 0)) } : {}) }; }) } : {}), ...(Array.isArray(m.prog) && m.prog.length ? { prog: m.prog.slice(0, 64).map((x) => Math.round(dwNum(x, 0, 6, 0))) } : {}), ...(Number.isFinite(m.sh) ? { sh: Math.round(dwNum(m.sh, -48, 48, 0)) } : {}) };
   }
   function dwMelSound(id, raw) {
-    id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'hum-' + id; if (!id) return null; if (bySlug[slug]) return slug; const m = humClean(raw); if (!m || !m.notes.length) return null; const dur = m.steps * 15 / m.bpm;
+    id = String(id).replace(/[^a-z0-9]/gi, '').slice(0, 12); const slug = 'hum-' + id; if (!id) return null; if (bySlug[slug]) return slug; const m = humClean(raw); if (!m || (!m.notes.length && !(m.chs && m.chs.length))) return null; const dur = m.steps * 15 / m.bpm;
     bySlug[slug] = { slug, title: `${m.title} (${HUM_INST[m.inst].name})`, desc: 'Something you hummed, played on an instrument.', kind: 'music', cat: 'Hummed', tags: ['melody'], bpm: m.bpm, key: humKeyOf(m) ? humKeyName(humKeyOf(m)) : '', loop: true, dur, n: Math.round(dur * 44100), mel: id, m };
     return slug;
   }
@@ -4606,6 +4633,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     const used = new Set(out.clips.flatMap((c) => [c.slug, ...(c.takes || [])])); for (const id of Object.keys(out.beats)) if (!used.has('beat-' + id)) delete out.beats[id]; for (const id of Object.keys(out.recs)) if (!used.has('mic-' + id)) delete out.recs[id]; for (const id of Object.keys(out.mels)) if (!used.has('hum-' + id)) delete out.mels[id];
     out.tempo = (Array.isArray(p.tempo) ? p.tempo : []).filter((q) => Array.isArray(q)).map(([b, v, r]) => [dwNum(b, 0.25, 4096, 4), Math.round(dwNum(v, 40, 240, 100)), Math.round(dwNum(r, 0, 64, 0) * 4) / 4]).sort((x, y) => x[0] - y[0]).filter((q, i, a) => !i || q[0] !== a[i - 1][0]).slice(0, 64);
     out.marks = (Array.isArray(p.marks) ? p.marks : []).filter((q) => Array.isArray(q)).map(([b, n]) => [dwNum(b, 0, 4096, 0), String(n || 'Marker').slice(0, 24)]).sort((x, y) => x[0] - y[0]).slice(0, 64);
+    out.lyr = (Array.isArray(p.lyr) ? p.lyr : []).filter((x) => x && typeof x === 'object').slice(0, 64).map((x) => ({ at: dwNum(x.at, 0, 4096, 0), len: dwNum(x.len, 1, 4096, 16), name: String(x.name || '').slice(0, 30), lines: (Array.isArray(x.lines) ? x.lines : []).slice(0, 64).map((l) => String(l).slice(0, 200)) }));
     out.sig = Array.isArray(p.sig) && ['4/4', '3/4', '2/4', '5/4', '6/8', '7/8', '12/8'].includes(p.sig.join('/')) ? p.sig.map(Number) : [4, 4];
     out.mst = ['off', 'gentle', 'loud', 'warm', 'bright'].includes(p.mst) ? p.mst : 'off';
     if (p.loop) out.loop = { on: !!p.loop.on, a: dwNum(p.loop.a, 0, 4096, 0), b: dwNum(p.loop.b, 0.25, 4096, 16) }; if (out.loop.b <= out.loop.a) out.loop.b = out.loop.a + 4;
@@ -4803,7 +4831,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
   function dwTick() {
     const b = dwPos(); const ph = $('#dw-ph'); if (ph) ph.style.transform = `translateX(${b * DW.zoom}px)`;
     if (DW.rec && DW.rec.f != null) { const box = $('#dw-recbox'); const now = actx.currentTime; if (box) { box.style.width = (now < DW.rec.t0 ? 0 : Math.max(0, b - DW.rec.f) * DW.zoom) + 'px'; const k = DW.rec.loop ? Math.floor((now - DW.rec.t0) / DW.rec.loop) + 1 : 0; const lb = box.firstChild; const txt = now < DW.rec.t0 ? 'Count-in…' : k ? `Take ${k}…` : 'Recording…'; if (lb && lb.textContent !== txt) lb.textContent = txt; } }
-    const tt = $('#dw-time'); if (tt) tt.textContent = fmtBar(b); const ts = $('#dw-secs'); if (ts) ts.textContent = fmtT(dwT(b)); const tb = $('#dw-bpmnow'); if (tb) { const v = dwBpmAt(b); tb.textContent = DW.p.tempo.length ? `now ${Math.round(v)}` : ''; }
+    dwLyrTick(b); const tt = $('#dw-time'); if (tt) tt.textContent = fmtBar(b); const ts = $('#dw-secs'); if (ts) ts.textContent = fmtT(dwT(b)); const tb = $('#dw-bpmnow'); if (tb) { const v = dwBpmAt(b); tb.textContent = DW.p.tempo.length ? `now ${Math.round(v)}` : ''; }
     dwMeters(); dwLoudShow();
     if (DW.playing) { const sc = $('#dw-scroll'); if (sc && DW.follow !== false) { const x = b * DW.zoom; if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 40); } DW.raf = requestAnimationFrame(dwTick); }
   }
@@ -4981,6 +5009,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
         <button type="button" class="dlufs" id="dw-lufs" data-dw="lureset" title="Loudness of the master while it plays (K-weighted, like LUFS meters). Click to reset."><span class="lbl">LUFS</span><span class="dlubar" aria-hidden="true"><i></i><b hidden></b></span>
           <span><b data-l="m">–</b> now</span><span><b data-l="s">–</b> short</span><span><b data-l="i">–</b> song</span><span><b data-l="p">–</b> peak dB</span><span class="hint" data-l="t"></span></button></div>
       <div id="dw-hum">${dwHumHtml()}</div>
+      <div id="dw-lyr">${dwLyrHtml()}</div>
       ${dwFxHtml()}
       <div id="dw-pickwrap">${dwPickerHtml()}</div>
       <div class="darr"><div class="dheads" id="dw-heads">${dwHeadsHtml()}</div><div class="dscroll" id="dw-scroll"></div></div>
@@ -5082,6 +5111,277 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     toast(slugs.length > 1 ? `Recorded ${slugs.length} takes. Pick the best one under the timeline.` : pk > 0.98 ? 'Recorded. It clipped in places: move back from the mic or turn your input down.' : pk < 0.02 ? 'Recorded, but it’s very quiet. Check your microphone input.' : `Recorded ${fmtT(n / sr)} on ${dwTrackOf(R.tr)?.name || 'the track'}.`);
   }
 
+
+  // ================= Songwriter: idea, structure, lyrics, chords, then build it in the Studio =================
+  const SW_TYPES = { intro: 'Intro', verse: 'Verse', pre: 'Pre-chorus', chorus: 'Chorus', bridge: 'Bridge', outro: 'Outro' };
+  const SW_PRESETS = {
+    pop: { name: 'Pop: verse, pre-chorus, chorus, bridge', secs: [['intro', 4], ['verse', 8], ['pre', 4], ['chorus', 8], ['verse', 8], ['pre', 4, 1], ['chorus', 8, 1], ['bridge', 8], ['chorus', 8, 1], ['outro', 4]] },
+    simple: { name: 'Simple: verse and chorus', secs: [['verse', 8], ['chorus', 8], ['verse', 8], ['chorus', 8, 1], ['outro', 4]] },
+    story: { name: 'Story: two verses first', secs: [['verse', 8], ['verse', 8], ['chorus', 8], ['verse', 8], ['chorus', 8, 1]] },
+    aaba: { name: 'Classic AABA', secs: [['verse', 8], ['verse', 8], ['bridge', 8], ['verse', 8]] },
+    hiphop: { name: 'Hip-hop: hook and long verses', secs: [['intro', 4], ['chorus', 8, 0, 'Hook'], ['verse', 16], ['chorus', 8, 1, 'Hook'], ['verse', 16], ['chorus', 8, 1, 'Hook'], ['outro', 4]] } };
+  const SW_MOODS = {
+    love: ['In love', ['porch light', 'your laugh', 'borrowed jacket', 'slow dance', 'kitchen radio', 'two coffees', 'warm hands', 'first snow', 'heartbeat', 'golden hour', 'open window', 'late train', 'dizzy', 'sunday morning']],
+    heartbreak: ['Heartbreak', ['empty chair', 'unread message', 'cold side of the bed', 'old sweater', 'ashes', 'rain on glass', 'last call', 'broken record', 'half a photo', 'closing door', 'echo', 'ghost', 'salt', 'static']],
+    hope: ['Hope', ['first light', 'seedling', 'open road', 'new page', 'lighthouse', 'spring thaw', 'sunrise', 'bridge', 'paper plane', 'compass', 'high tide', 'wings', 'morning', 'horizon']],
+    joy: ['Joy', ['sunburn', 'cartwheels', 'confetti', 'windows down', 'summer', 'fireworks', 'bare feet', 'grass stains', 'laughter', 'neon', 'sugar rush', 'dance floor', 'bright', 'loud']],
+    nostalgia: ['Looking back', ['cassette', 'old street', 'polaroid', 'school bell', 'backyard', 'fading paint', 'bike chain', 'mixtape', 'grandma’s kitchen', 'faded jeans', 'first car', 'porch swing', 'home video', 'attic']],
+    anger: ['Fired up', ['clenched fist', 'thunder', 'broken glass', 'red line', 'slammed door', 'engine', 'wildfire', 'concrete', 'sirens', 'iron', 'storm', 'teeth', 'gasoline', 'scream']],
+    longing: ['Missing someone', ['distant city', 'phone glow', 'postcards', 'empty platform', 'ocean between', 'time zones', 'moonlight', 'waiting room', 'map', 'letters', 'highway', 'one star', 'window seat', 'voicemail']],
+    freedom: ['Breaking free', ['open highway', 'wide sky', 'cut ropes', 'wild horses', 'wind', 'running', 'rooftop', 'keys in hand', 'border', 'flight', 'ocean', 'mountain', 'unlocked', 'tailwind']],
+    night: ['Late night', ['streetlights', '3 a.m.', 'neon signs', 'taxi', 'city hum', 'insomnia', 'moon', 'smoke', 'last bus', 'diner', 'shadows', 'radio static', 'stars', 'blue light']],
+    calm: ['Peaceful', ['slow river', 'tea', 'soft rain', 'sunday', 'garden', 'breathing', 'lake', 'candle', 'quiet street', 'blanket', 'birdsong', 'still water', 'morning mist', 'wool']],
+    defiant: ['Standing tall', ['backbone', 'lion', 'mountain', 'scars', 'armor', 'banners', 'fire', 'steel', 'crowd', 'shout', 'uphill', 'stone', 'crown', 'storm']] };
+  const SW_SPARKS = ['Write about a small object that holds a big memory.', 'Sing it to one person, as if they’re in the room.', 'Start in the middle of the moment, not before it.',
+    'Describe a place using only sounds and smells.', 'What would you say if you knew they’d never hear it?', 'Write the chorus as one sentence you’d text someone.', 'Let everything happen at one time of day.',
+    'Turn the feeling into weather.', 'Write about the moment just before everything changed.', 'Let the verses show it, and let the chorus say it.', 'Tell it from the point of view of something in the room.',
+    'Make the title a question, and answer it by the last chorus.', 'List five things only you would notice, and use two.', 'Pair a happy melody with a sad story (or the other way round).', 'Write a promise, then the reason it might break.',
+    'Give each verse a different place, and keep the chorus the same.', 'Use the second verse to say what the first one was hiding.', 'Make the bridge the one line you were afraid to write.'];
+  const SW_CLICHES = ['heart of gold', 'tears like rain', 'fire and desire', 'cold as ice', 'end of the road', 'break my heart', 'set me free', 'meant to be', 'touch the sky', 'all night long', 'love is blind', 'broken heart',
+    'over and over', 'heart and soul', 'take my breath away', 'like a bird', 'shining star', 'baby baby', 'only you', 'you and me', 'forever and ever', 'deep inside', 'feel alive', 'stand by me', 'light up the night', 'never let you go', 'one more time'];
+  const SW_PROGS = { maj: { verse: [[0, 5, 3, 4], [0, 3, 0, 4], [5, 3, 0, 4], [0, 4, 5, 3]], pre: [[1, 3, 4, 4], [3, 4, 1, 4], [5, 3, 1, 4]], chorus: [[3, 4, 0, 5], [0, 4, 5, 3], [3, 0, 4, 0], [5, 3, 0, 4]], bridge: [[5, 3, 1, 4], [3, 2, 5, 4], [1, 4, 0, 5]] },
+    min: { verse: [[0, 5, 2, 6], [0, 3, 6, 2], [0, 6, 5, 6]], pre: [[3, 4, 5, 6], [5, 6, 3, 4], [3, 6, 2, 4]], chorus: [[5, 2, 6, 0], [2, 6, 0, 5], [5, 6, 0, 0]], bridge: [[3, 0, 5, 4], [5, 3, 0, 6], [2, 6, 3, 4]] } };
+  const SW_STORE = 'sw:write';
+  const swId = () => 's' + dwUid();
+  function swFresh(preset = 'pop', keep) {
+    const P = SW_PRESETS[preset] || SW_PRESETS.pop; const first = {}; const secs = P.secs.map(([type, bars, same, name]) => { const sec = { id: swId(), type, name: name || '', bars, lb: 2, words: '', chords: '' }; if (same && first[type]) sec.same = first[type]; first[type] = first[type] || sec.id; return sec; });
+    const S = { v: 1, title: keep?.title ?? '', about: keep?.about ?? '', mood: keep?.mood ?? 'love', style: keep?.style ?? 'pop', key: keep?.key ?? '0M', bpm: keep?.bpm ?? 96, color: keep?.color ?? 'tri', preset, secs, mel: '', spark: null };
+    for (const sec of S.secs) if (!sec.same) sec.chords = swSuggest(S, sec, 0); return S;
+  }
+  function swCleanState(x) {
+    if (!x || typeof x !== 'object' || !Array.isArray(x.secs)) return null; const ids = new Set();
+    const secs = x.secs.slice(0, 40).filter((q) => q && SW_TYPES[q.type]).map((q) => { const id = /^s[a-z0-9]{1,14}$/i.test(q.id) && !ids.has(q.id) ? q.id : swId(); ids.add(id); return { id, type: q.type, name: String(q.name || '').slice(0, 30), bars: [2, 4, 8, 12, 16].includes(+q.bars) ? +q.bars : 8, lb: [1, 2, 4].includes(+q.lb) ? +q.lb : 2, words: String(q.words || '').slice(0, 4000), chords: String(q.chords || '').slice(0, 300), ...(q.same ? { same: String(q.same) } : {}) }; });
+    for (const q of secs) if (q.same && !secs.some((o) => o.id === q.same && !o.same)) delete q.same; if (!secs.length) return null;
+    return { v: 1, title: String(x.title || '').slice(0, 60), about: String(x.about || '').slice(0, 600), mood: SW_MOODS[x.mood] ? x.mood : 'love', style: HUM_STYLES[x.style] ? x.style : 'pop', key: /^\d{1,2}[Mm]$/.test(x.key) && +x.key.slice(0, -1) < 12 ? x.key : '0M',
+      bpm: Math.round(dwNum(x.bpm, 50, 200, 96)), color: ['tri', '7th', 'lush'].includes(x.color) ? x.color : 'tri', preset: SW_PRESETS[x.preset] ? x.preset : 'pop', secs, mel: String(x.mel || ''), spark: null };
+  }
+  let SW = null; let swSaveT = 0; const swGet = () => SW || (SW = swCleanState(store.get(SW_STORE, null)) || swFresh());
+  const swSave = () => { clearTimeout(swSaveT); swSaveT = setTimeout(() => store.set(SW_STORE, SW), 300); };
+  const swKey = (S) => [+S.key.slice(0, -1), S.key.endsWith('m')];
+  const swSrc = (sec) => (sec.same && SW.secs.find((o) => o.id === sec.same)) || sec;
+  function swLabel(sec) { if (sec.name) return sec.name; const same = SW.secs.filter((o) => o.type === sec.type); if (same.length < 2 || sec.type === 'chorus' || sec.type === 'intro' || sec.type === 'outro') return SW_TYPES[sec.type]; const src = swSrc(sec); const uniq = same.filter((o) => !o.same); if (uniq.length < 2) return SW_TYPES[sec.type]; return `${SW_TYPES[sec.type]} ${uniq.indexOf(src) + 1}`; }
+  // ---- chords: suggestions in the key, and chords you type ----
+  function swDegName(k, deg, color) { const sc = humScale(k); const r = sc[deg]; const th = sc[(deg + 2) % 7], fi = sc[(deg + 4) % 7]; const i3 = (th - r + 12) % 12, i5 = (fi - r + 12) % 12; const q = i5 === 6 ? 'dim' : i3 === 3 ? 'min' : 'maj'; return HUM_NOTE[r].replace('♯', '#').replace('♭', 'b') + humColor(sc, { root: r, q }, color).name.replace('°', 'dim'); }
+  function swSuggest(S, sec, n) { const k = swKey(S); const L = SW_PROGS[k[1] ? 'min' : 'maj']; const t = sec.type === 'intro' ? 'chorus' : sec.type === 'outro' ? 'verse' : sec.type; const opts = L[t] || L.verse; return opts[((n % opts.length) + opts.length) % opts.length].map((d) => swDegName(k, d, S.color)).join(' '); }
+  const SW_QUAL = { '': [0, 4, 7], M: [0, 4, 7], maj: [0, 4, 7], m: [0, 3, 7], min: [0, 3, 7], '-': [0, 3, 7], dim: [0, 3, 6], '°': [0, 3, 6], aug: [0, 4, 8], '+': [0, 4, 8], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], M7: [0, 4, 7, 11], 'Δ': [0, 4, 7, 11],
+    m7: [0, 3, 7, 10], min7: [0, 3, 7, 10], '-7': [0, 3, 7, 10], m7b5: [0, 3, 6, 10], 'm7♭5': [0, 3, 6, 10], 'ø': [0, 3, 6, 10], dim7: [0, 3, 6, 9], '°7': [0, 3, 6, 9], 9: [0, 4, 7, 10, 14], maj9: [0, 4, 7, 11, 14], m9: [0, 3, 7, 10, 14],
+    sus2: [0, 2, 7], sus4: [0, 5, 7], sus: [0, 5, 7], '7sus4': [0, 5, 7, 10], add9: [0, 4, 7, 14], madd9: [0, 3, 7, 14], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], 5: [0, 7] };
+  const swPc = (l, a) => (({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[l.toUpperCase()] + (/[#♯]/.test(a) ? 1 : /[b♭]/.test(a) ? -1 : 0) + 12) % 12;
+  function swChord(tok) { const m = /^([A-Ga-g])([#♯b♭]?)([^/]*)(?:\/([A-Ga-g])([#♯b♭]?))?$/.exec(tok); if (!m || !SW_QUAL[m[3]]) return null; const ivs = SW_QUAL[m[3]]; const root = swPc(m[1], m[2]);
+    return { root, ivs, q: ivs[1] === 3 ? (ivs[2] === 6 ? 'dim' : 'min') : 'maj', full: tok.slice(0, 12), ...(m[4] ? { bass: swPc(m[4], m[5]) } : {}) }; }
+  /** A section's chords as timed chords: one per bar, the list repeating to fill the section; "Am,F" shares a bar. */
+  function swChordsOf(sec) { const src = swSrc(sec); const toks = src.chords.split(/[\s|]+/).filter(Boolean); const bad = []; const out = []; if (!toks.length) return { chs: out, bad };
+    for (let b = 0; b < sec.bars; b++) { const parts = toks[b % toks.length].split(','); parts.forEach((t, i) => { const c = swChord(t.trim()); if (!c) { if (!bad.includes(t)) bad.push(t); return; } out.push({ s: b * 16 + Math.round(i * 16 / parts.length), l: Math.round(16 / parts.length), ...c }); }); }
+    return { chs: out, bad }; }
+  // ---- words: syllables and rhymes (a pronouncing dictionary when it's loaded, careful spelling rules when it isn't) ----
+  const SW_SYLX = { the: 1, every: 2, everything: 3, everyone: 3, everybody: 4, evening: 2, heaven: 2, fire: 1, hour: 1, our: 1, being: 2, poem: 2, quiet: 2, real: 1, idea: 3, area: 3, create: 2, video: 3, piano: 3, beautiful: 3, people: 2, little: 2, maybe: 2, lonely: 2, forever: 3, together: 3,
+    whatever: 3, remember: 3, believe: 2, alive: 2, inside: 2, outside: 2, tonight: 2, tomorrow: 3, yesterday: 3, baby: 2, ready: 2, only: 2, story: 2, money: 2, honey: 2, any: 2, many: 2, very: 2, body: 2, nobody: 3, anybody: 4, lady: 2, crazy: 2, wanna: 2, gonna: 2, gotta: 2, cause: 1, love: 1, eyes: 1, lives: 1, lies: 1, smile: 1, while: 1, sometimes: 2, someone: 2, somewhere: 2, something: 2, are: 1, were: 1, where: 1, there: 1, here: 1, more: 1, before: 2, oh: 1, ooh: 1, yeah: 1, i: 1, a: 1, you: 1, your: 1, alright: 2, goodbye: 2, every1: 3, desire: 3, higher: 2, flower: 2, power: 2, tower: 2, shower: 2, prayer: 1, heard: 1, world: 1, girl: 1, being1: 2, science: 2, violent: 3, diamond: 2, orange: 2, family: 3, different: 3, interest: 3, chocolate: 3, camera: 3, business: 2, favorite: 3, separate: 3, vegetable: 4, comfortable: 4 };
+  function swSylRule(w) { if (w.length <= 3) return 1; const x = w.replace(/(?:[^laeiouycgsxz]es|[^laeiouydt]ed|[^laeiouy]e)$/, '').replace(/^y/, ''); let n = (x.match(/[aeiouy]{1,2}/g) || []).length;
+    n += (x.match(/(?<![aeiou])yi|ia(?!l|n)|io(?!n|u)|eo|ua|uo|iu/g) || []).length; if (/[^aeiouy]le$/.test(w) || /[^aeiouy]les$/.test(w)) n++; return Math.max(1, n); }
+  function swSyl(word) { const lw = word.toLowerCase(); const w = lw.replace(/[’']/g, '').replace(/[^a-z]/g, ''); if (!w) return 0; if (SW_SYLX[w]) return SW_SYLX[w]; const d = SWD.ok && swInfo(w); if (d) return d.n;
+    if (/[^aeiou]n[’']t$/.test(lw)) return swSyl(lw.replace(/n[’']t$/, '')) + 1; // wasn't, didn't, couldn't
+    if (w.endsWith('s') && SW_SYLX[w.slice(0, -1)]) return SW_SYLX[w.slice(0, -1)]; return swSylRule(w); }
+  const swWords = (line) => line.split(/[\s\-–—/]+/).map((x) => x.replace(/^[^a-z0-9’']+|[^a-z0-9’']+$/gi, '')).filter((x) => /[a-z]/i.test(x));
+  const swLineSyl = (line) => swWords(line).reduce((a, w) => a + swSyl(w), 0);
+  /** A rhyme key from spelling: the last vowel sound and what follows, with the commonest English spellings of a sound folded together. */
+  function swSpellKey(word) {
+    let w = word.toLowerCase().replace(/[’']/g, '').replace(/[^a-z]/g, ''); if (!w) return ''; if (w.endsWith('in') && w.length > 4 && /[aeiou]/.test(w.slice(0, -3))) w += 'g'; // singin' = singing
+    const R = [[/(ight|ite|yte)$/, 'AIT'], [/(ind)$/, 'AIND'], [/(ine|ign|yne)$/, 'AIN'], [/(ire|yre|ier)$/, 'AIR'], [/(ise|ize|ies|yes|ys)$/, 'AIZ'], [/(ide|yde)$/, 'AID'], [/(ife)$/, 'AIF'], [/(ime|yme)$/, 'AIM'], [/(ile|yle)$/, 'AIL'],
+      [/(ay|ey|eigh|ae)$/, 'EI'], [/(ain|ane|eign)$/, 'EIN'], [/(ate|ait|eight)$/, 'EIT'], [/(ade|aid|eighed)$/, 'EID'], [/(ame|aim)$/, 'EIM'], [/(ake|ache|eak(?=$))$/, 'EIK'], [/(ace|ase)$/, 'EIS'], [/(ave)$/, 'EIV'], [/(ale|ail)$/, 'EIL'], [/(aze|ays|aise)$/, 'EIZ'],
+      [/(ee|ea|ie|ey)$/, 'II'], [/(een|ean|ene)$/, 'IIN'], [/(eet|eat|ete)$/, 'IIT'], [/(eed|ead(?=$)|ede)$/, 'IID'], [/(eel|eal)$/, 'IIL'], [/(eem|eam|eme)$/, 'IIM'], [/(eep|eap)$/, 'IIP'], [/(eek|eak|ique)$/, 'IIK'], [/(eeze|ease|eas|ees|ies)$/, 'IIZ'], [/(eave|eive|ieve)$/, 'IIV'], [/(ear(?<![bpw]ear)|eer|ere(?<![tw]here)|ier)$/, 'IIR'],
+      [/(oo|ue|ew|ough(?=$)|o)$/, 'UU'], [/(oon|une)$/, 'UUN'], [/(ool|ule)$/, 'UUL'], [/(oom|ume|omb)$/, 'UUM'], [/(oot|ute|uit)$/, 'UUT'], [/(ood|ude|ued|ewed)$/, 'UUD'], [/(oose|uce)$/, 'UUS'], [/(ooze|ues|oes|ews|use)$/, 'UUZ'],
+      [/(ow|oe|ough)$/, 'OU'], [/(one|own|oan)$/, 'OUN'], [/(ole|oal|oll|owl(?=$))$/, 'OUL'], [/(ome|oam)$/, 'OUM'], [/(ose|oes|ows|oze)$/, 'OUZ'], [/(oat|ote)$/, 'OUT'], [/(old|olled)$/, 'OULD'], [/(ope|oap)$/, 'OUP'], [/(oke|oak)$/, 'OUK'], [/(oad|ode|owed)$/, 'OUD'],
+      [/(ore|oor|our(?<!hour)|oar|aw)$/, 'OR'], [/(?<!^)are$|(air|ere(?<=[wt]h?ere)|ear(?<=[bpw]ear))$/, 'EHR'], [/^(are)$|(ar|arr)$/, 'AR'], [/(art|eart)$/, 'ART'], [/(ark)$/, 'ARK'], [/(ound|owned)$/, 'AUND'], [/(own|oun)$/, 'AUN'], [/(out|oubt)$/, 'AUT'], [/(ove)$/, 'UV'], [/(ust)$/, 'UST'], [/(ug)$/, 'UG'], [/(un|one(?=$))$/, 'UN'], [/(ess)$/, 'ES'], [/(est|essed)$/, 'EST'],
+      [/(all|awl|aul)$/, 'OL'], [/(ing)$/, 'ING'], [/(ight)$/, 'AIT'], [/(irl|url|orld)$/, 'ERL'], [/(urn|earn|ern)$/, 'ERN'], [/(ance)$/, 'ANS'], [/(and|anned)$/, 'AND'], [/(ack|ak)$/, 'AK'], [/(ell|el)$/, 'EL'], [/(end|ened)$/, 'END'], [/(ink)$/, 'INK'], [/(ill)$/, 'IL'], [/(in|inn)$/, 'IN'], [/(it)$/, 'IT'], [/(ip)$/, 'IP']];
+    if (/[^aeiou]y$/.test(w)) return swSyl(w) > 1 ? 'II' : 'AI';
+    for (const [re, k] of R) if (re.test(w)) return k;
+    const m = /([aeiouy]+[^aeiouy]+e|[aeiouy]+[^aeiouy]*)$/.exec(w); return m ? m[1] : w;
+  }
+  const swNorm = (word) => { let w = word.toLowerCase().replace(/[’']$/, 'g').replace(/[^a-z’']/g, '').replace(/’/g, "'"); if (/in'$/.test(w)) w = w.slice(0, -1) + 'g'; return w; };
+  const swRhymeKey = (word) => { const w = swNorm(word); const d = SWD.ok && swInfo(w); return d ? d.k : w ? '~' + swSpellKey(w.replace(/'/g, '')) : ''; };
+  /** A word's rhyme sound and syllables from the dictionary, or worked out from its base word for -s, -es, -ies, -ing and -ed. `suf` says how. */
+  function swInfo(w) {
+    if (SWD.key.has(w)) return { k: SWD.key.get(w), n: SWD.syl.get(w) }; const last = (k) => k.split(' ').pop();
+    const via = (b, f, suf) => (SWD.key.has(b) ? { ...f(SWD.key.get(b), SWD.syl.get(b)), base: b, suf } : null);
+    const S = (k, n) => (/^(S|Z|SH|ZH|CH|JH)$/.test(last(k)) ? { k: k + ' IH Z', n: n + 1 } : /^(P|T|K|F|TH)$/.test(last(k)) ? { k: k + ' S', n } : { k: k + ' Z', n });
+    const ED = (k, n) => (/^(T|D)$/.test(last(k)) ? { k: k + ' IH D', n: n + 1 } : /^(P|K|F|TH|S|SH|CH)$/.test(last(k)) ? { k: k + ' T', n } : { k: k + ' D', n }); const ING = (k, n) => ({ k: k + ' IH NG', n: n + 1 });
+    const dbl = (b) => b.length > 2 && b[b.length - 1] === b[b.length - 2] ? b.slice(0, -1) : null;
+    if (w.endsWith('ies')) return via(w.slice(0, -3) + 'y', S, 's') || via(w.slice(0, -1), S, 's'); if (w.endsWith('es')) return via(w.slice(0, -2), S, 's') || via(w.slice(0, -1), S, 's'); if (w.endsWith("'s")) return via(w.slice(0, -2), S, 's'); if (w.endsWith('s') && !w.endsWith('ss')) return via(w.slice(0, -1), S, 's');
+    if (w.endsWith('ing')) { const b = w.slice(0, -3); return via(b, ING, 'ing') || via(b + 'e', ING, 'ing') || (dbl(b) && via(dbl(b), ING, 'ing')); }
+    if (w.endsWith('ied')) return via(w.slice(0, -3) + 'y', ED, 'ed'); if (w.endsWith('ed')) { const b = w.slice(0, -2); return via(b, ED, 'ed') || via(w.slice(0, -1), ED, 'ed') || (dbl(b) && via(dbl(b), ED, 'ed')); }
+    return null;
+  }
+  /** A word with an ending added, spelled the usual way: cries, making, running, loved, cried. */
+  function swInflect(b, suf) { const cvc = /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(b) && b.length <= 4;
+    if (suf === 's') return /(s|x|z|ch|sh)$/.test(b) ? b + 'es' : /[^aeiou]y$/.test(b) ? b.slice(0, -1) + 'ies' : b + 's';
+    if (suf === 'ing') return /[^e]e$/.test(b) ? b.slice(0, -1) + 'ing' : cvc ? b + b[b.length - 1] + 'ing' : b + 'ing';
+    return /e$/.test(b) ? b + 'd' : /[^aeiou]y$/.test(b) ? b.slice(0, -1) + 'ied' : cvc ? b + b[b.length - 1] + 'ed' : b + 'ed'; }
+  // the pronouncing dictionary, loaded the first time the Songwriter opens
+  const SWD = { ok: false, loading: null, syl: new Map(), key: new Map(), byKey: new Map(), near: new Map(), rank: new Map(), syn: null, synLoading: null };
+  function swDictLoad() {
+    if (SWD.ok || SWD.loading) return SWD.loading; SWD.loading = fetch('words/words.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || !Array.isArray(d.w)) return; SWD.list = d.w; const keys = d.k; d.w.forEach((w, i) => { const k = keys[d.ki[i]]; SWD.key.set(w, k); SWD.syl.set(w, d.s.charCodeAt(i) - 48); SWD.rank.set(w, i); (SWD.byKey.get(k) || SWD.byKey.set(k, []).get(k)).push(w); const nk = swNearKey(k); (SWD.near.get(nk) || SWD.near.set(nk, []).get(nk)).push(w); });
+      SWD.ok = true; if (state.view === 'write') { swRefreshAll(); swFindRender(); } }).catch(() => {}).finally(() => { SWD.done = true; if (!SWD.ok) swFindRender(); }); return SWD.loading;
+  }
+  function swSynLoad() { if (SWD.syn || SWD.synLoading) return SWD.synLoading; SWD.synLoading = Promise.all([swDictLoad(), fetch('words/thesaurus.json').then((r) => (r.ok ? r.json() : null))]).then(([, d]) => { if (d && d.h && SWD.list) { const L = SWD.list; SWD.syn = new Map(); d.h.forEach((h, i) => SWD.syn.set(L[h], d.s[i].map((j) => L[j]))); swFindRender(); } }).catch(() => {}); return SWD.synLoading; }
+  /** A near rhyme shares the stressed vowel and the kind of ending (open, nasal, voiced, unvoiced, liquid), not the exact consonants. */
+  function swNearKey(k) { const ph = k.split(' '); const cls = (c) => (/^(M|N|NG)$/.test(c) ? 'n' : /^(P|T|K|CH|F|TH|S|SH|HH)$/.test(c) ? 't' : /^(B|D|G|JH|V|DH|Z|ZH)$/.test(c) ? 'd' : /^(L|R)$/.test(c) ? 'l' : c);
+    // the vowels (an R after a vowel colours it, as in heart and dark), then the kind of sound the word ends on
+    const v = []; let end = ''; ph.forEach((x, i) => { if (/^[AEIOU]/.test(x)) { v.push(x + (ph[i + 1] === 'R' ? 'R' : '')); end = ''; } else if (!(x === 'R' && /^[AEIOU]/.test(ph[i - 1] || ''))) end = cls(x); }); return v.join(' ') + '|' + end; }
+  function swRhymes(word) {
+    const w = swNorm(word); if (!w || !SWD.ok) return null; const info = swInfo(w); if (!info) return { exact: [], near: [], unknown: true };
+    // for an inflected word, rhyme its base and add the same ending: singing -> bringing, ringing
+    const bw = info.base || w; const k = SWD.key.get(bw); const fx = (x) => (info.suf ? swInflect(x, info.suf) : x); const real = (x) => !info.suf || SWD.key.has(x); // only forms the dictionary knows
+    const by = (a) => a.filter((x) => x !== bw && !x.endsWith(bw) && !bw.endsWith(x)).sort((a2, b2) => SWD.rank.get(a2) - SWD.rank.get(b2)).map(fx).filter(real);
+    const own = info.base ? [] : (SWD.byKey.get(info.k) || []).filter((x) => x !== w); const exact = [...new Set([...own.sort((a2, b2) => SWD.rank.get(a2) - SWD.rank.get(b2)), ...by(SWD.byKey.get(k) || [])])].filter((x) => x !== w);
+    const ex = new Set(exact); const near = [...new Set([...(SWD.near.get(swNearKey(info.k)) || []).sort((a2, b2) => SWD.rank.get(a2) - SWD.rank.get(b2)), ...by(SWD.near.get(swNearKey(k)) || [])])].filter((x) => x !== w && !ex.has(x));
+    return { exact: exact.slice(0, 60), near: near.slice(0, 40), base: info.base && !exact.length ? { w: bw, list: (SWD.byKey.get(k) || []).filter((x) => x !== bw).sort((a2, b2) => SWD.rank.get(a2) - SWD.rank.get(b2)).slice(0, 30) } : null };
+  }
+  // ---- the page ----
+  const SWF = { q: '', ta: null, a: 0, b: 0 };
+  const swOpt = (pairs, cur) => pairs.map(([v, n]) => `<option value="${v}"${String(cur) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  function swKeys() { const out = []; for (let r = 0; r < 12; r++) for (const mi of [false, true]) out.push([`${r}${mi ? 'm' : 'M'}`, humKeyName([r, mi])]); return out; }
+  function renderWrite() {
+    const v = $('#writeview'); if (!v) return; const S = swGet(); swDictLoad();
+    const mels = Object.entries(DW.p.mels).filter(([, m]) => m.mode === 'notes');
+    v.innerHTML = `<div class="seqhead"><h2>Songwriter</h2><input type="text" class="dname" data-swf="title" value="${esc(S.title)}" placeholder="Song title" aria-label="Song title" spellcheck="true"><div class="seqtools">
+        <button class="btn" type="button" data-sw="sheet">Lyric sheet</button><button class="btn" type="button" data-sw="new">New song</button><button class="btn primary" type="button" data-sw="studio" title="Chords, bass and drums for every section, with markers and your lyrics on screen">🎛 Build it in the Studio</button></div></div>
+      <p class="gintro">Plan a song from the idea to the backing track: what it’s about, its sections, the <b>words</b> (with syllable counts and rhymes) and the <b>chords</b>. Then build it in the Studio, hum or sing over it with your lyrics on screen, and add voice effects.</p>
+      <div class="swgrid"><div class="swmain">
+        <div class="swcard"><div class="swrow"><label class="hint">Mood <select data-swf="mood">${swOpt(Object.entries(SW_MOODS).map(([k, x]) => [k, x[0]]), S.mood)}</select></label>
+            <label class="hint">Style <select data-swf="style">${swOpt(Object.entries(HUM_STYLES).map(([k, x]) => [k, x.name]), S.style)}</select></label>
+            <label class="hint">Key <select data-swf="key">${swOpt(swKeys(), S.key)}</select></label><label class="hint">Tempo <input type="number" data-swf="bpm" min="50" max="200" value="${S.bpm}"> BPM</label>
+            <label class="hint">Chords <select data-swf="color">${swOpt([['tri', 'Simple'], ['7th', 'Sevenths'], ['lush', 'Lush']], S.color)}</select></label></div>
+          <textarea class="swabout" data-swf="about" rows="2" placeholder="What is this song about? A person, a moment, a feeling… one line is enough.">${esc(S.about)}</textarea>
+          <div class="swrow"><button class="btn" type="button" data-sw="spark">💡 Spark an idea</button><span class="hint">A prompt, title ideas and images for the mood. Click a word to put it in your lyrics.</span></div>
+          <div id="sw-spark">${swSparkHtml()}</div></div>
+        <div class="swcard"><div class="swrow"><b>Structure</b><select data-swf="preset" aria-label="Song form">${swOpt(Object.entries(SW_PRESETS).map(([k, x]) => [k, x.name]), S.preset)}</select><button class="btn" type="button" data-sw="form">Use this form</button>
+            <select data-sw-add aria-label="Add a section"><option value="">+ Add a section</option>${swOpt(Object.entries(SW_TYPES), '')}</select><span class="hint">${S.secs.reduce((a, x) => a + x.bars, 0)} bars · about ${(() => { const t = Math.round(S.secs.reduce((a, x) => a + x.bars, 0) * 240 / S.bpm); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; })()}</span></div>
+          <div class="swmap">${S.secs.map((sec) => `<a href="#sw-${sec.id}" class="swchip t-${sec.type}" data-swgo="${sec.id}">${esc(swLabel(sec))}<small>${sec.bars}</small></a>`).join('')}</div></div>
+        ${S.secs.map((sec, i) => swSecHtml(sec, i)).join('')}
+      </div><aside class="swside">
+        <div class="swcard swfind"><b>Word finder</b><input type="search" id="sw-find" placeholder="Rhymes for…" value="${esc(SWF.q)}" aria-label="Find rhymes and similar words" spellcheck="false"><span class="hint">Double-click a word in your lyrics to look it up. Click a result to swap it in.</span><div id="sw-finds">${swFindHtml()}</div></div>
+        <div class="swcard"><b>Melody</b><label class="hint">Fit the lines to <select data-swf="mel"><option value="">No melody yet</option>${mels.map(([id, m]) => `<option value="${id}"${S.mel === id ? ' selected' : ''}>${esc(m.title)} (${esc(HUM_INST[m.inst].name)})</option>`).join('')}</select></label>
+          <span class="hint">${S.mel && DW.p.mels[S.mel] ? `About ${swMelPer(1)} notes a bar: each line is marked against the notes it has to fill.` : 'Hum a melody in the Studio and pick it here: each line gets a syllable target from its notes. Until then, lines are compared with the same line of the first section of their kind.'}</span>
+          <button class="btn" type="button" data-sw="hum">🎤 Hum a melody</button></div>
+        <div class="swcard"><b>Tips</b><ul class="swtips"><li>Keep matching lines of each verse within a syllable or two, so they sing to the same tune.</li><li>Put the title in the chorus, ideally first or last.</li><li>Verses tell the story with details; the chorus says the feeling plainly.</li><li>Letters on the right show the rhyme scheme: AABB, ABAB and ABCB all work.</li></ul></div>
+      </aside></div>`;
+    for (const sec of S.secs) swGutter(sec.id);
+  }
+  function swSecHtml(sec, i) {
+    const src = swSrc(sec); const ro = src !== sec; const n = SW.secs.length; const lines = Math.max(4, src.words.split('\n').length + 1);
+    return `<div class="swcard swsec t-${sec.type}" id="sw-${sec.id}" data-sec="${sec.id}"><div class="swrow"><input type="text" class="swname" data-sws="name" value="${esc(sec.name)}" placeholder="${esc(swLabel(sec))}" aria-label="Section name">
+        <select data-sws="type" aria-label="Kind of section">${swOpt(Object.entries(SW_TYPES), sec.type)}</select><select data-sws="bars" aria-label="Length">${swOpt([2, 4, 8, 12, 16].map((b) => [b, `${b} bars`]), sec.bars)}</select>
+        <select data-sws="lb" aria-label="Bars per line">${swOpt([[1, 'A line a bar'], [2, 'A line every 2 bars'], [4, 'A line every 4 bars']], sec.lb)}</select>
+        ${SW.secs.some((o) => o !== sec && o.type === sec.type && !o.same && o.id !== sec.id) || sec.same ? `<select data-sws="same" aria-label="Words">${swOpt([['', 'Its own words'], ...SW.secs.filter((o) => o !== sec && o.type === sec.type && !o.same).map((o) => [o.id, `Same as ${swLabel(o)}`])], sec.same || '')}</select>` : ''}
+        <span class="swmv"><button class="ib" type="button" data-sw="up" aria-label="Move up"${i ? '' : ' disabled'}>▲</button><button class="ib" type="button" data-sw="down" aria-label="Move down"${i < n - 1 ? '' : ' disabled'}>▼</button><button class="ib" type="button" data-sw="dup" aria-label="Repeat this section" title="Repeat this section">⧉</button><button class="ib" type="button" data-sw="del" aria-label="Remove section"${n > 1 ? '' : ' disabled'}>✕</button></span></div>
+      <div class="swrow"><label class="hint swchd">Chords <input type="text" data-sws="chords" value="${esc(src.chords)}" ${ro ? 'readonly' : ''} spellcheck="false" placeholder="Am F C G" aria-label="Chords, one a bar" title="One chord a bar, repeating to fill the section. Two in a bar: Am,F. Slash chords like C/E put E in the bass."></label>${ro ? '' : `<button class="btn" type="button" data-sw="suggest" title="Another progression for this kind of section, in the key">Suggest</button>`}<span class="hint swcst" id="swc-${sec.id}">${swChordStatus(sec)}</span></div>
+      <div class="swlyr"><textarea data-sws="words" rows="${lines}" wrap="off" spellcheck="true" ${ro ? 'readonly' : ''} placeholder="${ro ? '' : 'Write the words here, a line per line of the song.'}" aria-label="Lyrics for ${esc(swLabel(sec))}">${esc(src.words)}</textarea><div class="swgut" id="swg-${sec.id}" aria-hidden="true"></div></div>
+      <div class="hint swnote" id="swn-${sec.id}">${ro ? `Same words as ${esc(swLabel(src))}. Choose “Its own words” to write new ones.` : ''}</div></div>`;
+  }
+  function swChordStatus(sec) { const { chs, bad } = swChordsOf(sec); return bad.length ? `<span class="swbad">Didn’t understand ${bad.map((b) => `“${esc(b)}”`).join(', ')}. Try names like Am, F, C7, Gsus4, Dm7 or C/E.</span>` : chs.length ? '' : 'Type chords (one a bar, two in a bar like Am,F), or press Suggest.'; }
+  const swMelPer = (bars) => { const m = DW.p.mels[SW.mel]; if (!m) return 0; return Math.round(m.notes.length / Math.max(1, m.steps / 16) * bars); };
+  function swAnalyse(sec) {
+    const src = swSrc(sec); const lines = src.words.split('\n'); const ref = SW.secs.find((o) => o.type === sec.type && !o.same && o.id !== src.id); const refIsFirst = ref && SW.secs.indexOf(ref) < SW.secs.indexOf(src);
+    const refLines = refIsFirst ? ref.words.split('\n').filter((l) => l.trim()) : null; const mel = SW.mel && DW.p.mels[SW.mel] ? swMelPer(sec.lb) : 0;
+    const keys = lines.map((l) => { const ws = swWords(l); return ws.length ? swRhymeKey(ws[ws.length - 1]) : ''; }); const letters = {}; let next = 0; const cnt = {}; keys.forEach((k) => { if (k) cnt[k] = (cnt[k] || 0) + 1; });
+    let li = 0; return lines.map((l, i) => { if (!l.trim()) return null; const n = swLineSyl(l); const k = keys[i]; if (!letters[k]) letters[k] = String.fromCharCode(65 + (next++ % 26)); const t = mel || (refLines && refLines[li] ? swLineSyl(refLines[li]) : 0); li++;
+      return { n, t, letter: letters[k], rhymes: cnt[k] > 1, from: mel ? 'melody' : 'match' }; });
+  }
+  function swGutter(id) {
+    const sec = SW.secs.find((x) => x.id === id); const g = $('#swg-' + id); if (!sec || !g) return; const rows = swAnalyse(sec);
+    g.innerHTML = rows.map((r) => (r ? `<div class="${r.t ? (Math.abs(r.n - r.t) <= 1 ? 'ok' : Math.abs(r.n - r.t) <= 3 ? 'near' : 'off') : ''}" title="${r.n} syllables${r.t ? `; aim for about ${r.t} (${r.from === 'melody' ? 'the notes in this line of your melody' : 'the same line of the first ' + SW_TYPES[sec.type].toLowerCase()})` : ''}">${r.n}${r.t && Math.abs(r.n - r.t) > 1 ? `<small>${r.n > r.t ? '−' : '+'}${Math.abs(r.n - r.t)}</small>` : ''}<b class="${r.rhymes ? 'rh' : ''}">${r.letter}</b></div>` : '<div></div>')).join('');
+    const src = swSrc(sec); const note = $('#swn-' + id); if (note && src === sec) { const low = src.words.toLowerCase(); const hits = SW_CLICHES.filter((c) => low.includes(c)); const t = $('#sw-' + id + ' textarea'); if (t) t.rows = Math.max(4, src.words.split('\n').length + 1);
+      note.innerHTML = hits.length ? `Heard before: ${hits.map((h) => `“${esc(h)}”`).join(', ')}. A detail only you would think of will hit harder.` : ''; }
+  }
+  function swRefreshAll() { if (!SW) return; for (const sec of SW.secs) swGutter(sec.id); }
+  function swSparkHtml() { const sp = SW && SW.spark; if (!sp) return ''; return `<div class="swspark"><p>“${esc(sp.prompt)}”</p><span class="hint">Titles:</span> ${sp.titles.map((t) => `<button type="button" class="swpill" data-swtitle="${esc(t)}">${esc(t)}</button>`).join(' ')}<br><span class="hint">Images:</span> ${sp.words.map((w) => `<button type="button" class="swpill" data-swword="${esc(w)}">${esc(w)}</button>`).join(' ')}</div>`; }
+  function swSpark() { const S = SW; const pick = (a, n) => { const b = [...a]; const out = []; while (b.length && out.length < n) out.push(b.splice(Math.floor(Math.random() * b.length), 1)[0]); return out; }; const ws = SW_MOODS[S.mood][1]; const cap = (x) => x.replace(/(^|\s)([a-z])/g, (m, a, c) => a + c.toUpperCase());
+    const [a, b, c, d] = pick(ws, 4); const T = [cap(a), `${cap(b)} Again`, `${cap(c)} and ${cap(d)}`, /^(your|the|\d)/.test(a) ? `After ${cap(b)}` : `Back to the ${cap(a)}`]; S.spark = { prompt: pick(SW_SPARKS, 1)[0], titles: pick(T, 3), words: pick(ws, 8) }; }
+  function swFindHtml() {
+    const q = SWF.q.trim(); if (!q) return '<span class="hint">Type a word.</span>'; const w = q.split(/\s+/).pop(); const n = swSyl(w); let html = `<span class="hint">“${esc(w)}”: ${n} syllable${n === 1 ? '' : 's'}</span>`;
+    const r = swRhymes(w); const list = (arr, cls) => arr.map((x) => `<button type="button" class="swpill ${cls || ''}" data-swput="${esc(x)}" title="${swSyl(x)} syllable${swSyl(x) === 1 ? '' : 's'}">${esc(x)}</button>`).join(' ');
+    if (!SWD.ok) html += `<p class="hint">${SWD.loading && !SWD.done ? 'Loading the rhyming dictionary…' : 'The rhyming dictionary isn’t available, so rhymes are found from spelling in your own lyrics.'}</p>`;
+    else if (r.unknown) html += '<p class="hint">That word isn’t in the dictionary.</p>';
+    else { const byS = (arr) => { const g = {}; for (const x of arr) (g[swSyl(x)] = g[swSyl(x)] || []).push(x); return Object.entries(g).sort((a, b) => a[0] - b[0]).map(([k, xs]) => `<div class="swfg"><small>${k}</small>${list(xs)}</div>`).join(''); };
+      html += `<h4>Rhymes</h4>${r.exact.length ? byS(r.exact) : r.base ? `<p class="hint">Rhymes for “${esc(r.base.w)}” (add the ending to taste):</p><div class="swfg">${list(r.base.list)}</div>` : '<p class="hint">No exact rhymes: try a near rhyme.</p>'}${r.near.length ? `<h4>Near rhymes</h4><div class="swfg">${list(r.near, 'nr')}</div>` : ''}`; }
+    if (SWD.syn) { const i0 = swInfo(swNorm(w)); const syn = SWD.syn.get(swNorm(w)) || (i0 && i0.base && SWD.syn.get(i0.base)); html += syn && syn.length ? `<h4>Similar meaning</h4><div class="swfg">${list(syn.slice(0, 40), 'sy')}</div>` : ''; }
+    const mine = new Set(); const k = swRhymeKey(w); for (const sec of SW.secs) for (const x of swWords(sec.words)) if (x.toLowerCase() !== w.toLowerCase() && swRhymeKey(x) === k) mine.add(x.toLowerCase()); if (mine.size) html += `<h4>Rhymes already in your song</h4><div class="swfg">${list([...mine])}</div>`;
+    return html;
+  }
+  function swFindRender() { const el = $('#sw-finds'); if (el) el.innerHTML = swFindHtml(); }
+  function swSheet() {
+    const S = SW; const k = swKey(S); let t = `${S.title || 'Untitled song'}\n${humKeyName(k)} · ${S.bpm} BPM${S.about ? `\n${S.about}` : ''}\n`;
+    for (const sec of S.secs) { const src = swSrc(sec); t += `\n[${swLabel(sec)}]${src.chords.trim() ? `  ${src.chords.trim()}` : ''}\n${src.words.trim() ? src.words.trim() + '\n' : ''}`; } return t;
+  }
+  // ---- build it in the Studio ----
+  async function swToStudio() {
+    const S = SW; const k = swKey(S); const keyStr = S.key; const st = HUM_STYLES[S.style] || HUM_STYLES.pop; const ok = S.secs.some((sec) => swChordsOf(sec).chs.length); if (!ok) { toast('Add some chords first (or press Suggest).'); return; }
+    if (DW.playing) dwPause(); dwSnap(); const keepUndo = DW.undo; DW.p = dwBlank(); DW.undo = keepUndo; DW.p.name = S.title || 'Untitled song'; DW.p.bpm = S.bpm; DW.p.tracks = [];
+    const tr = (name, rev) => { const t = dwTrack(DW.p.tracks.length); t.name = name; t.rev = rev; DW.p.tracks.push(t); return t; }; const tC = tr(HUM_INST[st.chd[0]].name, 0.25), tB = tr(HUM_INST[st.bas].name, 0), tD = tr('Drums', 0.06); tr('Vocals', 0.15); tr('Melody', 0.18); DW.g = null;
+    const cache = new Map(); const d = { bpm: S.bpm, feel: { swing: 0, dens: S.bpm < 85 ? 3 : 5, sync: 0.3, acc: Array(16).fill(0), shuffle: S.style === 'lofi' } }; let at = 0; DW.batch = true;
+    const mel = (m) => { const key = JSON.stringify(m); if (cache.has(key)) return cache.get(key); const id = dwUid(); DW.p.mels[id] = humClean(m); const sl = dwMelSound(id, DW.p.mels[id]); cache.set(key, sl); return sl; };
+    try { for (const [i, sec] of S.secs.entries()) {
+      const len = sec.bars * 4; const { chs } = swChordsOf(sec); const base = { bpm: S.bpm, steps: sec.bars * 16, key: keyStr, det: k, notes: [], chs };
+      if (chs.length) { const big = sec.type === 'chorus' || sec.type === 'bridge'; const pat = sec.type === 'intro' || sec.type === 'outro' ? 'block' : big && st.chd[2] === 'block' ? 'pulse' : st.chd[2];
+        const c1 = dwAddClip(mel({ ...base, title: `${swLabel(sec)} chords`, mode: 'chords', inst: st.chd[0], oct: 0, color: S.color, pat }), tC.id, at, true); if (c1) { c1.len = len; if (sec.type === 'outro') c1.fo = len; }
+        if (sec.type !== 'intro') { const c2 = dwAddClip(mel({ ...base, title: `${swLabel(sec)} bass`, mode: 'roots', inst: st.bas, oct: 0 }), tB.id, at, true); if (c2) { c2.len = len; if (sec.type === 'outro') c2.fo = len; } } }
+      if (sec.type !== 'intro' && sec.type !== 'outro' && humGrooveOk()) { const o = { sec: len, chorus: sec.type === 'chorus', build: sec.type === 'pre' && S.style === 'dance' }; const style = sec.type === 'bridge' && st.drm !== 'ballad' ? 'halftime' : st.drm; const ck = 'd' + style + JSON.stringify(o);
+        let sl = cache.get(ck); if (!sl) { const bp = humGroove(d, style, o); const id = dwUid(); sl = bp && dwBeatSound(id, bp); if (sl) { DW.p.beats[id] = { pat: bySlug[sl].pat }; cache.set(ck, sl); } } if (sl) { const c3 = dwAddClip(sl, tD.id, at, true); if (c3) c3.len = len; } }
+      DW.p.marks.push([at, swLabel(sec)]); const words = swSrc(sec).words.split('\n').map((l) => l.trim()).filter(Boolean); if (words.length) DW.p.lyr.push({ at, len, name: swLabel(sec), lines: words });
+      at += len; void i;
+    } } finally { DW.batch = false; }
+    DW.sel = null; DW.pos = 0; HUM.open = false; DW.lyrOn = true; dwSave(); nav('daw'); toast(`Built “${DW.p.name}”: ${S.secs.length} sections, ${at / 4} bars. Your lyrics follow the playhead. Hum the melody over it, or record your voice on the Vocals track. Undo brings back the song you had.`);
+  }
+  // the lyric prompter in the Studio
+  function dwLyrHtml() { const L = DW.p.lyr || []; if (!L.length) return ''; return `<div class="dlyr${DW.lyrOn === false ? ' off' : ''}"><div class="swrow"><b>Lyrics</b><button class="btn tog" type="button" data-dw="lyron" aria-pressed="${DW.lyrOn !== false}">Follow along</button><button class="btn" type="button" data-dw="lyredit">Edit in Songwriter</button></div><div id="dw-lyrnow" class="dlyrnow"></div></div>`; }
+  let dwLyrLast = '';
+  function dwLyrTick(b) {
+    const el = $('#dw-lyrnow'); if (!el || DW.lyrOn === false) return; const L = DW.p.lyr; const x = L.find((q) => b >= q.at - 1e-6 && b < q.at + q.len) || L.find((q) => q.at > b); if (!x) { if (dwLyrLast !== '-') { el.innerHTML = '<span class="hint">The end.</span>'; dwLyrLast = '-'; } return; }
+    const inside = b >= x.at; const per = x.len / x.lines.length; const li = inside ? Math.min(x.lines.length - 1, Math.floor((b - x.at) / per)) : -1; const sig = `${x.at}:${li}`; if (sig === dwLyrLast) return; dwLyrLast = sig;
+    const nx = L[L.indexOf(x) + 1]; el.innerHTML = `<small>${esc(x.name)}${inside ? '' : ` · in ${Math.ceil((x.at - b) / dwBarLen())} bar${Math.ceil((x.at - b) / dwBarLen()) === 1 ? '' : 's'}`}</small>${x.lines.map((l, i) => `<p class="${i === li ? 'now' : i < li ? 'past' : ''}">${esc(l)}</p>`).join('')}${nx && li === x.lines.length - 1 ? `<small>Next: ${esc(nx.name)} · ${esc(nx.lines[0])}</small>` : ''}`;
+  }
+  // ---- events ----
+  const writeview = $('#writeview');
+  writeview.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-swgo]'); if (go) { e.preventDefault(); const el = $('#sw-' + go.dataset.swgo); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const tl = e.target.closest('[data-swtitle]'); if (tl) { SW.title = tl.dataset.swtitle; swSave(); const inp = writeview.querySelector('[data-swf="title"]'); if (inp) inp.value = SW.title; return; }
+    const put = e.target.closest('[data-swput], [data-swword]'); if (put) { swInsert(put.dataset.swput || put.dataset.swword, !!put.dataset.swput); return; }
+    const b = e.target.closest('[data-sw]'); if (!b) return; const a = b.dataset.sw; const secEl = b.closest('[data-sec]'); const sec = secEl && SW.secs.find((x) => x.id === secEl.dataset.sec); const i = sec ? SW.secs.indexOf(sec) : -1;
+    if (a === 'spark') { swSpark(); swSave(); $('#sw-spark').innerHTML = swSparkHtml(); }
+    else if (a === 'form') { if (SW.secs.some((x) => x.words.trim()) && !confirm('Start over with this form? Your words for the current sections will be cleared.')) return; SW = swFresh(SW.preset, SW); swSave(); renderWrite(); }
+    else if (a === 'new') { if ((SW.title || SW.secs.some((x) => x.words.trim())) && !confirm('Start a new song? This one will be cleared (download the lyric sheet first if you want to keep it).')) return; SW = swFresh('pop'); swSave(); renderWrite(); }
+    else if (a === 'sheet') { dlCap.save({ filename: `${(SW.title || 'song').replace(/[^\w\- ]+/g, '').trim() || 'song'}-lyrics.txt`, data: new TextEncoder().encode(swSheet()) }).catch(() => {}); }
+    else if (a === 'studio') swToStudio();
+    else if (a === 'hum') { nav('daw'); HUM.open = true; renderDaw(); }
+    else if (sec && a === 'suggest') { sec.sug = (sec.sug || 0) + 1; sec.chords = swSuggest(SW, sec, sec.sug); swSave(); const inp = secEl.querySelector('[data-sws="chords"]'); if (inp) inp.value = sec.chords; $('#swc-' + sec.id).innerHTML = swChordStatus(sec); for (const o of SW.secs) if (o.same === sec.id) { const x = document.querySelector(`#sw-${o.id} [data-sws="chords"]`); if (x) x.value = sec.chords; } }
+    else if (sec && (a === 'up' || a === 'down')) { const j = i + (a === 'up' ? -1 : 1); if (j < 0 || j >= SW.secs.length) return; [SW.secs[i], SW.secs[j]] = [SW.secs[j], SW.secs[i]]; swSave(); renderWrite(); $('#sw-' + sec.id)?.scrollIntoView({ block: 'nearest' }); }
+    else if (sec && a === 'dup') { const src = swSrc(sec); const cp = { id: swId(), type: sec.type, name: '', bars: sec.bars, lb: sec.lb, words: '', chords: '', same: src.id }; SW.secs.splice(i + 1, 0, cp); swSave(); renderWrite(); }
+    else if (sec && a === 'del') { if (swSrc(sec) === sec && sec.words.trim() && !confirm(`Remove ${swLabel(sec)} and its words?`)) return; SW.secs.splice(i, 1); for (const o of SW.secs) if (o.same === sec.id) { o.same = undefined; delete o.same; o.words = sec.words; o.chords = sec.chords; } swSave(); renderWrite(); }
+  });
+  function swInsert(word, replace) {
+    const ta = SWF.ta && document.body.contains(SWF.ta) ? SWF.ta : null; if (!ta || ta.readOnly) { toast('Click in your lyrics first, then pick a word.'); return; }
+    const a = replace && SWF.b > SWF.a ? SWF.a : ta.selectionStart, z = replace && SWF.b > SWF.a ? SWF.b : ta.selectionEnd; const pre = ta.value.slice(0, a), post = ta.value.slice(z); const sp = !replace && pre && !/\s$/.test(pre) ? ' ' : '';
+    ta.value = pre + sp + word + post; const c = a + sp.length + word.length; ta.focus(); ta.setSelectionRange(c, c); SWF.a = a + sp.length; SWF.b = c; ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  writeview.addEventListener('focusin', (e) => { if (e.target.matches('textarea[data-sws="words"]')) SWF.ta = e.target; });
+  writeview.addEventListener('dblclick', (e) => { const ta = e.target.closest('textarea[data-sws="words"]'); if (!ta) return; setTimeout(() => { const w = ta.value.slice(ta.selectionStart, ta.selectionEnd).replace(/[^a-z’'\-]/gi, ''); if (!w) return; SWF.ta = ta; SWF.a = ta.selectionStart; SWF.b = ta.selectionEnd; SWF.q = w; const f = $('#sw-find'); if (f) f.value = w; swSynLoad(); swFindRender(); }, 0); });
+  writeview.addEventListener('input', (e) => {
+    const el = e.target; if (el.id === 'sw-find') { SWF.q = el.value; SWF.b = SWF.a; swSynLoad(); swFindRender(); return; }
+    const f = el.dataset.swf; if (f && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && f !== 'bpm') { SW[f] = el.value.slice(0, f === 'about' ? 600 : 60); swSave(); return; }
+    const k = el.dataset.sws; const secEl = el.closest('[data-sec]'); const sec = secEl && SW.secs.find((x) => x.id === secEl.dataset.sec); if (!sec || !k) return;
+    if (k === 'words') { sec.words = el.value.slice(0, 4000); swSave(); swGutter(sec.id); for (const o of SW.secs) if (o.same === sec.id || o.type === sec.type) { if (o.same === sec.id) { const x = document.querySelector(`#sw-${o.id} textarea`); if (x) { x.value = sec.words; x.rows = el.rows; } } swGutter(o.id); } }
+    else if (k === 'chords') { sec.chords = el.value.slice(0, 300); swSave(); $('#swc-' + sec.id).innerHTML = swChordStatus(sec); for (const o of SW.secs) if (o.same === sec.id) { const x = document.querySelector(`#sw-${o.id} [data-sws="chords"]`); if (x) x.value = sec.chords; } }
+    else if (k === 'name') { sec.name = el.value.slice(0, 30); swSave(); const chip = writeview.querySelector(`[data-swgo="${sec.id}"]`); if (chip) chip.firstChild.textContent = swLabel(sec); }
+  });
+  writeview.addEventListener('change', (e) => {
+    const el = e.target; if (el.matches('[data-sw-add]')) { if (!el.value) return; const sec = { id: swId(), type: el.value, name: '', bars: el.value === 'intro' || el.value === 'outro' || el.value === 'pre' ? 4 : 8, lb: 2, words: '', chords: '' }; const first = SW.secs.find((o) => o.type === sec.type && !o.same); if (first && sec.type === 'chorus') sec.same = first.id; else sec.chords = swSuggest(SW, sec, 0); SW.secs.push(sec); swSave(); renderWrite(); $('#sw-' + sec.id)?.scrollIntoView({ block: 'center' }); return; }
+    const f = el.dataset.swf; if (f) { if (f === 'bpm') SW.bpm = Math.round(dwNum(el.value, 50, 200, 96)); else SW[f] = el.value; swSave(); if (f === 'key' || f === 'color') { if (confirm('Suggest new chords for the new key? (Cancel keeps the chords you have.)')) for (const sec of SW.secs) if (!sec.same) sec.chords = swSuggest(SW, sec, sec.sug || 0); renderWrite(); } else if (f === 'mel' || f === 'bpm') renderWrite(); return; }
+    const k = el.dataset.sws; const secEl = el.closest('[data-sec]'); const sec = secEl && SW.secs.find((x) => x.id === secEl.dataset.sec); if (!sec || !k) return;
+    if (k === 'type') { sec.type = el.value; delete sec.same; if (!sec.chords) sec.chords = swSuggest(SW, sec, 0); } else if (k === 'bars') sec.bars = +el.value; else if (k === 'lb') sec.lb = +el.value;
+    else if (k === 'same') { if (el.value) { sec.same = el.value; } else { const src = swSrc(sec); delete sec.same; sec.words = src.words; sec.chords = src.chords; } } else return; swSave(); renderWrite();
+  });
+
   // ---------- export ----------
   async function dwRender(a, b, only, opt = {}) {
     const sr = 44100; const sp = 60 / dwBpmAt(b); const fx = DW.p.fx; const tail = Math.min(10, 1 + Math.max(DW.p.tracks.some((t) => t.rev > 0) ? fx.rev.size : 0, DW.p.tracks.some((t) => t.dly > 0) ? fx.dly.div * sp * Math.log(0.001) / Math.log(Math.max(0.05, fx.dly.fb)) : 0)); const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil((dwDT(a, b) + tail) * sr)), sr); const G = dwGraph(oc); G.flat = !!opt.flat; G.adj = opt.adj || 0; dwApplyMix(G, only);
@@ -5117,6 +5417,7 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
       if (DW.stems) for (const [i, t] of DW.p.tracks.entries()) { if (!DW.p.clips.some((c) => c.tr === t.id) || !dwAudible(t)) continue; const st = await dwRender(a, b, t.id, { flat: true }); files.push({ name: `stems/${String(i + 1).padStart(2, '0')}-${t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'track'}.${ext}`, data: await encode(st) }); }
       const used = [...new Set(DW.p.clips.flatMap((c) => { const s = bySlug[c.slug]; return s.beat ? s.pat.tracks.map((t) => t.slug) : s.rec ? [] : [c.slug]; }))].map((sl) => bySlug[sl]).filter(Boolean); const mine = [...new Set(DW.p.clips.filter((c) => bySlug[c.slug].rec).map((c) => bySlug[c.slug].title))];
       const lic = `${DW.p.name}, made with SoundWell's Studio at ${DW.p.bpm} BPM${useLoop ? ` (bars ${fmtBar(a)} to ${fmtBar(b)})` : ''}.\n\n${mine.length ? `Your recordings (${mine.join(', ')}) are your own work.\n\n` : ''}Sounds used:\n${used.map((s) => `- ${s.title}${s.credit ? ` (recorded by ${s.credit.by}${s.credit.url ? `, ${s.credit.url}` : ''})` : ''}`).join('\n')}\n\n${useMp3 ? 'The MP3 was encoded with LAME (lamejs, LGPL 3.0).\n\n' : ''}Every SoundWell sound is CC0 1.0 (public domain): use this song for anything, commercial work included. No credit required.\nhttps://creativecommons.org/publicdomain/zero/1.0/\n`;
+      if (DW.p.lyr.length) files.push({ name: `${base}-lyrics.txt`, data: enc(DW.p.lyr.map((x) => `[${x.name}]\n${x.lines.join('\n')}`).join('\n\n') + '\n') });
       if (DW.p.marks.length) files.push({ name: `${base}-markers.csv`, data: enc('bar,time_seconds,name\n' + DW.p.marks.filter(([x]) => x >= a && x <= b).map(([x, n]) => `${fmtBar(x)},${(dwT(x) - dwT(a)).toFixed(3)},"${n.replace(/"/g, '""')}"`).join('\n') + '\n') });
       files.push({ name: `${base}-studio.json`, data: enc(JSON.stringify({ format: 'soundwell-studio', ...DW.p }, null, 2)) }, { name: 'LICENSE.txt', data: enc(lic) });
       if (await saveZip(`${base}.zip`, files) && note) setTimeout(() => toast(note), 2700);
@@ -5158,6 +5459,8 @@ Reply with JSON only: {"tracks":[{"i":0,"s":"exactly ${n} characters","params":[
     else if (a === 'humrec') humRecord();
     else if (a === 'humfile') $('#hum-file')?.click();
     else if (a === 'humhear' && HUM.res) humHear(HUM.res);
+    else if (a === 'lyron') { DW.lyrOn = DW.lyrOn === false; dwLyrLast = ''; dwPart('dw-lyr', dwLyrHtml()); dwTick(); }
+    else if (a === 'lyredit') nav('write');
     else if (a === 'humedit') { DW.humEdit = DW.humEdit === b.dataset.id ? null : b.dataset.id; dwPart('dw-insp', dwInspHtml()); }
     else if (a === 'humadd') humAdd();
     else if (a === 'humsong' && HUM.res) { const d = HUM.res; const S = HUM_STYLES[HUM.songStyle] || HUM_STYLES.pop; const P = d.parts; P.mel.on = true; P.chd = { ...P.chd, on: true, inst: S.chd[0], color: S.chd[1], pat: S.chd[2] };
@@ -5621,7 +5924,7 @@ ${vol}
     l.vol = e.target.value / 100; saveMix(); const x = live.get(slug); if (x && !l.mute) x.g.gain.setTargetAtTime(l.vol, actx.currentTime, 0.02);
   });
   let qT = 0;
-  $('#q').addEventListener('input', (e) => { clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value.trim(); state.open = null; if (state.view === 'packs' || state.view === 'seq' || state.view === 'video' || state.view === 'game' || state.view === 'daw') state.view = 'list'; if (state.q && state.sort !== 'best') { /* keep user's sort */ } render(); }, 120); });
+  $('#q').addEventListener('input', (e) => { clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value.trim(); state.open = null; if (state.view === 'packs' || state.view === 'seq' || state.view === 'video' || state.view === 'game' || state.view === 'daw' || state.view === 'write') state.view = 'list'; if (state.q && state.sort !== 'best') { /* keep user's sort */ } render(); }, 120); });
   $('#q').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; state.q = ''; render(); } if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.kind = b.dataset.kind; state.cats.clear(); state.open = null; syncSeg(); render(); });
   $('#sort').addEventListener('change', (e) => { state.sort = e.target.value; render(); });

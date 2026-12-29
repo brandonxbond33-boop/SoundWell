@@ -18,5 +18,7 @@ const loops = new Set(JSON.parse(readFileSync('build/freesound.json', 'utf8')).s
 let n = 0;
 for (const f of readdirSync('site/media')) { if (!f.endsWith('.mp3')) continue; if (f.startsWith('fs-') && !loops.has(f)) continue; copyFileSync(`site/media/${f}`, `${AUDIO}/${f}`); n++; }
 for (const f of readdirSync('site/media/sp')) { copyFileSync(`site/media/sp/${f}`, `${AUDIO}/sp/${f}`); n++; }
+// the Songwriter's rhyming dictionary and thesaurus (built from the public-domain Moby lists by build/words.py)
+if (existsSync('site/words')) { mkdirSync(`${OUT}/words`, { recursive: true }); for (const f of readdirSync('site/words')) copyFileSync(`site/words/${f}`, `${OUT}/words/${f}`); }
 writeFileSync(`${OUT}/.nojekyll`, ''); if (existsSync('site/CNAME')) copyFileSync('site/CNAME', `${OUT}/CNAME`);
 console.log(`_site ready: ${n} audio files in ${AUDIO}${BASE ? ` (served from ${BASE})` : ''}`);

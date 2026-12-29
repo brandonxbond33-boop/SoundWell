@@ -190,6 +190,34 @@ or undo them at any time. In a test, a voice sung 37 cents flat came out within 
 (natural) of the right notes. Every track has a level meter, and the master has one next to its slider (red when it clips).
 Export renders the whole song or the loop region to a 44.1 kHz stereo WAV, optionally with one WAV per track, plus a credits list.
 
+## Songwriter
+
+A songwriting assistant that takes a song from the idea to the backing track, all in the browser.
+
+- **Idea**: the title, what it's about, a mood, a style, a key and a tempo. **Spark an idea** gives a writing prompt,
+  title ideas and images for the mood; click one to use it.
+- **Structure**: start from a form (pop with a pre-chorus and bridge, simple verse and chorus, story, AABA, or hip-hop
+  with a hook and long verses), then add, remove, repeat and reorder sections. A repeat of a chorus keeps the same
+  words and chords until you give it its own.
+- **Lyrics**: beside every line, its syllable count and its rhyme letter, so you can see the rhyme scheme (ABAB,
+  AABB…) at a glance. Lines are checked against the same line of the first section of their kind, so the second verse
+  sings to the first verse's tune; pick a hummed melody instead and each line is checked against the notes it has to
+  fill. Worn phrases ("heart of gold", "never let you go") are pointed out gently.
+- **Word finder**: double-click a word in your lyrics, or type one, for rhymes grouped by syllables, near rhymes,
+  similar words and the rhymes already in your song. Click one to swap it in. It knows inflections ("singing" finds
+  ringing and clinging; "walkin'" finds stalking).
+- **Chords**: one chord a bar, repeating to fill the section (two in a bar as `Am,F`, slash chords like `C/E` put the
+  note after the slash in the bass). **Suggest** offers progressions that suit the kind of section in your key.
+- **Build it in the Studio**: one tap makes a new Studio song with chords, bass and drums for every section (busier in
+  choruses, half-time in a bridge, a snare build into a Dance chorus), a marker per section, and the lyrics, which
+  follow the playhead line by line while you hum, sing or record over it. Undo brings back the song you had.
+- **Lyric sheet**: the words and chords as a text file. Studio exports include the lyrics too.
+
+The rhyming dictionary and thesaurus come from the public-domain Moby lists by Grady Ward (Moby Pronunciator II and
+Moby Thesaurus II, from Project Gutenberg), rebuilt into `site/words/` by `build/words.py`. They are about 350 KB and
+500 KB compressed and load the first time you use the Songwriter. Words are ranked by how often they appear in the
+thesaurus, and similar words by how much their own entries overlap, so familiar, close words come first.
+
 ## Audio hosting on Cloudflare R2
 
 The website's audio can be served from a Cloudflare R2 bucket instead of GitHub Pages, which lifts the 1 GB Pages limit.
